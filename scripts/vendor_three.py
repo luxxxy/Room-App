@@ -461,3 +461,11 @@ required("bladeMat536.roughness=.68;bladeMat536.metalness=0;","bladeMat536.color
 required("ball(0,1.24,.126,.069,.069,.018,white,fg);","const hubMat548=mat(0xc8c5bb,.85,0);ball(0,1.24,.126,.069,.069,.018,hubMat548,fg);")
 required("glow.emissiveIntensity=1.65*lampLevel278;","glow.emissiveIntensity=.85*lampLevel278;")
 scene.write_text(s,encoding="utf-8")
+
+# 5.48: restore shadow reception on pillows and casting on solid table parts.
+s=scene.read_text(encoding="utf-8")
+required("o.material.side=T.FrontSide;o.material.envMapIntensity=.18;o.receiveShadow=false;","o.material.side=T.FrontSide;o.material.envMapIntensity=.18;o.receiveShadow=true;o.castShadow=true;")
+required("table.traverse(o=>{if(o.isMesh){o.receiveShadow=true;if(o.geometry.type==='TorusGeometry'||o.position.y>.59)o.castShadow=false;}});","table.traverse(o=>{if(o.isMesh){o.receiveShadow=true;o.castShadow=!o.material.transparent;}});")
+required("if(t-shadowTick260>=180)","if(t-shadowTick260>=((window.roomShadowQuality293??1)===2?80:180))")
+required("if(sig352!==loop.shadowState352)","if(sig352!==loop.shadowState352||((window.roomShadowQuality293??1)===2&&running))")
+scene.write_text(s,encoding="utf-8")
