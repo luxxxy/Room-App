@@ -292,3 +292,15 @@ required("m.onBeforeCompile=()=>{};m.customProgramCacheKey=()=> 'fabric-local-53
 required("quiltMat.side=T.FrontSide;quiltMat.userData.roomFabricFix535=true;mesh(thicken29(quiltGeo,.008)","quiltMat.side=T.DoubleSide;quiltMat.userData.roomFabricFix535=true;mesh(thicken29(quiltGeo,.008)")
 required("const quiltGeo=new T.PlaneGeometry(1.02,1.20,40,36);","const quiltGeo=new T.PlaneGeometry(1.02,1.20,40,36);")
 scene.write_text(s,encoding="utf-8")
+
+# 5.46: remove external hinge plates, restore handles and eliminate legacy overlaps.
+s=scene.read_text(encoding="utf-8")
+required("/* obsolete static handles removed; moving doors carry their own hardware */","let hx=(i===2?-.1: .1);ball(hx,1.10,.055,.025,.025,.012,ringMat,g);let ring=mesh(new T.TorusGeometry(.025,.004,12,40),ringMat,hx,1.074,.071,g);ring.scale.y=1.25;")
+required("rounded(-sign*.027,y,-.021,.048,.065,.012,hingeMetal,g,.004);","/* concealed hinge */")
+required("mesh(new T.CylinderGeometry(.008,.008,.055,12),rail,0,y,-.012,g);","/* concealed hinge pin */")
+required("rounded(g.position.x-sign*.026,y,-.052,.048,.055,.014,hingeMetal,g.parent,.004);","/* concealed hinge plate */")
+required("for(const y of [1.451,2.109])rounded(2.404,y,.02,.008,.009,1.155,polymer46,scene,.002);","/* redundant TV horizontal trim removed */")
+required("for(const z of [-.556,.596])rounded(2.404,1.78,z,.008,.65,.009,polymer46,scene,.002);","/* redundant TV vertical trim removed */")
+required("box(0,.60,0,.16,.025,.07,black,table);","/* obsolete tabletop placeholder removed */")
+required("box(0,0,.023,w,h,.015,mat(0xffffff,.8,0,key),g)","const artMat=mat(0xffffff,.95,0,key);artMat.emissiveMap=artMat.map;artMat.emissive.setHex(0xffffff);artMat.emissiveIntensity=.08;box(0,0,.023,w,h,.015,artMat,g)")
+scene.write_text(s,encoding="utf-8")
