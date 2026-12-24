@@ -506,3 +506,8 @@ s=scene.read_text(encoding="utf-8")
 required("cm.normalMap=null;cm.bumpMap=null;cm.roughnessMap=null;cm.roughness=.32;","cm.normalMap=null;cm.bumpMap=null;cm.roughnessMap=null;cm.roughness=.92;")
 required("cm.metalness=0;cm.envMapIntensity=0;ceiling.receiveShadow=false;cm.needsUpdate=true;","cm.metalness=0;cm.envMapIntensity=0;roomMaterials278.delete(cm);ceiling.receiveShadow=true;cm.needsUpdate=true;")
 scene.write_text(s,encoding="utf-8")
+
+# 5.48: keep fabric reflection intensity consistent with the room dielectric cap.
+s=scene.read_text(encoding="utf-8")
+required("m.envMapIntensity=.22;roomMaterials278.set(m,.22);m.needsUpdate=true;","m.envMapIntensity=.12;roomMaterials278.set(m,.12);m.needsUpdate=true;")
+scene.write_text(s,encoding="utf-8")
