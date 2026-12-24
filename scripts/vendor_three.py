@@ -429,3 +429,8 @@ scene.write_text(s,encoding="utf-8")
 s=scene.read_text(encoding="utf-8")
 required("onresize=()=>{camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<innerHeight?49:62;camera.updateProjectionMatrix();r.setSize(innerWidth,innerHeight)};","let resizeW547=innerWidth,resizeH547=innerHeight;onresize=()=>{const w=innerWidth,h=innerHeight;if(w<1||h<1||(w===resizeW547&&h===resizeH547))return;resizeW547=w;resizeH547=h;camera.aspect=w/h;camera.fov=w<h?49:62;camera.updateProjectionMatrix();r.setSize(w,h)};")
 scene.write_text(s,encoding="utf-8")
+
+# 5.47 batch 21: free high-quality-only render targets when leaving high quality.
+s=scene.read_text(encoding="utf-8")
+required("function render368(){","function render368(){if((window.roomShadowQuality293??1)!==2){if(wetTarget369){wetTarget369.dispose();wetTarget369=null;}if(depthTarget368){depthTarget368.dispose();depthTarget368=null;}}")
+scene.write_text(s,encoding="utf-8")
