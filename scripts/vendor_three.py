@@ -408,3 +408,8 @@ s=scene.read_text(encoding="utf-8")
 required("function meter(t){frames++;if(t-start>=1000)","function meter(t){if(t-start>2500||t<start){frames=0;start=t;low260=high260=0;return;}frames++;if(t-start>=1000)")
 required("window.roomMeter247=meter;","window.roomMeter247=meter;document.addEventListener('visibilitychange',()=>{frames=0;start=performance.now();low260=high260=0;});")
 scene.write_text(s,encoding="utf-8")
+
+# 5.47 batch 17: release auxiliary shadow buffers when changing resolution.
+s=scene.read_text(encoding="utf-8")
+required("if(l.shadow.map){l.shadow.map.dispose();l.shadow.map=null;}","if(l.shadow.map){l.shadow.map.dispose();l.shadow.map=null;}if(l.shadow.mapPass){l.shadow.mapPass.dispose();l.shadow.mapPass=null;}")
+scene.write_text(s,encoding="utf-8")
