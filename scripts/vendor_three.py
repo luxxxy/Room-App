@@ -454,3 +454,10 @@ required("directional316*1.65*mix(0.78,1.0,vis313)","directional316*0.95*mix(0.3
 required("float occlusion281=mix(0.82,1.0,corner416);","float occlusion281=mix(0.60,1.0,corner416);")
 required("float contact312=mix(0.72,1.0,corner416);","float contact312=mix(0.52,1.0,corner416);")
 scene.write_text(s,encoding="utf-8")
+
+# 5.48: isolate fan plastic from shared white material and soften lamp emission.
+s=scene.read_text(encoding="utf-8")
+required("bladeMat536.roughness=.68;bladeMat536.metalness=0;","bladeMat536.color.setHex(0xc8c5bb);bladeMat536.roughness=.85;bladeMat536.metalness=0;bladeMat536.emissive.setHex(0);bladeMat536.emissiveIntensity=0;")
+required("ball(0,1.24,.126,.069,.069,.018,white,fg);","const hubMat548=mat(0xc8c5bb,.85,0);ball(0,1.24,.126,.069,.069,.018,hubMat548,fg);")
+required("glow.emissiveIntensity=1.65*lampLevel278;","glow.emissiveIntensity=.85*lampLevel278;")
+scene.write_text(s,encoding="utf-8")
