@@ -500,3 +500,9 @@ scene.write_text(s,encoding="utf-8")
 s=scene.read_text(encoding="utf-8")
 required("((window.roomShadowQuality293??1)===2&&running)","((window.roomShadowQuality293??1)===2&&(running||Math.abs(fanSpeed)>.05))")
 scene.write_text(s,encoding="utf-8")
+
+# 5.48: prevent the final local ceiling override from undoing shadow reception.
+s=scene.read_text(encoding="utf-8")
+required("cm.normalMap=null;cm.bumpMap=null;cm.roughnessMap=null;cm.roughness=.32;","cm.normalMap=null;cm.bumpMap=null;cm.roughnessMap=null;cm.roughness=.92;")
+required("cm.metalness=0;cm.envMapIntensity=0;ceiling.receiveShadow=false;cm.needsUpdate=true;","cm.metalness=0;cm.envMapIntensity=0;roomMaterials278.delete(cm);ceiling.receiveShadow=true;cm.needsUpdate=true;")
+scene.write_text(s,encoding="utf-8")
