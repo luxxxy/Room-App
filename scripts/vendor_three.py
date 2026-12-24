@@ -267,3 +267,10 @@ required("const desired=skyIndex===2?(on?.29:.12):.39;","const desired=skyIndex=
 required("Math.exp(-dt*(target330<exposure330?2.8:1.15))","Math.exp(-dt*(target330<exposure330?1.8:.85))")
 required("diffuse303.color.copy(skyColor).lerp(warm306,(.12+.78*(1-d))*l);","diffuse303.color.copy(skyColor).lerp(neutral306,.22*d).lerp(warm306,(.12+.78*(1-d))*l);")
 scene.write_text(s,encoding="utf-8")
+
+# Extended window source approximation and restrained reflected color.
+s=scene.read_text(encoding="utf-8")
+required("float irradiance312=6.0*max(dot(wn312,dir313),0.0)*max(-dir313.z,0.0)/(dist313+1.05)*mix(0.025,1.0,vis313);","float irradiance312=5.4*max((dot(wn312,dir313)+0.12)/1.12,0.0)*max(-dir313.z,0.0)/(dist313+1.25)*mix(0.025,1.0,vis313);")
+required("directional316=mix(vec3(lum329),directional316,0.86)/(1.0+0.78*lum329);","directional316=mix(vec3(lum329),directional316,0.72)/(1.0+0.78*lum329);")
+required("day.shadow.normalBias=.006;","day.shadow.normalBias=.006;day.shadow.radius=3;")
+scene.write_text(s,encoding="utf-8")
