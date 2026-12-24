@@ -413,3 +413,9 @@ scene.write_text(s,encoding="utf-8")
 s=scene.read_text(encoding="utf-8")
 required("if(l.shadow.map){l.shadow.map.dispose();l.shadow.map=null;}","if(l.shadow.map){l.shadow.map.dispose();l.shadow.map=null;}if(l.shadow.mapPass){l.shadow.mapPass.dispose();l.shadow.mapPass=null;}")
 scene.write_text(s,encoding="utf-8")
+
+# 5.47 batch 18: suspend scene work during WebGL context loss.
+s=scene.read_text(encoding="utf-8")
+required("function loop(t){if(document.hidden){","function loop(t){if(document.hidden||r.getContext().isContextLost()){")
+required("window.addEventListener(\"blur\",resetInput547);","r.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();resetInput547();});r.domElement.addEventListener('webglcontextrestored',()=>{prev=performance.now();r.shadowMap.needsUpdate=true;});window.addEventListener(\"blur\",resetInput547);")
+scene.write_text(s,encoding="utf-8")
