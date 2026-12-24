@@ -380,3 +380,9 @@ scene.write_text(s,encoding="utf-8")
 s=scene.read_text(encoding="utf-8")
 required("side*(.004+.092*fullness+fold)","side*Math.max(.003,.004+.092*fullness+fold)")
 scene.write_text(s,encoding="utf-8")
+
+# 5.47 batch 12: keep pillow piping aligned with the actual shell.
+s=scene.read_text(encoding="utf-8")
+required("rim.filter((_,i)=>i%4===0).map(i=>[(pv[i*3]+pv[(i+layer)*3])*.5,pv[i*3+1],pv[i*3+2]])","rim.filter((_,i)=>i%2===0).map(i=>[(pv[i*3]+pv[(i+layer)*3])*.5,pv[i*3+1],pv[i*3+2]])")
+required("piping(pillowRim283,.0018,seam283);","piping(pillowRim283,.0015,seam283);")
+scene.write_text(s,encoding="utf-8")
