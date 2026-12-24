@@ -402,3 +402,9 @@ s=scene.read_text(encoding="utf-8")
 required("out.setIndex(idx);out.computeVertexNormals();return out;","out.setIndex(idx);out.computeVertexNormals();out.computeBoundingBox();out.computeBoundingSphere();return out;")
 required("pillowG.setIndex(pi);pillowG.computeVertexNormals();","pillowG.setIndex(pi);pillowG.computeVertexNormals();pillowG.computeBoundingBox();pillowG.computeBoundingSphere();")
 scene.write_text(s,encoding="utf-8")
+
+# 5.47 batch 16: exclude background time from adaptive resolution measurements.
+s=scene.read_text(encoding="utf-8")
+required("function meter(t){frames++;if(t-start>=1000)","function meter(t){if(t-start>2500||t<start){frames=0;start=t;low260=high260=0;return;}frames++;if(t-start>=1000)")
+required("window.roomMeter247=meter;","window.roomMeter247=meter;document.addEventListener('visibilitychange',()=>{frames=0;start=performance.now();low260=high260=0;});")
+scene.write_text(s,encoding="utf-8")
