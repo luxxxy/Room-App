@@ -441,3 +441,9 @@ required("rounded(-sign*.027,y,-.025,.045,.055,.012,hingeMetal,g,.004);","/* rem
 required("artMat.emissiveIntensity=.08;","artMat.emissiveIntensity=0;artMat.emissiveMap=null;artMat.emissive.setHex(0);")
 required("m.emissiveIntensity=.025;","m.emissiveIntensity=0;m.emissiveMap=null;m.emissive.setHex(0);")
 scene.write_text(s,encoding="utf-8")
+
+# 5.48: ceiling receives direct shadows; keep passive switch surfaces matte.
+s=scene.read_text(encoding="utf-8")
+required("ceiling.castShadow=false;ceiling.receiveShadow=false;","ceiling.castShadow=false;ceiling.receiveShadow=true;")
+required("const plate341=mat(0xe9e5d9,.62),rockerMat341=mat(0xf4f0e5,.48);","const plate341=mat(0xc9c5ba,.88),rockerMat341=mat(0xd2cec3,.85);for(const m of [plate341,rockerMat341]){m.envMapIntensity=0;m.emissive.setHex(0);m.emissiveIntensity=0;}")
+scene.write_text(s,encoding="utf-8")
