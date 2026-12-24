@@ -487,7 +487,7 @@ scene.write_text(s,encoding="utf-8")
 
 # 5.48: reduce sharp specular peaks on chandelier hardware and crystals.
 s=scene.read_text(encoding="utf-8")
-required("color:0xc9c6c1,metalness:.94,roughness:.16","color:0xc9c6c1,metalness:.88,roughness:.32")
+required("color:0xc9c6c1,metalness:.94,roughness:.16","color:0xc9c6c1,metalness:.78,roughness:.46")
 required("color:0xf4f3ef,metalness:0,roughness:.035,clearcoat:1,transparent:true,opacity:.32,depthWrite:false","color:0xf4f3ef,metalness:0,roughness:.18,clearcoat:.35,clearcoatRoughness:.24,transparent:true,opacity:.32,depthWrite:false")
 scene.write_text(s,encoding="utf-8")
 
@@ -576,7 +576,9 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
    const key=m.userData.roomTextureKey;
    if(artKeys.has(key)){apply(m,'artwork');m.bumpMap=canvasBump;m.bumpScale=.00025;m.needsUpdate=true;o.receiveShadow=true;}
    else if(m===wall)apply(m,'wallpaper');
-   else if((typeof plate341!=='undefined'&&m===plate341)||(typeof rockerMat341!=='undefined'&&m===rockerMat341))apply(m,'plastic');
+   else if((typeof plate341!=='undefined'&&m===plate341)||(typeof rockerMat341!=='undefined'&&m===rockerMat341)||(typeof bladeMat536!=='undefined'&&m===bladeMat536)||(typeof hubMat548!=='undefined'&&m===hubMat548)){
+    apply(m,'plastic');m.envMapIntensity=0;roomMaterials278.set(m,0);o.receiveShadow=true;
+   }
    else if(m.userData.roomFloralUpholstery||m===floral||m===blanket){
     apply(m,'textile');
     if(m.isMeshPhysicalMaterial){m.clearcoat=0;m.sheen=.22;m.sheenRoughness=.9;m.sheenColor.setHex(0x777777);}
