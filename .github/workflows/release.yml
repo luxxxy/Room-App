@@ -1,5 +1,8 @@
 name: Publish Room
 on:
+  push:
+    branches: [main]
+    paths: ['release-version.txt']
   workflow_dispatch:
     inputs:
       scene_version:
@@ -22,9 +25,11 @@ jobs:
           gradle-version: '8.9'
       - run: python3 scripts/vendor_three.py
       - run: gradle :app:assembleDebug
-      - name: Prepare release
+      - name: Resolve version
         env:
-          SCENE_VERSION: ${{ inputs.scene_version }}
+          MANUAL_VERSION: ${{ inputs.scene_version }}
+        run: echo "SCENE_VERSION=${MANUAL_VERSION:-$(cat release-version.txt)}" >> "$GITHUB_ENV"
+      - name: Prepare release
         run: |
           mkdir -p release
           cp app/src/main/assets/room.html release/room.html
@@ -33,5 +38,4 @@ jobs:
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
-          SCENE_VERSION: ${{ inputs.scene_version }}
         run: gh release create "room-$SCENE_VERSION" release/room.html release/manifest.json release/Room.apk --title "Room $SCENE_VERSION" --generate-notes --latest
