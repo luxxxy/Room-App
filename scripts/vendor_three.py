@@ -419,3 +419,8 @@ s=scene.read_text(encoding="utf-8")
 required("function loop(t){if(document.hidden){","function loop(t){if(document.hidden||r.getContext().isContextLost()){")
 required("window.addEventListener(\"blur\",resetInput547);","r.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();resetInput547();});r.domElement.addEventListener('webglcontextrestored',()=>{prev=performance.now();r.shadowMap.needsUpdate=true;});window.addEventListener(\"blur\",resetInput547);")
 scene.write_text(s,encoding="utf-8")
+
+# 5.47 batch 19: stop camera inertia when opening menus or resizing.
+s=scene.read_text(encoding="utf-8")
+required("function stop335(){keys={};touch=null;joyStop335();}","function stop335(){keys={};touch=null;joyStop335();velX340=velZ340=0;}")
+scene.write_text(s,encoding="utf-8")
