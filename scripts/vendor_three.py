@@ -474,3 +474,8 @@ scene.write_text(s,encoding="utf-8")
 s=scene.read_text(encoding="utf-8")
 required("if(!f.slide&&(f.label==='Шкаф'||f.label.includes('Нижняя')))","if(!f.slide&&f.label.includes('Нижняя'))")
 scene.write_text(s,encoding="utf-8")
+
+# 5.48: preserve the spatial lighting shader on fabric instead of replacing it with a no-op.
+s=scene.read_text(encoding="utf-8")
+required("m.onBeforeCompile=()=>{};m.customProgramCacheKey=()=> 'fabric-local-545';","/* preserve existing spatial GI shader and its cache key */")
+scene.write_text(s,encoding="utf-8")
