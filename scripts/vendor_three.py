@@ -558,12 +558,23 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
   m.userData.roomMaterialProfile=kind;registry.set(m,kind);m.needsUpdate=true;
  }
  const artKeys=new Set(['hats','dogs','landscape','art','lion']);
+ const canvasData=new Uint8Array(64*64*4);
+ for(let y=0;y<64;y++)for(let x=0;x<64;x++){
+  const i=(y*64+x)*4;
+  const v=Math.round(128+18*Math.sin(x*Math.PI/2)+18*Math.sin(y*Math.PI/2));
+  canvasData[i]=canvasData[i+1]=canvasData[i+2]=v;canvasData[i+3]=255;
+ }
+ const canvasBump=new T.DataTexture(canvasData,64,64);
+ canvasBump.wrapS=canvasBump.wrapT=T.RepeatWrapping;
+ canvasBump.repeat.set(8,8);canvasBump.magFilter=T.LinearFilter;
+ canvasBump.minFilter=T.LinearMipmapLinearFilter;canvasBump.generateMipmaps=true;
+ canvasBump.needsUpdate=true;
  scene.traverse(o=>{
   if(!o.isMesh)return;
   for(const m of Array.isArray(o.material)?o.material:[o.material]){
    if(!m?.isMeshStandardMaterial||registry.has(m))continue;
    const key=m.userData.roomTextureKey;
-   if(artKeys.has(key)){apply(m,'artwork');o.receiveShadow=true;}
+   if(artKeys.has(key)){apply(m,'artwork');m.bumpMap=canvasBump;m.bumpScale=.00025;m.needsUpdate=true;o.receiveShadow=true;}
    else if(m===wall)apply(m,'wallpaper');
    else if(m===plate341||m===rockerMat341)apply(m,'plastic');
    else if(m.userData.roomFloralUpholstery)apply(m,'textile');
