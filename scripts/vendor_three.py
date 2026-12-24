@@ -249,3 +249,9 @@ required("rounded(0,2.644,0,len,.012,.014,upper415,g,.003);","rounded(0,2.651,-.
 required("box(0,2.735,0,5.1,.15,5.8,wall);","const roof540=box(0,2.73,0,5.1,.16,5.8,wall);roof540.castShadow=true;")
 required("light.shadow.normalBias=.012;day.shadow.normalBias=.009;","light.shadow.normalBias=.006;day.shadow.normalBias=.004;")
 scene.write_text(s,encoding="utf-8")
+
+# 5.40: remove bright protruding ceiling trim and close the ceiling junction.
+s=scene.read_text(encoding="utf-8")
+required("const g=group(x,0,z,angle);rounded(0,2.644,0,len,.012,.014,upper415,g,.003);","const g=group(x,0,z,angle);const seam540=box(0,2.657,-.006,len,.022,.018,upper415,g);seam540.castShadow=true;seam540.receiveShadow=true;")
+required("ceiling.rotation.x=Math.PI/2;box(0,2.735,0,5.1,.15,5.8,wall);","ceiling.rotation.x=Math.PI/2;ceiling.receiveShadow=true;ceiling.castShadow=false;const ceilingSeal540=box(0,2.73,0,5.12,.16,5.82,wall);ceilingSeal540.castShadow=true;")
+scene.write_text(s,encoding="utf-8")
