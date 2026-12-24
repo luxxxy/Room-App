@@ -350,3 +350,9 @@ scene.write_text(s,encoding="utf-8")
 s=scene.read_text(encoding="utf-8")
 required('window.addEventListener("blur",()=>{velX340=velZ340=0;});document.addEventListener("visibilitychange",()=>{velX340=velZ340=0;});','function resetInput547(){velX340=velZ340=0;for(const k of Object.keys(keys))keys[k]=false;joyStop335();}window.addEventListener("blur",resetInput547);document.addEventListener("visibilitychange",()=>{resetInput547();prev=performance.now();});')
 scene.write_text(s,encoding="utf-8")
+
+# 5.47 batch 7: suppress planar mirrors during cube probe capture.
+s=scene.read_text(encoding="utf-8")
+required("const shadowPending=r.shadowMap.needsUpdate;try{camera350.update(r,scene);next=env350.fromCubemap(cube350.texture);}finally{r.shadowMap.needsUpdate=shadowPending;}","const shadowPending=r.shadowMap.needsUpdate,mirrorStates547=displayMirrors516.map(o=>o.visible);displayMirrors516.forEach(o=>o.visible=false);try{camera350.update(r,scene);next=env350.fromCubemap(cube350.texture);}finally{displayMirrors516.forEach((o,i)=>o.visible=mirrorStates547[i]);r.shadowMap.needsUpdate=shadowPending;}")
+required("for(const k of Object.keys(keys))keys[k]=false;joyStop335();","for(const k of Object.keys(keys))keys[k]=false;touch=null;joyStop335();")
+scene.write_text(s,encoding="utf-8")
