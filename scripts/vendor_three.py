@@ -166,7 +166,7 @@ scene.write_text(s,encoding="utf-8")
 s=scene.read_text(encoding="utf-8")
 required("const quiltGeo=new T.PlaneGeometry(1.02,1.20,40,36);","const quiltGeo=new T.PlaneGeometry(1.02,1.20,40,36);")
 required("const z=-1.95+Math.min(v,.70)*1.02+.075*Math.sin(bend*Math.PI/2);","const z=-1.95+Math.min(v,.70)*1.02+.075*Math.sin(bend*Math.PI/2)+.008*bend*Math.sin(u*11);")
-required("const y=.598+.065*fold*(1-bend)+.014*Math.sin(u*19+v*5)*edge*(1-bend)-.36*bend*bend+.008*Math.sin(u*24)*bend;","const y=.598+.032*fold*(1-bend)+.007*Math.sin(u*19+v*5)*edge*(1-bend)-.32*bend*bend+.006*Math.sin(u*24)*bend;")
+required("const y=.598+.043*fold*(1-bend)+.008*Math.sin(u*19+v*5)*edge*(1-bend)-.36*bend*bend+.008*Math.sin(u*24)*bend;","const y=.598+.032*fold*(1-bend)+.007*Math.sin(u*19+v*5)*edge*(1-bend)-.32*bend*bend+.006*Math.sin(u*24)*bend;")
 required("quiltMat.side=T.DoubleSide;mesh(thicken29(quiltGeo,.012)","quiltMat.side=T.FrontSide;mesh(thicken29(quiltGeo,.008)")
 required("pi.push(a,b,a+layer,b,b+layer,a+layer);","pi.push(a,a+layer,b,b,a+layer,b+layer);")
 # Retain a modest camera clearance around the fan base.
