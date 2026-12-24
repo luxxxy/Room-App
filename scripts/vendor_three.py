@@ -576,9 +576,13 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
    const key=m.userData.roomTextureKey;
    if(artKeys.has(key)){apply(m,'artwork');m.bumpMap=canvasBump;m.bumpScale=.00025;m.needsUpdate=true;o.receiveShadow=true;}
    else if(m===wall)apply(m,'wallpaper');
-   else if(m===plate341||m===rockerMat341)apply(m,'plastic');
-   else if(m.userData.roomFloralUpholstery)apply(m,'textile');
-   else if(m===wood||m===edgeWood)apply(m,'wood');
+   else if((typeof plate341!=='undefined'&&m===plate341)||(typeof rockerMat341!=='undefined'&&m===rockerMat341))apply(m,'plastic');
+   else if(m.userData.roomFloralUpholstery||m===floral||m===blanket){
+    apply(m,'textile');
+    if(m.isMeshPhysicalMaterial){m.clearcoat=0;m.sheen=.22;m.sheenRoughness=.9;m.sheenColor.setHex(0x777777);}
+    o.receiveShadow=true;
+   }
+   else if(m===wood||(typeof edgeWood!=='undefined'&&m===edgeWood))apply(m,'wood');
    else if(m===brass)apply(m,'brass');
    else if(m===steel)apply(m,'steel');
    else if(m===glass){apply(m,'glass');if(m.isMeshPhysicalMaterial)m.ior=1.5;}
