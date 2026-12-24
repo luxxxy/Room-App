@@ -434,3 +434,10 @@ scene.write_text(s,encoding="utf-8")
 s=scene.read_text(encoding="utf-8")
 required("function render368(){","function render368(){if((window.roomShadowQuality293??1)!==2){if(wetTarget369){wetTarget369.dispose();wetTarget369=null;}if(depthTarget368){depthTarget368.dispose();depthTarget368=null;}}")
 scene.write_text(s,encoding="utf-8")
+
+# 5.48: remove artificial diffuse emission and remaining exposed hinge leaf.
+s=scene.read_text(encoding="utf-8")
+required("rounded(-sign*.027,y,-.025,.045,.055,.012,hingeMetal,g,.004);","/* remaining concealed hinge leaf */")
+required("artMat.emissiveIntensity=.08;","artMat.emissiveIntensity=0;artMat.emissiveMap=null;artMat.emissive.setHex(0);")
+required("m.emissiveIntensity=.025;","m.emissiveIntensity=0;m.emissiveMap=null;m.emissive.setHex(0);")
+scene.write_text(s,encoding="utf-8")
