@@ -239,3 +239,13 @@ required("new T.PlaneGeometry(1.158,.665)","new T.PlaneGeometry(1.144,.654)")
 required("rounded(2.422,1.78,z,.004,.68,.009,edge414","rounded(2.420,1.78,z,.004,.68,.009,edge414")
 required("rounded(2.422,y,.02,.004,.009,1.17,edge414","rounded(2.420,y,.02,.004,.009,1.17,edge414")
 scene.write_text(s,encoding="utf-8")
+
+# 5.44: diffuse daylight and stable shadow bias; no additional shadow maps.
+s=scene.read_text(encoding="utf-8")
+required("diffuse303.intensity=.008+.36*d+.20*l","diffuse303.intensity=.012+.43*d+.25*l")
+required("diffuse303.groundColor.setHex(0xb6a28e).lerp(warm306,l*.30);","diffuse303.groundColor.setHex(0xc5b9aa).lerp(warm306,l*.22);")
+required("floorBounce279.intensity*=1.15;ceilingBounce279.intensity*=1.15;","floorBounce279.intensity*=1.22;ceilingBounce279.intensity*=1.28;")
+required("day.shadow.normalBias=.009;","day.shadow.normalBias=.006;")
+required("light.shadow.normalBias=.012;","light.shadow.normalBias=.008;")
+required("meterGain331*(.88+.12*correction),.90,1.12","meterGain331*(.94+.06*correction),.94,1.08")
+scene.write_text(s,encoding="utf-8")
