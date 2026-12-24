@@ -469,3 +469,8 @@ required("table.traverse(o=>{if(o.isMesh){o.receiveShadow=true;if(o.geometry.typ
 required("if(t-shadowTick260>=180)","if(t-shadowTick260>=((window.roomShadowQuality293??1)===2?80:180))")
 required("if(sig352!==loop.shadowState352)","if(sig352!==loop.shadowState352||((window.roomShadowQuality293??1)===2&&running))")
 scene.write_text(s,encoding="utf-8")
+
+# 5.48: remove duplicate wardrobe hinge hardware from later detail pass.
+s=scene.read_text(encoding="utf-8")
+required("if(!f.slide&&(f.label==='Шкаф'||f.label.includes('Нижняя')))","if(!f.slide&&f.label.includes('Нижняя'))")
+scene.write_text(s,encoding="utf-8")
