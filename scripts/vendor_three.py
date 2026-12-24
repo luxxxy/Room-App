@@ -27,9 +27,9 @@ while queue:
     p.write_text(s, encoding="utf-8")
 
 
-# Room 5.33: one planar render per coplanar group, with correct projection.
+# Room 5.34: one planar render per coplanar group, with correct projection.
 s = scene.read_text(encoding="utf-8")
-s = s.replace("Room 5.21","Room 5.33").replace("ROOM 5.21","ROOM 5.33")
+s = s.replace("Room 5.21","Room 5.34").replace("ROOM 5.21","ROOM 5.34")
 s = s.replace("textureWidth:1024,textureHeight:1024,clipBias:.001","textureWidth:1024,textureHeight:1024,clipBias:.001")
 anchor = "// 5.14: reduce transparent overdraw"
 assert anchor in s
@@ -74,7 +74,7 @@ s=s.replace("}else if(g.source!==this){","}else if(g.source!==this){")
 s=s.replace("initLOD389();","deskLam.roughness=.84;deskEdge.roughness=.8;initLOD389();")
 scene.write_text(s,encoding="utf-8")
 
-# 5.33 material and reflection pass
+# 5.34 material and reflection pass
 s=scene.read_text(encoding="utf-8")
 anchor="initLOD389();"
 assert anchor in s
@@ -106,14 +106,14 @@ initLOD389();
 """)
 scene.write_text(s,encoding="utf-8")
 
-# 5.33: stable cutout lace and restrained television standby screen.
+# 5.34: stable cutout lace and restrained television standby screen.
 s=scene.read_text(encoding="utf-8")
 s=s.replace("screenMat.emissive.setHex(tvOn292?0x477cc9:0);screenMat.emissiveIntensity=tvOn292?1.8:0","screenMat.emissive.setHex(tvOn292?0x243b51:0);screenMat.emissiveIntensity=tvOn292?.65:0")
 s=s.replace("l.intensity=tvOn292?3.2:0;l.castShadow=tvOn292","l.intensity=tvOn292?.65:0;l.castShadow=false")
 s=s.replace("initLOD389();","curtain.transparent=false;curtain.opacity=1;curtain.alphaTest=.57;curtain.depthWrite=true;curtain.alphaToCoverage=true;curtain.needsUpdate=true;wm.color.multiplyScalar(.84);initLOD389();")
 scene.write_text(s,encoding="utf-8")
 
-# 5.33: daylight bounce, stable lace and targeted shadow corrections.
+# 5.34: daylight bounce, stable lace and targeted shadow corrections.
 s=scene.read_text(encoding="utf-8")
 def required(old,new):
     global s
@@ -126,10 +126,10 @@ required("const o=sewnPillow520(-2.035,0,z,.23,.43,.46,m);","const o=sewnPillow5
 required("const frame=Math.floor(performance.now()/50);","const frame=Math.floor(performance.now()/80);")
 scene.write_text(s,encoding="utf-8")
 
-# 5.33: reflection pass isolation and outward pillow rim winding.
+# 5.34: reflection pass isolation and outward pillow rim winding.
 s=scene.read_text(encoding="utf-8")
 required("idx.push(a,b,a+layer,b,b+layer,a+layer);","idx.push(a,a+layer,b,b,a+layer,b+layer);")
-required("o.receiveShadow=false;","o.receiveShadow=true;")
+required("o.material.envMapIntensity=.18;o.receiveShadow=false;","o.material.envMapIntensity=.18;o.receiveShadow=true;")
 # Skip auxiliary render targets and avoid sharing stale texture matrices across sources.
 required("const frame=Math.floor(performance.now()/80);","if(renderer.getRenderTarget()!==null||scene.overrideMaterial)return;const frame=Math.floor(performance.now()/65);")
 required("if(!g.source||g.frame!==frame){","if(!g.source||g.frame!==frame){")
@@ -149,4 +149,15 @@ for(const ref of [mirror284,tvReflect292]){
 // 5.14: reduce transparent overdraw""")
 # Softer contact shadow gradient, retaining existing furniture footprints.
 required("ag.addColorStop(0,'rgba(40,28,20,.58)');ag.addColorStop(.55,'rgba(40,28,20,.24)');","ag.addColorStop(0,'rgba(32,27,23,.46)');ag.addColorStop(.55,'rgba(32,27,23,.18)');")
+scene.write_text(s,encoding="utf-8")
+
+# 5.34: smooth cloth surface normals independently of the thin edge.
+s=scene.read_text(encoding="utf-8")
+required("out.setIndex(idx);out.computeVertexNormals();return out;","out.setIndex(idx);out.computeVertexNormals();const nn=out.attributes.normal;for(let i=0;i<N;i++){nn.setXYZ(i,n.getX(i),n.getY(i),n.getZ(i));nn.setXYZ(i+N,-n.getX(i),-n.getY(i),-n.getZ(i));}nn.needsUpdate=true;return out;")
+required("const mm=m.clone();mm.side=T.DoubleSide;mesh(thicken29(g,.004),mm,0,0,0);","const mm=m.clone();mm.side=T.FrontSide;mm.roughness=.97;mesh(thicken29(g,.004),mm,0,0,0);")
+required("m.opacity=.24;m.roughness=.075;m.forceSinglePass=true;","m.opacity=.15;m.roughness=.045;m.forceSinglePass=true;")
+# A stable source owns each reflection target; no time bucket can change it mid-frame.
+required("const frame=Math.floor(performance.now()/65);","const frame=mirrorFrame534;")
+required("const groups523=[];","let mirrorFrame534=0;const groups523=[];")
+required(" r.render(scene,camera);"," mirrorFrame534++;r.render(scene,camera);")
 scene.write_text(s,encoding="utf-8")
