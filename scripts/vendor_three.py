@@ -316,3 +316,12 @@ required("const mm=m.clone();mm.side=T.DoubleSide;mesh(thicken29(g,.004),mm,0,0,
 required("if(t-shadowTick260>=120)","if(t-shadowTick260>=180)")
 required("m.emissiveIntensity=.035;","m.emissiveIntensity=.025;")
 scene.write_text(s,encoding="utf-8")
+
+# 5.47 batch 2: quality-dependent cabinet mirrors and less redundant GI work.
+s=scene.read_text(encoding="utf-8")
+required("textureWidth:768,textureHeight:768,clipBias:.001","textureWidth:512,textureHeight:512,clipBias:.001")
+required("ceiling284();reflections350(t);","ceiling284();reflections350(t);for(let i=0;i<displayMirrors516.length;i++){const planar=(window.roomShadowQuality293??1)===2;displayMirrors516[i].visible=planar;rearPanels516[i].visible=!planar;}")
+required("if(t-poll348<250)return;","if(t-poll348<400)return;")
+required("t-changed348>2500&&t-lastBake348>30000","t-changed348>3500&&t-lastBake348>45000")
+required("t-changed348>1100&&t-lastBake348>12000","t-changed348>1800&&t-lastBake348>18000")
+scene.write_text(s,encoding="utf-8")
