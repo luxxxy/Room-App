@@ -524,5 +524,5 @@ scene.write_text(s,encoding="utf-8")
 
 # 5.48: enforce passive switch material settings after global material processing.
 s=scene.read_text(encoding="utf-8")
-required("initLOD389();\n\nstart277()","for(const m of [plate341,rockerMat341]){m.envMapIntensity=0;roomMaterials278.set(m,0);m.emissive.setHex(0);m.emissiveIntensity=0;m.metalness=0;m.roughness=.88;m.needsUpdate=true;}\ninitLOD389();\n\nstart277()")
+required("start277().catch(","for(const m of [plate341,rockerMat341]){m.envMapIntensity=0;roomMaterials278.set(m,0);m.emissive.setHex(0);m.emissiveIntensity=0;m.metalness=0;m.roughness=.88;m.needsUpdate=true;}\nstart277().catch(")
 scene.write_text(s,encoding="utf-8")
