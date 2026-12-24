@@ -521,3 +521,8 @@ scene.write_text(s,encoding="utf-8")
 s=scene.read_text(encoding="utf-8")
 required("m.map.wrapS=m.map.wrapT=T.ClampToEdgeWrapping;m.map.repeat.set(1,1);m.map.offset.set(0,0);","m.map.colorSpace=T.SRGBColorSpace;m.map.wrapS=m.map.wrapT=T.ClampToEdgeWrapping;m.map.repeat.set(1,1);m.map.offset.set(0,0);m.map.needsUpdate=true;")
 scene.write_text(s,encoding="utf-8")
+
+# 5.48: enforce passive switch material settings after global material processing.
+s=scene.read_text(encoding="utf-8")
+required("initLOD389();\n\nstart277()","for(const m of [plate341,rockerMat341]){m.envMapIntensity=0;roomMaterials278.set(m,0);m.emissive.setHex(0);m.emissiveIntensity=0;m.metalness=0;m.roughness=.88;m.needsUpdate=true;}\ninitLOD389();\n\nstart277()")
+scene.write_text(s,encoding="utf-8")
