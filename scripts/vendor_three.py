@@ -356,3 +356,9 @@ s=scene.read_text(encoding="utf-8")
 required("const shadowPending=r.shadowMap.needsUpdate;try{camera350.update(r,scene);next=env350.fromCubemap(cube350.texture);}finally{r.shadowMap.needsUpdate=shadowPending;}","const shadowPending=r.shadowMap.needsUpdate,mirrorStates547=displayMirrors516.map(o=>o.visible);displayMirrors516.forEach(o=>o.visible=false);try{camera350.update(r,scene);next=env350.fromCubemap(cube350.texture);}finally{displayMirrors516.forEach((o,i)=>o.visible=mirrorStates547[i]);r.shadowMap.needsUpdate=shadowPending;}")
 required("for(const k of Object.keys(keys))keys[k]=false;joyStop335();","for(const k of Object.keys(keys))keys[k]=false;touch=null;joyStop335();")
 scene.write_text(s,encoding="utf-8")
+
+# 5.47 batch 8: wet glass pass must not trigger planar reflections.
+s=scene.read_text(encoding="utf-8")
+required("try{for(const o of wetOverlays369)o.visible=false;volume365.visible=false;","const mirrors547=[mirror284,tvReflect292,...displayMirrors516],mirrorVis547=mirrors547.map(o=>o.visible),wetVis547=wetOverlays369.map(o=>o.visible);try{mirrors547.forEach(o=>o.visible=false);for(const o of wetOverlays369)o.visible=false;volume365.visible=false;")
+required("finally{for(const o of wetOverlays369)o.visible=true;volume365.visible=vis;","finally{mirrors547.forEach((o,i)=>o.visible=mirrorVis547[i]);wetOverlays369.forEach((o,i)=>o.visible=wetVis547[i]);volume365.visible=vis;")
+scene.write_text(s,encoding="utf-8")
