@@ -391,3 +391,8 @@ scene.write_text(s,encoding="utf-8")
 s=scene.read_text(encoding="utf-8")
 required("quiltGeo.computeVertexNormals();const quiltMat","const qi547=quiltGeo.index.array;for(let i=0;i<qi547.length;i+=3){const q=qi547[i+1];qi547[i+1]=qi547[i+2];qi547[i+2]=q;}quiltGeo.index.needsUpdate=true;quiltGeo.computeVertexNormals();const quiltMat")
 scene.write_text(s,encoding="utf-8")
+
+# 5.47 batch 14: allocate seam segments according to actual path complexity.
+s=scene.read_text(encoding="utf-8")
+required("new T.TubeGeometry(curve,64,radius,6,true)","new T.TubeGeometry(curve,Math.max(24,Math.min(256,points.length*2,Math.ceil(curve.getLength()/.012))),radius,6,true)")
+scene.write_text(s,encoding="utf-8")
