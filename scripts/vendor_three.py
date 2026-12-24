@@ -26,35 +26,39 @@ while queue:
     s = re.sub(re.escape(base) + r"[A-Za-z0-9_./-]+\.js", replace, s)
     p.write_text(s, encoding="utf-8")
 
-# Room 5.22: share coplanar reflection projection, throttle expensive passes.
+
+# Room 5.23: one planar render per coplanar group, with correct projection.
 s = scene.read_text(encoding="utf-8")
-s = s.replace("Room 5.21", "Room 5.22").replace("ROOM 5.21", "ROOM 5.22")
-s = s.replace("textureWidth:1024,textureHeight:1024,clipBias:.001", "textureWidth:512,textureHeight:512,clipBias:.001")
+s = s.replace("Room 5.21","Room 5.23").replace("ROOM 5.21","ROOM 5.23")
+s = s.replace("textureWidth:1024,textureHeight:1024,clipBias:.001","textureWidth:1024,textureHeight:1024,clipBias:.001")
 anchor = "// 5.14: reduce transparent overdraw"
 assert anchor in s
 s = s.replace(anchor, """
-// 5.22: cache reflection passes, sharing textures only for coplanar panels.
-const mirrorGroups522=[];
 scene.updateMatrixWorld(true);
+const groups523=[];
 for(const ref of displayMirrors516){
  const normal=new T.Vector3(0,0,1).transformDirection(ref.matrixWorld);
  const pos=new T.Vector3().setFromMatrixPosition(ref.matrixWorld);
- let group=mirrorGroups522.find(g=>g.normal.dot(normal)>.99999&&Math.abs(g.normal.dot(pos)-g.distance)<.0001);
- if(!group){group={normal,distance:normal.dot(pos),last:-Infinity,source:null};mirrorGroups522.push(group);}
+ let g=groups523.find(q=>q.normal.dot(normal)>.99999&&Math.abs(q.distance-normal.dot(pos))<.002);
+ if(!g){g={normal,distance:normal.dot(pos),source:null,frame:-1};groups523.push(g);}
  const original=ref.onBeforeRender;
+ const ownTexture=ref.material.uniforms.tDiffuse.value;
  const inv=new T.Matrix4();
  ref.onBeforeRender=function(renderer,scene,camera,...rest){
- const now=performance.now();
- if(!group.source||now-group.last>100){
- original.call(this,renderer,scene,camera,...rest);
- group.source=this;group.last=now;
- }else if(group.source!==this){
- const source=group.source;
- this.material.uniforms.tDiffuse.value=source.material.uniforms.tDiffuse.value;
- this.material.uniforms.textureMatrix.value.copy(source.material.uniforms.textureMatrix.value).multiply(inv.copy(source.matrixWorld).invert()).multiply(this.matrixWorld);
+ const frame=renderer.info.render.frame;
+ if(!g.source||g.frame!==frame){
+ this.material.uniforms.tDiffuse.value=ownTexture;
+ const others=[mirror284,tvReflect292,...displayMirrors516];
+ const states=others.map(o=>o.visible);
+ others.forEach(o=>{if(o!==this)o.visible=false;});
+ try{original.call(this,renderer,scene,camera,...rest);}
+ finally{others.forEach((o,i)=>o.visible=states[i]);}
+ g.source=this;g.frame=renderer.info.render.frame;
+ }else if(g.source!==this){
+ this.material.uniforms.tDiffuse.value=g.source.material.uniforms.tDiffuse.value;
+ this.material.uniforms.textureMatrix.value.copy(g.source.material.uniforms.textureMatrix.value).multiply(inv.copy(g.source.matrixWorld).invert()).multiply(this.matrixWorld);
  }
  };
 }
-scene.traverse(o=>{if(o.isMesh){for(const m of Array.isArray(o.material)?o.material:[o.material]){if(m?.userData.displayCrystal)m.forceSinglePass=true;}}});
 """ + anchor)
 scene.write_text(s,encoding="utf-8")
