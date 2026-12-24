@@ -27,9 +27,9 @@ while queue:
     p.write_text(s, encoding="utf-8")
 
 
-# Room 5.31: one planar render per coplanar group, with correct projection.
+# Room 5.32: one planar render per coplanar group, with correct projection.
 s = scene.read_text(encoding="utf-8")
-s = s.replace("Room 5.21","Room 5.31").replace("ROOM 5.21","ROOM 5.31")
+s = s.replace("Room 5.21","Room 5.32").replace("ROOM 5.21","ROOM 5.32")
 s = s.replace("textureWidth:1024,textureHeight:1024,clipBias:.001","textureWidth:1024,textureHeight:1024,clipBias:.001")
 anchor = "// 5.14: reduce transparent overdraw"
 assert anchor in s
@@ -74,7 +74,7 @@ s=s.replace("}else if(g.source!==this){","}else if(g.source!==this){")
 s=s.replace("initLOD389();","deskLam.roughness=.84;deskEdge.roughness=.8;initLOD389();")
 scene.write_text(s,encoding="utf-8")
 
-# 5.31 material and reflection pass
+# 5.32 material and reflection pass
 s=scene.read_text(encoding="utf-8")
 anchor="initLOD389();"
 assert anchor in s
@@ -106,9 +106,22 @@ initLOD389();
 """)
 scene.write_text(s,encoding="utf-8")
 
-# 5.31: stable cutout lace and restrained television standby screen.
+# 5.32: stable cutout lace and restrained television standby screen.
 s=scene.read_text(encoding="utf-8")
 s=s.replace("screenMat.emissive.setHex(tvOn292?0x477cc9:0);screenMat.emissiveIntensity=tvOn292?1.8:0","screenMat.emissive.setHex(tvOn292?0x243b51:0);screenMat.emissiveIntensity=tvOn292?.65:0")
 s=s.replace("l.intensity=tvOn292?3.2:0;l.castShadow=tvOn292","l.intensity=tvOn292?.65:0;l.castShadow=false")
 s=s.replace("initLOD389();","curtain.transparent=false;curtain.opacity=1;curtain.alphaTest=.57;curtain.depthWrite=true;curtain.alphaToCoverage=true;curtain.needsUpdate=true;wm.color.multiplyScalar(.84);initLOD389();")
+scene.write_text(s,encoding="utf-8")
+
+# 5.32: daylight bounce, stable lace and targeted shadow corrections.
+s=scene.read_text(encoding="utf-8")
+def required(old,new):
+    global s
+    assert old in s, old
+    s=s.replace(old,new,1)
+required("diffuse303.intensity=.001+.28*d+.17*l+(tvOn292?.012:0);","diffuse303.intensity=.008+.48*d+.24*l+(tvOn292?.012:0);")
+required("day.intensity=.70*d*sun361;","day.intensity=.58*d*sun361;")
+required("curtain.transparent=false;curtain.opacity=1;curtain.alphaTest=.57;curtain.depthWrite=true;curtain.alphaToCoverage=true;","curtain.transparent=true;curtain.opacity=.72;curtain.alphaTest=.025;curtain.depthWrite=false;curtain.alphaToCoverage=false;curtain.forceSinglePass=true;curtain.roughness=1;curtain.metalness=0;")
+required("const o=sewnPillow520(-2.035,0,z,.23,.43,.46,m);","const o=sewnPillow520(-2.035,0,z,.23,.43,.46,m);o.material.side=T.FrontSide;o.material.color.setHex(0xffffff);o.material.envMapIntensity=.18;o.receiveShadow=false;")
+required("const frame=Math.floor(performance.now()/50);","const frame=Math.floor(performance.now()/80);")
 scene.write_text(s,encoding="utf-8")
