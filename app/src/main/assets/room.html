@@ -197,7 +197,7 @@ for(let side of [1,-1])for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){
 }
 const layer=(N+1)*(N+1);for(let k=0;k<2;k++)for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=k*layer+j*(N+1)+i,b=a+1,c=a+N+1,d=c+1;if(k===0)pi.push(a,c,b,b,c,d);else pi.push(a,b,c,b,d,c);}
 const rim=[];for(let i=0;i<N;i++)rim.push(i);for(let j=0;j<N;j++)rim.push(j*(N+1)+N);for(let i=N;i>0;i--)rim.push(N*(N+1)+i);for(let j=N;j>0;j--)rim.push(j*(N+1));for(let i=0;i<rim.length;i++){const a=rim[i],b=rim[(i+1)%rim.length];pi.push(a,b,a+layer,b,b+layer,a+layer);}
-pillowG.setAttribute('position',new T.Float32BufferAttribute(pv,3));pillowG.setAttribute('uv',new T.Float32BufferAttribute(pu,2));pillowG.setIndex(pi);pillowG.computeVertexNormals();const pm=pillowcloth.clone();pm.side=T.DoubleSide;mesh(pillowG,pm,0,0,0);
+pillowG.setAttribute('position',new T.Float32BufferAttribute(pv,3));pillowG.setAttribute('uv',new T.Float32BufferAttribute(pu,2));pillowG.setIndex(pi);pillowG.computeVertexNormals();const pm=pillowcloth.clone();pm.side=T.FrontSide;pm.userData.roomFabricFix535=true;mesh(pillowG,pm,0,0,0);
 // Seam follows the actual pillow perimeter, including its slumped top.
 const seam283=pm.clone();seam283.roughness=.99;seam283.bumpMap=null;seam283.color.multiplyScalar(.83);
 const pillowRim283=rim.filter((_,i)=>i%4===0).map(i=>[(pv[i*3]+pv[(i+layer)*3])*.5,pv[i*3+1],pv[i*3+2]]);
@@ -209,9 +209,9 @@ for(let i=0;i<qp.count;i++){
  const edge=Math.sin(Math.PI*u), bend=Math.max(0,(v-.70)/.30), fold=Math.exp(-((u-.38-.06*Math.sin(v*5))**2)/.022);
  const x=.03+u*.98+.012*Math.sin(v*8)*edge;
  const z=-1.95+Math.min(v,.70)*1.02+.075*Math.sin(bend*Math.PI/2);
- const y=.598+.065*fold*(1-bend)+.014*Math.sin(u*19+v*5)*edge*(1-bend)-.36*bend*bend+.008*Math.sin(u*24)*bend;
+ const y=.598+.043*fold*(1-bend)+.008*Math.sin(u*19+v*5)*edge*(1-bend)-.36*bend*bend+.008*Math.sin(u*24)*bend;
  qp.setXYZ(i,x,y,z);
-}quiltGeo.computeVertexNormals();const quiltMat=linen.clone();quiltMat.side=T.DoubleSide;mesh(thicken29(quiltGeo,.012),quiltMat,0,0,0);
+}quiltGeo.computeVertexNormals();const quiltMat=linen.clone();quiltMat.side=T.DoubleSide;quiltMat.userData.roomFabricFix535=true;mesh(thicken29(quiltGeo,.012),quiltMat,0,0,0);
 // Narrow sewn binding follows the deformed quilt edge, not a flat rectangle.
 const quiltRim283=[];for(let i=0;i<40;i+=2)quiltRim283.push(i);for(let j=0;j<36;j+=2)quiltRim283.push(j*41+40);for(let i=40;i>0;i-=2)quiltRim283.push(36*41+i);for(let j=36;j>0;j-=2)quiltRim283.push(j*41);
 const binding283=quiltMat.clone();binding283.color.multiplyScalar(.88);binding283.bumpMap=null;
@@ -277,7 +277,7 @@ function sewnPillow520(x,y,z,w,h,d,m){
  const rim=[];for(let i=0;i<N;i++)rim.push(i);for(let j=0;j<N;j++)rim.push(j*(N+1)+N);for(let i=N;i>0;i--)rim.push(N*(N+1)+i);for(let j=N;j>0;j--)rim.push(j*(N+1));
  for(let i=0;i<rim.length;i++){const a=rim[i],b=rim[(i+1)%rim.length];idx.push(a,b,a+layer,b,b+layer,a+layer);}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
- const mm=m.clone();mm.side=T.DoubleSide;mm.roughness=1;mm.metalness=0;mm.bumpMap=null;return mesh(g,mm,x,y,z);
+ const mm=m.clone();mm.side=T.FrontSide;mm.userData.roomFabricFix535=true;mm.roughness=1;mm.metalness=0;mm.bumpMap=null;return mesh(g,mm,x,y,z);
 }
 // 5.9: fit rotated pillow mesh to the actual seat and backrest surfaces.
 for(const [z,m] of [[.36,green],[-.17,stripe]]){
@@ -1469,7 +1469,7 @@ mirror284.renderOrder=1;scene.add(mirror284);
 // 2.85: plain white stretch ceiling; no projected decorative texture.
 mirror284.material.vertexShader=mirror284.material.vertexShader.replace('void main()', 'varying vec3 world287; void main()').replace(/void main\s*\(\s*\)\s*\{/, 'void main() { world287=(modelMatrix*vec4(position,1.0)).xyz;');
 mirror284.material.fragmentShader=mirror284.material.fragmentShader.replace('uniform float reflectionMix284;', 'uniform float reflectionMix284; varying vec3 world287;').replace('color ), reflectionMix284 )','color ), reflectionMix284 + .045*pow(1.0-abs(normalize(cameraPosition-world287).y),3.0) )');
-function ceiling284(){mirror284.visible=false;mirror284.material.uniforms.reflectionMix284.value=.015+.03*Math.max(skyPower/1.55,lampLevel278);}
+function ceiling284(){mirror284.visible=true;mirror284.material.uniforms.reflectionMix284.value=.035+.045*T.MathUtils.clamp(Math.max(skyPower/1.55,lampLevel278),0,1);}
 // 2.90: final material registration, including objects added after the original lighting pass.
 scene.updateMatrixWorld(true);
 const passive290=new Set();
@@ -1968,6 +1968,24 @@ update364=function(dt){updateWeatherOverlay514(dt);for(const pane of panes364)fo
 // 5.18: restore clear glass and neutral planar mirror tint.
 scene.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){if(!m?.userData.displayCrystal)continue;m.color.setHex(0xffffff);m.metalness=0;m.roughness=.035;m.opacity=.12;m.transparent=true;m.depthWrite=false;m.bumpMap=null;m.normalMap=null;m.envMapIntensity=1.2;m.needsUpdate=true;}});
 
+// Local ceiling, bedding and television correction.
+{
+ const cm=ceiling.material;
+ cm.onBeforeCompile=()=>{};cm.customProgramCacheKey=()=> 'ceiling-local-535';
+ cm.normalMap=null;cm.bumpMap=null;cm.roughnessMap=null;cm.roughness=.32;
+ cm.metalness=0;cm.envMapIntensity=0;ceiling.receiveShadow=false;cm.needsUpdate=true;
+ scene.traverse(o=>{
+  if(!o.isMesh||Array.isArray(o.material))return;
+  const m=o.material;
+  if(!m?.userData.roomFabricFix535)return;
+  m.onBeforeCompile=()=>{};m.customProgramCacheKey=()=> 'fabric-local-535';
+  m.normalMap=null;m.bumpMap=null;m.roughnessMap=null;m.roughness=.94;m.metalness=0;
+  m.envMapIntensity=.22;roomMaterials278.set(m,.22);m.needsUpdate=true;
+ });
+ screenMat.color.setHex(0x17191e);screenMat.roughness=.34;
+ tvReflect292.material.fragmentShader=tvReflect292.material.fragmentShader.replace('0.055+0.38*pow','0.16+0.30*pow');
+ tvReflect292.material.needsUpdate=true;
+}
 initLOD389();
 
 start277().catch(e=>{console.error(e);lighting278(0,true);r.domElement.style.visibility="visible";prev=performance.now();requestAnimationFrame(loop);});
