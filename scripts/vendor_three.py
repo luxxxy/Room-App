@@ -285,3 +285,10 @@ required("tvReflect292.position.set(2.417,1.78,.02);","tvReflect292.position.set
 required("let hx=(i===2?-.1: .1);ball(hx,1.10,.055,.025,.025,.012,ringMat,g);let ring=mesh(new T.TorusGeometry(.025,.004,12,40),ringMat,hx,1.074,.071,g);ring.scale.y=1.25;","/* obsolete static handles removed; moving doors carry their own hardware */")
 required("table.traverse(o=>{if(o.isMesh){o.receiveShadow=false;if(o.geometry.type==='TorusGeometry'||o.position.y>.59)o.castShadow=false;}});","table.traverse(o=>{if(o.isMesh){o.receiveShadow=true;if(o.geometry.type==='TorusGeometry'||o.position.y>.59)o.castShadow=false;}});")
 scene.write_text(s,encoding="utf-8")
+
+# 5.45: cloth faces and stable diffuse response.
+s=scene.read_text(encoding="utf-8")
+required("m.onBeforeCompile=()=>{};m.customProgramCacheKey=()=> 'fabric-local-535';","m.onBeforeCompile=()=>{};m.customProgramCacheKey=()=> 'fabric-local-545';m.side=T.DoubleSide;if(m.map){m.emissiveMap=m.map;m.emissive.setHex(0xffffff);m.emissiveIntensity=.035;}")
+required("quiltMat.side=T.FrontSide;quiltMat.userData.roomFabricFix535=true;mesh(thicken29(quiltGeo,.008)","quiltMat.side=T.DoubleSide;quiltMat.userData.roomFabricFix535=true;mesh(thicken29(quiltGeo,.008)")
+required("const quiltGeo=new T.PlaneGeometry(1.02,1.20,40,36);","const quiltGeo=new T.PlaneGeometry(1.02,1.20,40,36);")
+scene.write_text(s,encoding="utf-8")
