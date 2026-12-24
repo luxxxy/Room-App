@@ -484,3 +484,9 @@ scene.write_text(s,encoding="utf-8")
 s=scene.read_text(encoding="utf-8")
 required("idx.push(a,b,a+layer,b,b+layer,a+layer);","idx.push(a,a+layer,b,b,a+layer,b+layer);")
 scene.write_text(s,encoding="utf-8")
+
+# 5.48: reduce sharp specular peaks on chandelier hardware and crystals.
+s=scene.read_text(encoding="utf-8")
+required("color:0xc9c6c1,metalness:.94,roughness:.16","color:0xc9c6c1,metalness:.88,roughness:.32")
+required("color:0xf4f3ef,metalness:0,roughness:.035,clearcoat:1,transparent:true,opacity:.32,depthWrite:false","color:0xf4f3ef,metalness:0,roughness:.18,clearcoat:.35,clearcoatRoughness:.24,transparent:true,opacity:.32,depthWrite:false")
+scene.write_text(s,encoding="utf-8")
