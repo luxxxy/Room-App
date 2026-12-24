@@ -259,3 +259,11 @@ required("float dynamicContact332=mix(0.72,1.0,corner416);","float dynamicContac
 required("aoMat.opacity=.08+.18*Math.max(daylight,lampLevel278);","aoMat.opacity=.06+.12*Math.max(daylight,lampLevel278);")
 required("o.material.opacity=.08+.18*Math.max(daylight,lampLevel278);","o.material.opacity=.06+.12*Math.max(daylight,lampLevel278);")
 scene.write_text(s,encoding="utf-8")
+
+# Final lighting pass: preserve contact correction in the actual frame update.
+s=scene.read_text(encoding="utf-8")
+required("aoMat.opacity=.035+.20*Math.max(d,l,spatial281.tv.value*.35);","aoMat.opacity=.035+.115*Math.max(d,l,spatial281.tv.value*.35);")
+required("const desired=skyIndex===2?(on?.29:.12):.39;","const desired=skyIndex===2?(on?.29:.12):.34+.05*T.MathUtils.clamp(skyPower/1.55,0,1);")
+required("Math.exp(-dt*(target330<exposure330?2.8:1.15))","Math.exp(-dt*(target330<exposure330?1.8:.85))")
+required("diffuse303.color.copy(skyColor).lerp(warm306,(.12+.78*(1-d))*l);","diffuse303.color.copy(skyColor).lerp(neutral306,.22*d).lerp(warm306,(.12+.78*(1-d))*l);")
+scene.write_text(s,encoding="utf-8")
