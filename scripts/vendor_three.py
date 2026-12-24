@@ -274,3 +274,14 @@ required("float irradiance312=6.0*max(dot(wn312,dir313),0.0)*max(-dir313.z,0.0)/
 required("directional316=mix(vec3(lum329),directional316,0.86)/(1.0+0.78*lum329);","directional316=mix(vec3(lum329),directional316,0.72)/(1.0+0.78*lum329);")
 required("day.shadow.normalBias=.006;","day.shadow.normalBias=.006;day.shadow.radius=3;")
 scene.write_text(s,encoding="utf-8")
+
+# 5.45: remove redundant TV trim; opaque chassis itself forms the bezel.
+s=scene.read_text(encoding="utf-8")
+required("rounded(2.405,1.445,.02,.018,.022,1.14,black,scene,.004);","/* legacy lower bezel removed */")
+required("for(const z of [-.568,.608])rounded(2.420,1.78,z,.004,.68,.009,edge414,scene,.003);","/* chassis side edges form bezel */")
+required("for(const y of [1.445,2.115])rounded(2.420,y,.02,.004,.009,1.17,edge414,scene,.003);","/* chassis top and bottom form bezel */")
+required("const lcd544=box(2.420,1.78,.02,.004,.654,1.144,screenMat);","const lcd544=box(2.422,1.78,.02,.002,.654,1.144,screenMat);")
+required("tvReflect292.position.set(2.417,1.78,.02);","tvReflect292.position.set(2.4205,1.78,.02);")
+required("let hx=(i===2?-.1: .1);ball(hx,1.10,.055,.025,.025,.012,ringMat,g);let ring=mesh(new T.TorusGeometry(.025,.004,12,40),ringMat,hx,1.074,.071,g);ring.scale.y=1.25;","/* obsolete static handles removed; moving doors carry their own hardware */")
+required("table.traverse(o=>{if(o.isMesh){o.receiveShadow=false;if(o.geometry.type==='TorusGeometry'||o.position.y>.59)o.castShadow=false;}});","table.traverse(o=>{if(o.isMesh){o.receiveShadow=true;if(o.geometry.type==='TorusGeometry'||o.position.y>.59)o.castShadow=false;}});")
+scene.write_text(s,encoding="utf-8")
