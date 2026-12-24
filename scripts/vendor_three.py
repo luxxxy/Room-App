@@ -479,3 +479,8 @@ scene.write_text(s,encoding="utf-8")
 s=scene.read_text(encoding="utf-8")
 required("m.onBeforeCompile=()=>{};m.customProgramCacheKey=()=> 'fabric-local-545';","/* preserve existing spatial GI shader and its cache key */")
 scene.write_text(s,encoding="utf-8")
+
+# 5.48: correct outward winding of the sewn pillow perimeter.
+s=scene.read_text(encoding="utf-8")
+required("idx.push(a,b,a+layer,b,b+layer,a+layer);","idx.push(a,a+layer,b,b,a+layer,b+layer);")
+scene.write_text(s,encoding="utf-8")
