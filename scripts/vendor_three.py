@@ -312,7 +312,7 @@ required("tvReflect292.visible=!tvOn292;","tvReflect292.visible=!tvOn292&&(windo
 required("const quiltGeo=new T.PlaneGeometry(1.02,1.20,40,36);","const quiltGeo=new T.PlaneGeometry(1.02,1.20,40,36);")
 required("const z=-1.95+Math.min(v,.70)*1.02+.075*Math.sin(bend*Math.PI/2)+.008*bend*Math.sin(u*11);","const z=-1.95+Math.min(v,.70)*1.02+.075*Math.sin(bend*Math.PI/2)+.012*bend*bend;")
 required("const y=.598+.032*fold*(1-bend)+.007*Math.sin(u*19+v*5)*edge*(1-bend)-.32*bend*bend+.006*Math.sin(u*24)*bend;","const y=.598+.034*fold*(1-bend)+.005*Math.sin(u*19+v*5)*edge*(1-bend)-.32*bend*bend+.005*Math.sin(u*24)*bend;")
-required("const mm=m.clone();mm.side=T.DoubleSide;mesh(thicken29(g,.004),mm,0,0,0);","const mm=m.clone();mm.side=T.DoubleSide;mm.roughness=.97;mm.metalness=0;mm.userData.roomFabricFix535=true;mesh(thicken29(g,.004),mm,0,0,0);")
+required("const mm=m.clone();mm.side=T.FrontSide;mm.roughness=.97;mesh(thicken29(g,.004),mm,0,0,0);","const mm=m.clone();mm.side=T.DoubleSide;mm.roughness=.97;mm.metalness=0;mm.userData.roomFabricFix535=true;mesh(thicken29(g,.004),mm,0,0,0);")
 required("if(t-shadowTick260>=120)","if(t-shadowTick260>=180)")
 required("m.emissiveIntensity=.035;","m.emissiveIntensity=.025;")
 scene.write_text(s,encoding="utf-8")
