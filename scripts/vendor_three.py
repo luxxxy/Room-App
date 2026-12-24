@@ -516,3 +516,8 @@ scene.write_text(s,encoding="utf-8")
 s=scene.read_text(encoding="utf-8")
 required("smoothSoft384(g);const o=mesh(g,m,x,y,z);return kind==='pillow'?o:sofaUV(o,w,h,d);","smoothSoft384(g);g.computeBoundingBox();g.computeBoundingSphere();const o=mesh(g,m,x,y,z);o.castShadow=true;o.receiveShadow=true;return kind==='pillow'?o:sofaUV(o,w,h,d);")
 scene.write_text(s,encoding="utf-8")
+
+# 5.48: explicitly preserve pillow texture color space and refresh UV sampling.
+s=scene.read_text(encoding="utf-8")
+required("m.map.wrapS=m.map.wrapT=T.ClampToEdgeWrapping;m.map.repeat.set(1,1);m.map.offset.set(0,0);","m.map.colorSpace=T.SRGBColorSpace;m.map.wrapS=m.map.wrapT=T.ClampToEdgeWrapping;m.map.repeat.set(1,1);m.map.offset.set(0,0);m.map.needsUpdate=true;")
+scene.write_text(s,encoding="utf-8")
