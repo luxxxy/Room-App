@@ -1,0 +1,4 @@
+plugins { id 'com.android.application' }
+android { namespace 'com.room.app'; compileSdk 35
+ defaultConfig { applicationId 'com.room.app'; minSdk 26; targetSdk 35; versionCode 600; versionName '6.0' }
+}
