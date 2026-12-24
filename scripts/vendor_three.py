@@ -222,3 +222,14 @@ required("const frame=mirrorFrame534;","const frame=mirrorFrame534;")
 required("const a=tvReflect292.visible,b=mirror284.visible,old=scene.environment;","const a=tvReflect292.visible,b=mirror284.visible,old=scene.environment,displayStates539=displayMirrors516.map(o=>o.visible);displayMirrors516.forEach(o=>o.visible=false);")
 required("tvReflect292.visible=a;mirror284.visible=b;scene.environment=old;","tvReflect292.visible=a;mirror284.visible=b;displayMirrors516.forEach((o,i)=>o.visible=displayStates539[i]);scene.environment=old;")
 scene.write_text(s,encoding="utf-8")
+
+# 5.39: seal ceiling perimeter and reduce detached shadow edges.
+s=scene.read_text(encoding="utf-8")
+required("box(0,2.735,0,5.1,.15,5.8,wall);","box(0,2.725,0,5.12,.17,5.82,wall);")
+required("light.shadow.normalBias=.012;day.shadow.normalBias=.009;","light.shadow.normalBias=.005;day.shadow.normalBias=.003;")
+required("const frame=mirrorFrame534;","const frame=mirrorFrame534;")
+# Render one shared reflection per plane per frame, at reduced resolution on normal quality.
+required("textureWidth:768,textureHeight:768,clipBias:.001","textureWidth:640,textureHeight:640,clipBias:.001")
+# Keep the original shadow state intact when a mirror is rendered.
+required("const old=renderer.shadowMap.autoUpdate, pending=renderer.shadowMap.needsUpdate;","const old=renderer.shadowMap.autoUpdate, pending=renderer.shadowMap.needsUpdate;")
+scene.write_text(s,encoding="utf-8")
