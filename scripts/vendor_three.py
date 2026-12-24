@@ -27,9 +27,9 @@ while queue:
     p.write_text(s, encoding="utf-8")
 
 
-# Room 5.41: one planar render per coplanar group, with correct projection.
+# Room 5.42: one planar render per coplanar group, with correct projection.
 s = scene.read_text(encoding="utf-8")
-s = s.replace("Room 5.21","Room 5.41").replace("ROOM 5.21","ROOM 5.41")
+s = s.replace("Room 5.21","Room 5.42").replace("ROOM 5.21","ROOM 5.42")
 s = s.replace("textureWidth:1024,textureHeight:1024,clipBias:.001","textureWidth:1024,textureHeight:1024,clipBias:.001")
 anchor = "// 5.14: reduce transparent overdraw"
 assert anchor in s
@@ -74,7 +74,7 @@ s=s.replace("}else if(g.source!==this){","}else if(g.source!==this){")
 s=s.replace("initLOD389();","deskLam.roughness=.84;deskEdge.roughness=.8;initLOD389();")
 scene.write_text(s,encoding="utf-8")
 
-# 5.41 material and reflection pass
+# 5.42 material and reflection pass
 s=scene.read_text(encoding="utf-8")
 anchor="initLOD389();"
 assert anchor in s
@@ -106,14 +106,14 @@ initLOD389();
 """)
 scene.write_text(s,encoding="utf-8")
 
-# 5.41: stable cutout lace and restrained television standby screen.
+# 5.42: stable cutout lace and restrained television standby screen.
 s=scene.read_text(encoding="utf-8")
 s=s.replace("screenMat.emissive.setHex(tvOn292?0x477cc9:0);screenMat.emissiveIntensity=tvOn292?1.8:0","screenMat.emissive.setHex(tvOn292?0x243b51:0);screenMat.emissiveIntensity=tvOn292?.65:0")
 s=s.replace("l.intensity=tvOn292?3.2:0;l.castShadow=tvOn292","l.intensity=tvOn292?.65:0;l.castShadow=false")
 s=s.replace("initLOD389();","curtain.transparent=false;curtain.opacity=1;curtain.alphaTest=.57;curtain.depthWrite=true;curtain.alphaToCoverage=true;curtain.needsUpdate=true;wm.color.multiplyScalar(.84);initLOD389();")
 scene.write_text(s,encoding="utf-8")
 
-# 5.41: daylight bounce, stable lace and targeted shadow corrections.
+# 5.42: daylight bounce, stable lace and targeted shadow corrections.
 s=scene.read_text(encoding="utf-8")
 def required(old,new):
     global s
@@ -126,7 +126,7 @@ required("const o=sewnPillow520(-2.035,0,z,.23,.43,.46,m);","const o=sewnPillow5
 required("const frame=Math.floor(performance.now()/50);","const frame=Math.floor(performance.now()/80);")
 scene.write_text(s,encoding="utf-8")
 
-# 5.41: reflection pass isolation and outward pillow rim winding.
+# 5.42: reflection pass isolation and outward pillow rim winding.
 s=scene.read_text(encoding="utf-8")
 required("idx.push(a,b,a+layer,b,b+layer,a+layer);","idx.push(a,a+layer,b,b,a+layer,b+layer);")
 required("o.material.envMapIntensity=.18;o.receiveShadow=false;","o.material.envMapIntensity=.18;o.receiveShadow=true;")
@@ -151,7 +151,7 @@ for(const ref of [mirror284,tvReflect292]){
 required("ag.addColorStop(0,'rgba(40,28,20,.58)');ag.addColorStop(.55,'rgba(40,28,20,.24)');","ag.addColorStop(0,'rgba(32,27,23,.46)');ag.addColorStop(.55,'rgba(32,27,23,.18)');")
 scene.write_text(s,encoding="utf-8")
 
-# 5.41: smooth cloth surface normals independently of the thin edge.
+# 5.42: smooth cloth surface normals independently of the thin edge.
 s=scene.read_text(encoding="utf-8")
 required("out.setIndex(idx);out.computeVertexNormals();return out;","out.setIndex(idx);out.computeVertexNormals();const nn=out.attributes.normal;for(let i=0;i<N;i++){nn.setXYZ(i,n.getX(i),n.getY(i),n.getZ(i));nn.setXYZ(i+N,-n.getX(i),-n.getY(i),-n.getZ(i));}nn.needsUpdate=true;return out;")
 required("const mm=m.clone();mm.side=T.DoubleSide;mesh(thicken29(g,.004),mm,0,0,0);","const mm=m.clone();mm.side=T.FrontSide;mm.roughness=.97;mesh(thicken29(g,.004),mm,0,0,0);")
@@ -162,7 +162,7 @@ required("const groups523=[];","let mirrorFrame534=0;const groups523=[];")
 required(" r.render(scene,camera);"," mirrorFrame534++;r.render(scene,camera);")
 scene.write_text(s,encoding="utf-8")
 
-# 5.41: quilt drape follows the mattress edge, with continuous curvature.
+# 5.42: quilt drape follows the mattress edge, with continuous curvature.
 s=scene.read_text(encoding="utf-8")
 required("const quiltGeo=new T.PlaneGeometry(1.02,1.20,40,36);","const quiltGeo=new T.PlaneGeometry(1.02,1.20,40,36);")
 required("const z=-1.95+Math.min(v,.70)*1.02+.075*Math.sin(bend*Math.PI/2);","const z=-1.95+Math.min(v,.70)*1.02+.075*Math.sin(bend*Math.PI/2)+.008*bend*Math.sin(u*11);")
@@ -173,7 +173,7 @@ required("pi.push(a,b,a+layer,b,b+layer,a+layer);","pi.push(a,a+layer,b,b,a+laye
 required("Math.hypot(x-fg.position.x,z-fg.position.z)>.37","Math.hypot(x-fg.position.x,z-fg.position.z)>.43")
 scene.write_text(s,encoding="utf-8")
 
-# 5.41: fan guard continuous spokes and smoother blade surfaces.
+# 5.42: fan guard continuous spokes and smoother blade surfaces.
 s=scene.read_text(encoding="utf-8")
 required("new T.TorusGeometry(rr,.0018,6,64)","new T.TorusGeometry(rr,.0018,8,128)")
 required("new T.TubeGeometry(new T.CatmullRomCurve3(pts),8,.00135,5,false)","new T.TubeGeometry(new T.CatmullRomCurve3(pts,false,'centripetal'),24,.00155,8,false)")
@@ -182,7 +182,7 @@ required("bevelSegments:1,curveSegments:16","bevelSegments:3,curveSegments:32")
 required("let o=mesh(geo,white,0,0,0,rotor);","smoothSoft384(geo);const bladeMat536=white.clone();bladeMat536.roughness=.68;bladeMat536.metalness=0;let o=mesh(geo,bladeMat536,0,0,0,rotor);")
 scene.write_text(s,encoding="utf-8")
 
-# 5.41: upholstery curvature and chair shell normals.
+# 5.42: upholstery curvature and chair shell normals.
 s=scene.read_text(encoding="utf-8")
 required("Math.max(8,Math.ceil(w/.055)),Math.max(8,Math.ceil(h/.045)),Math.max(8,Math.ceil(d/.055))","Math.max(16,Math.ceil(w/.025)),Math.max(16,Math.ceil(h/.025)),Math.max(16,Math.ceil(d/.025))")
 required("if(kind==='seat')b+=.009*Math.max(0,v)*Math.max(0,1-u*u)*mask;","if(kind==='seat'){b+=.014*Math.max(0,v)*Math.max(0,1-u*u)*mask;b-=.004*Math.max(0,v)*Math.exp(-((u+.12)**2+t*t)*5);}")
@@ -191,7 +191,7 @@ required("bg.computeVertexNormals();mesh(bg,[ply,ply,ply,ply,seatFabric,ply]","s
 required("rounded(0,.473,0,.407,.018,.405,seatFabric,chair,.009);","soft(0,.473,0,.407,.024,.405,seatFabric,chair,.011,'seat',2.4);")
 scene.write_text(s,encoding="utf-8")
 
-# 5.41: balance directional bounce and diffuse fill without exposure pumping.
+# 5.42: balance directional bounce and diffuse fill without exposure pumping.
 s=scene.read_text(encoding="utf-8")
 required("const dayEnergy=Math.max(0,skyPower)*.32,lampEnergy=lamp*.28","const dayEnergy=Math.max(0,skyPower)*.46,lampEnergy=lamp*.36")
 required("floorBounce279.intensity*=1.12;ceilingBounce279.intensity*=.85;","floorBounce279.intensity*=1.15;ceilingBounce279.intensity*=1.15;")
@@ -202,10 +202,21 @@ required("meterGain331*(.7+.3*correction),.78,1.25","meterGain331*(.88+.12*corre
 scene.write_text(s,encoding="utf-8")
 
 
-# 5.41: consolidated ceiling and reflection changes, no duplicate anchors.
+# 5.42: consolidated ceiling and reflection changes, no duplicate anchors.
 s=scene.read_text(encoding="utf-8")
 required("box(0,2.735,0,5.1,.15,5.8,wall);","box(0,2.73,0,5.12,.16,5.82,wall);")
 required("rounded(0,2.644,0,len,.012,.014,upper415,g,.003);","rounded(0,2.651,-.005,len,.006,.008,upper415,g,.001);")
 required("if(!g.source||g.frame!==frame){","if(!g.source||(g.frame!==frame&&performance.now()-(g.updated??-Infinity)>=50)){")
 required("g.source=this;g.frame=frame;","g.source=this;g.frame=frame;g.updated=performance.now();")
+scene.write_text(s,encoding="utf-8")
+
+# 5.42: restore original pillow winding and albedo, isolate ceiling shadows, refine TV.
+s=scene.read_text(encoding="utf-8")
+required("idx.push(a,a+layer,b,b,a+layer,b+layer);","idx.push(a,b,a+layer,b,b+layer,a+layer);")
+required("pi.push(a,a+layer,b,b,a+layer,b+layer);","pi.push(a,b,a+layer,b,b+layer,a+layer);")
+required("o.material.side=T.FrontSide;o.material.color.setHex(0xffffff);o.material.envMapIntensity=.18;o.receiveShadow=true;","o.material.side=T.FrontSide;o.material.envMapIntensity=.18;o.receiveShadow=false;")
+required("screenMat.color.setHex(0x08070a);screenMat.roughness=.28;","screenMat.color.setHex(0x18191c);screenMat.roughness=.20;")
+required("tvReflect292.position.set(2.406,1.78,.02);","tvReflect292.position.set(2.418,1.78,.02);")
+required("let tv=box(2.44,1.78,.02,.065,.68,1.17,black.clone());","let tv=box(2.445,1.78,.02,.046,.68,1.17,black.clone());")
+required("ceiling.rotation.x=Math.PI/2;","ceiling.rotation.x=Math.PI/2;ceiling.castShadow=false;ceiling.receiveShadow=false;")
 scene.write_text(s,encoding="utf-8")
