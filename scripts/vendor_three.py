@@ -590,10 +590,21 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
    else if(m===glass){apply(m,'glass');if(m.isMeshPhysicalMaterial)m.ior=1.5;}
   }
  });
+ const shadowMeshes=[];
+ scene.traverse(o=>{
+  if(!o.isMesh||!o.visible)return;
+  const mats=Array.isArray(o.material)?o.material:[o.material];
+  if(!mats.length||!mats.every(m=>registry.has(m)&&!m.transparent&&m.opacity===1))return;
+  if(mats.some(m=>registry.get(m)==='wallpaper'))return;
+  o.receiveShadow=true;
+  shadowMeshes.push([o,o.castShadow]);
+ });
  let lastQuality=-1;
  function updateQuality(){
   const q=window.roomShadowQuality293??1;
   if(q===lastQuality)return;lastQuality=q;
+  for(const [o,original] of shadowMeshes)o.castShadow=q===2||original;
+  if(typeof renderer!=='undefined'&&renderer.shadowMap)renderer.shadowMap.needsUpdate=true;
   for(const [m,kind] of registry){
    if(kind==='artwork'){
     const bump=q===0?null:canvasBump;
