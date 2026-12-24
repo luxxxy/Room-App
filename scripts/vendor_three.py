@@ -534,7 +534,11 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
   artwork:{roughness:.88,metalness:0,env:.12},
   textile:{roughness:.94,metalness:0,env:.10},
   wallpaper:{roughness:.96,metalness:0,env:.08},
-  plastic:{roughness:.82,metalness:0,env:.10}
+  plastic:{roughness:.82,metalness:0,env:.10},
+  wood:{roughness:.78,metalness:0,env:.22},
+  brass:{roughness:.38,metalness:.85,env:.65},
+  steel:{roughness:.42,metalness:.88,env:.65},
+  glass:{roughness:.12,metalness:0,env:.35}
  });
  const registry=new Map();
  const textureCache=new Map();
@@ -563,6 +567,10 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
    else if(m===wall)apply(m,'wallpaper');
    else if(m===plate341||m===rockerMat341)apply(m,'plastic');
    else if(m.userData.roomFloralUpholstery)apply(m,'textile');
+   else if(m===wood||m===edgeWood)apply(m,'wood');
+   else if(m===brass)apply(m,'brass');
+   else if(m===steel)apply(m,'steel');
+   else if(m===glass){apply(m,'glass');if(m.isMeshPhysicalMaterial)m.ior=1.5;}
   }
  });
  return {profiles,registry,textureCache,apply,inspect:()=>Array.from(registry,([m,kind])=>({kind,key:m.userData.roomTextureKey,roughness:m.roughness,metalness:m.metalness}))};
