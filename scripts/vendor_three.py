@@ -396,3 +396,9 @@ scene.write_text(s,encoding="utf-8")
 s=scene.read_text(encoding="utf-8")
 required("new T.TubeGeometry(curve,64,radius,6,true)","new T.TubeGeometry(curve,Math.max(24,Math.min(256,points.length*2,Math.ceil(curve.getLength()/.012))),radius,6,true)")
 scene.write_text(s,encoding="utf-8")
+
+# 5.47 batch 15: refresh bounds for thickened fabric and pillow shell.
+s=scene.read_text(encoding="utf-8")
+required("out.setIndex(idx);out.computeVertexNormals();return out;","out.setIndex(idx);out.computeVertexNormals();out.computeBoundingBox();out.computeBoundingSphere();return out;")
+required("pillowG.setIndex(pi);pillowG.computeVertexNormals();","pillowG.setIndex(pi);pillowG.computeVertexNormals();pillowG.computeBoundingBox();pillowG.computeBoundingSphere();")
+scene.write_text(s,encoding="utf-8")
