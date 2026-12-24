@@ -27,9 +27,9 @@ while queue:
     p.write_text(s, encoding="utf-8")
 
 
-# Room 5.34: one planar render per coplanar group, with correct projection.
+# Room 5.35: one planar render per coplanar group, with correct projection.
 s = scene.read_text(encoding="utf-8")
-s = s.replace("Room 5.21","Room 5.34").replace("ROOM 5.21","ROOM 5.34")
+s = s.replace("Room 5.21","Room 5.35").replace("ROOM 5.21","ROOM 5.35")
 s = s.replace("textureWidth:1024,textureHeight:1024,clipBias:.001","textureWidth:1024,textureHeight:1024,clipBias:.001")
 anchor = "// 5.14: reduce transparent overdraw"
 assert anchor in s
@@ -74,7 +74,7 @@ s=s.replace("}else if(g.source!==this){","}else if(g.source!==this){")
 s=s.replace("initLOD389();","deskLam.roughness=.84;deskEdge.roughness=.8;initLOD389();")
 scene.write_text(s,encoding="utf-8")
 
-# 5.34 material and reflection pass
+# 5.35 material and reflection pass
 s=scene.read_text(encoding="utf-8")
 anchor="initLOD389();"
 assert anchor in s
@@ -106,14 +106,14 @@ initLOD389();
 """)
 scene.write_text(s,encoding="utf-8")
 
-# 5.34: stable cutout lace and restrained television standby screen.
+# 5.35: stable cutout lace and restrained television standby screen.
 s=scene.read_text(encoding="utf-8")
 s=s.replace("screenMat.emissive.setHex(tvOn292?0x477cc9:0);screenMat.emissiveIntensity=tvOn292?1.8:0","screenMat.emissive.setHex(tvOn292?0x243b51:0);screenMat.emissiveIntensity=tvOn292?.65:0")
 s=s.replace("l.intensity=tvOn292?3.2:0;l.castShadow=tvOn292","l.intensity=tvOn292?.65:0;l.castShadow=false")
 s=s.replace("initLOD389();","curtain.transparent=false;curtain.opacity=1;curtain.alphaTest=.57;curtain.depthWrite=true;curtain.alphaToCoverage=true;curtain.needsUpdate=true;wm.color.multiplyScalar(.84);initLOD389();")
 scene.write_text(s,encoding="utf-8")
 
-# 5.34: daylight bounce, stable lace and targeted shadow corrections.
+# 5.35: daylight bounce, stable lace and targeted shadow corrections.
 s=scene.read_text(encoding="utf-8")
 def required(old,new):
     global s
@@ -126,7 +126,7 @@ required("const o=sewnPillow520(-2.035,0,z,.23,.43,.46,m);","const o=sewnPillow5
 required("const frame=Math.floor(performance.now()/50);","const frame=Math.floor(performance.now()/80);")
 scene.write_text(s,encoding="utf-8")
 
-# 5.34: reflection pass isolation and outward pillow rim winding.
+# 5.35: reflection pass isolation and outward pillow rim winding.
 s=scene.read_text(encoding="utf-8")
 required("idx.push(a,b,a+layer,b,b+layer,a+layer);","idx.push(a,a+layer,b,b,a+layer,b+layer);")
 required("o.material.envMapIntensity=.18;o.receiveShadow=false;","o.material.envMapIntensity=.18;o.receiveShadow=true;")
@@ -151,7 +151,7 @@ for(const ref of [mirror284,tvReflect292]){
 required("ag.addColorStop(0,'rgba(40,28,20,.58)');ag.addColorStop(.55,'rgba(40,28,20,.24)');","ag.addColorStop(0,'rgba(32,27,23,.46)');ag.addColorStop(.55,'rgba(32,27,23,.18)');")
 scene.write_text(s,encoding="utf-8")
 
-# 5.34: smooth cloth surface normals independently of the thin edge.
+# 5.35: smooth cloth surface normals independently of the thin edge.
 s=scene.read_text(encoding="utf-8")
 required("out.setIndex(idx);out.computeVertexNormals();return out;","out.setIndex(idx);out.computeVertexNormals();const nn=out.attributes.normal;for(let i=0;i<N;i++){nn.setXYZ(i,n.getX(i),n.getY(i),n.getZ(i));nn.setXYZ(i+N,-n.getX(i),-n.getY(i),-n.getZ(i));}nn.needsUpdate=true;return out;")
 required("const mm=m.clone();mm.side=T.DoubleSide;mesh(thicken29(g,.004),mm,0,0,0);","const mm=m.clone();mm.side=T.FrontSide;mm.roughness=.97;mesh(thicken29(g,.004),mm,0,0,0);")
@@ -160,4 +160,15 @@ required("m.opacity=.24;m.roughness=.075;m.forceSinglePass=true;","m.opacity=.15
 required("const frame=Math.floor(performance.now()/65);","const frame=mirrorFrame534;")
 required("const groups523=[];","let mirrorFrame534=0;const groups523=[];")
 required(" r.render(scene,camera);"," mirrorFrame534++;r.render(scene,camera);")
+scene.write_text(s,encoding="utf-8")
+
+# 5.35: quilt drape follows the mattress edge, with continuous curvature.
+s=scene.read_text(encoding="utf-8")
+required("const quiltGeo=new T.PlaneGeometry(1.02,1.20,40,36);","const quiltGeo=new T.PlaneGeometry(1.02,1.20,40,36);")
+required("const z=-1.95+Math.min(v,.70)*1.02+.075*Math.sin(bend*Math.PI/2);","const z=-1.95+Math.min(v,.70)*1.02+.075*Math.sin(bend*Math.PI/2)+.008*bend*Math.sin(u*11);")
+required("const y=.598+.065*fold*(1-bend)+.014*Math.sin(u*19+v*5)*edge*(1-bend)-.36*bend*bend+.008*Math.sin(u*24)*bend;","const y=.598+.032*fold*(1-bend)+.007*Math.sin(u*19+v*5)*edge*(1-bend)-.32*bend*bend+.006*Math.sin(u*24)*bend;")
+required("quiltMat.side=T.DoubleSide;mesh(thicken29(quiltGeo,.012)","quiltMat.side=T.FrontSide;mesh(thicken29(quiltGeo,.008)")
+required("pi.push(a,b,a+layer,b,b+layer,a+layer);","pi.push(a,a+layer,b,b,a+layer,b+layer);")
+# Retain a modest camera clearance around the fan base.
+required("Math.hypot(x-fg.position.x,z-fg.position.z)>.37","Math.hypot(x-fg.position.x,z-fg.position.z)>.43")
 scene.write_text(s,encoding="utf-8")
