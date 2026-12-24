@@ -550,11 +550,11 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
   textureCache.set(key,t);return t;
  }
  function apply(m,kind){
-  const p=profiles[kind];if(!p||!m?.isMeshStandardMaterial)return;
+  const p=profiles[kind];if(!p||!m?.isMeshStandardMaterial||registry.get(m)===kind)return;
   m.roughness=p.roughness;m.metalness=p.metalness;
   m.emissive.setHex(0);m.emissiveIntensity=0;m.emissiveMap=null;
   m.envMapIntensity=p.env;roomMaterials278.set(m,p.env);
-  if(m.map){m.map.colorSpace=T.SRGBColorSpace;m.map.needsUpdate=true;m.map=canonicalTexture(m.map);}
+  if(m.map){if(m.map.colorSpace!==T.SRGBColorSpace){m.map.colorSpace=T.SRGBColorSpace;m.map.needsUpdate=true;}m.map=canonicalTexture(m.map);}
   m.userData.roomMaterialProfile=kind;registry.set(m,kind);m.needsUpdate=true;
  }
  const artKeys=new Set(['hats','dogs','landscape','art','lion']);
@@ -601,7 +601,7 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
    }
    if(kind==='textile'&&m.isMeshPhysicalMaterial){
     const sheen=q===0?0:.22;
-    if(m.sheen!==sheen){m.sheen=sheen;m.needsUpdate=true;}
+    if(m.sheen!==sheen){const toggle=(m.sheen>0)!==(sheen>0);m.sheen=sheen;if(toggle)m.needsUpdate=true;}
    }
   }
  }
