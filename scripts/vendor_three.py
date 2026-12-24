@@ -27,9 +27,9 @@ while queue:
     p.write_text(s, encoding="utf-8")
 
 
-# Room 5.32: one planar render per coplanar group, with correct projection.
+# Room 5.33: one planar render per coplanar group, with correct projection.
 s = scene.read_text(encoding="utf-8")
-s = s.replace("Room 5.21","Room 5.32").replace("ROOM 5.21","ROOM 5.32")
+s = s.replace("Room 5.21","Room 5.33").replace("ROOM 5.21","ROOM 5.33")
 s = s.replace("textureWidth:1024,textureHeight:1024,clipBias:.001","textureWidth:1024,textureHeight:1024,clipBias:.001")
 anchor = "// 5.14: reduce transparent overdraw"
 assert anchor in s
@@ -74,7 +74,7 @@ s=s.replace("}else if(g.source!==this){","}else if(g.source!==this){")
 s=s.replace("initLOD389();","deskLam.roughness=.84;deskEdge.roughness=.8;initLOD389();")
 scene.write_text(s,encoding="utf-8")
 
-# 5.32 material and reflection pass
+# 5.33 material and reflection pass
 s=scene.read_text(encoding="utf-8")
 anchor="initLOD389();"
 assert anchor in s
@@ -106,14 +106,14 @@ initLOD389();
 """)
 scene.write_text(s,encoding="utf-8")
 
-# 5.32: stable cutout lace and restrained television standby screen.
+# 5.33: stable cutout lace and restrained television standby screen.
 s=scene.read_text(encoding="utf-8")
 s=s.replace("screenMat.emissive.setHex(tvOn292?0x477cc9:0);screenMat.emissiveIntensity=tvOn292?1.8:0","screenMat.emissive.setHex(tvOn292?0x243b51:0);screenMat.emissiveIntensity=tvOn292?.65:0")
 s=s.replace("l.intensity=tvOn292?3.2:0;l.castShadow=tvOn292","l.intensity=tvOn292?.65:0;l.castShadow=false")
 s=s.replace("initLOD389();","curtain.transparent=false;curtain.opacity=1;curtain.alphaTest=.57;curtain.depthWrite=true;curtain.alphaToCoverage=true;curtain.needsUpdate=true;wm.color.multiplyScalar(.84);initLOD389();")
 scene.write_text(s,encoding="utf-8")
 
-# 5.32: daylight bounce, stable lace and targeted shadow corrections.
+# 5.33: daylight bounce, stable lace and targeted shadow corrections.
 s=scene.read_text(encoding="utf-8")
 def required(old,new):
     global s
@@ -124,4 +124,29 @@ required("day.intensity=.70*d*sun361;","day.intensity=.58*d*sun361;")
 required("curtain.transparent=false;curtain.opacity=1;curtain.alphaTest=.57;curtain.depthWrite=true;curtain.alphaToCoverage=true;","curtain.transparent=true;curtain.opacity=.72;curtain.alphaTest=.025;curtain.depthWrite=false;curtain.alphaToCoverage=false;curtain.forceSinglePass=true;curtain.roughness=1;curtain.metalness=0;")
 required("const o=sewnPillow520(-2.035,0,z,.23,.43,.46,m);","const o=sewnPillow520(-2.035,0,z,.23,.43,.46,m);o.material.side=T.FrontSide;o.material.color.setHex(0xffffff);o.material.envMapIntensity=.18;o.receiveShadow=false;")
 required("const frame=Math.floor(performance.now()/50);","const frame=Math.floor(performance.now()/80);")
+scene.write_text(s,encoding="utf-8")
+
+# 5.33: reflection pass isolation and outward pillow rim winding.
+s=scene.read_text(encoding="utf-8")
+required("idx.push(a,b,a+layer,b,b+layer,a+layer);","idx.push(a,a+layer,b,b,a+layer,b+layer);")
+required("o.receiveShadow=false;","o.receiveShadow=true;")
+# Skip auxiliary render targets and avoid sharing stale texture matrices across sources.
+required("const frame=Math.floor(performance.now()/80);","if(renderer.getRenderTarget()!==null||scene.overrideMaterial)return;const frame=Math.floor(performance.now()/65);")
+required("if(!g.source||g.frame!==frame){","if(!g.source||g.frame!==frame){")
+required("const ownTexture=ref.material.uniforms.tDiffuse.value;","const ownTexture=ref.material.uniforms.tDiffuse.value;")
+# Prevent TV and other mirrors from launching nested renders in auxiliary passes.
+required("// 5.14: reduce transparent overdraw", """
+for(const ref of [mirror284,tvReflect292]){
+ const render=ref.onBeforeRender;
+ ref.onBeforeRender=function(renderer,sc,cam,...rest){
+ if(renderer.getRenderTarget()!==null||sc.overrideMaterial)return;
+ const old=renderer.shadowMap.autoUpdate,pending=renderer.shadowMap.needsUpdate;
+ renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=false;
+ try{render.call(this,renderer,sc,cam,...rest);}
+ finally{renderer.shadowMap.autoUpdate=old;renderer.shadowMap.needsUpdate=pending;}
+ };
+}
+// 5.14: reduce transparent overdraw""")
+# Softer contact shadow gradient, retaining existing furniture footprints.
+required("ag.addColorStop(0,'rgba(40,28,20,.58)');ag.addColorStop(.55,'rgba(40,28,20,.24)');","ag.addColorStop(0,'rgba(32,27,23,.46)');ag.addColorStop(.55,'rgba(32,27,23,.18)');")
 scene.write_text(s,encoding="utf-8")
