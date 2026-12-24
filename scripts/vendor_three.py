@@ -345,3 +345,8 @@ s=scene.read_text(encoding="utf-8")
 required("function loop(t){window.roomMeter247?.(t);","function loop(t){if(document.hidden){prev=t;velX340=velZ340=0;requestAnimationFrame(loop);return;}window.roomMeter247?.(t);")
 required("if(!o.isMesh||ms.some(m=>m&&(m.transparent||m.depthWrite===false||m.alphaTest>0)))","if(!o.isMesh||o===mirror284||o===tvReflect292||displayMirrors516.includes(o)||ms.some(m=>m&&(m.transparent||m.depthWrite===false||m.alphaTest>0)))")
 scene.write_text(s,encoding="utf-8")
+
+# 5.47 batch 6: reset input after focus loss.
+s=scene.read_text(encoding="utf-8")
+required('window.addEventListener("blur",()=>{velX340=velZ340=0;});document.addEventListener("visibilitychange",()=>{velX340=velZ340=0;});','function resetInput547(){velX340=velZ340=0;for(const k of Object.keys(keys))keys[k]=false;joyStop335();}window.addEventListener("blur",resetInput547);document.addEventListener("visibilitychange",()=>{resetInput547();prev=performance.now();});')
+scene.write_text(s,encoding="utf-8")
