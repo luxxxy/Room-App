@@ -621,6 +621,23 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
  return {profiles,registry,textureCache,apply,updateQuality,inspect:()=>Array.from(registry,([m,kind])=>({kind,key:m.userData.roomTextureKey,roughness:m.roughness,metalness:m.metalness}))};
 })();
 window.roomMaterialSystem549=roomMaterialSystem549;
+window.roomMaterialReport549=()=>{
+ const sys=roomMaterialSystem549;
+ const counts={};const warnings=[];let meshes=0,registered=0,casters=0,receivers=0;
+ scene.traverse(o=>{
+  if(!o.isMesh)return;meshes++;
+  if(o.castShadow)casters++;if(o.receiveShadow)receivers++;
+  const mats=Array.isArray(o.material)?o.material:[o.material];
+  if(mats.some(m=>sys.registry.has(m)))registered++;
+ });
+ for(const [m,kind] of sys.registry){
+  counts[kind]=(counts[kind]||0)+1;
+  if(!Number.isFinite(m.roughness)||m.roughness<0||m.roughness>1)warnings.push({kind,id:m.uuid,issue:'roughness'});
+  if(m.map&&m.map.colorSpace!==T.SRGBColorSpace)warnings.push({kind,id:m.uuid,issue:'colorSpace'});
+ }
+ return {quality:window.roomShadowQuality293??1,counts,meshes,registered,casters,receivers,sharedTextures:sys.textureCache.size,warnings,render:typeof renderer!=='undefined'?{...renderer.info.render}:null};
+};
+
 start277().catch(""")
 scene.write_text(s,encoding="utf-8")
 
