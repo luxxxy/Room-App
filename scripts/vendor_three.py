@@ -590,7 +590,24 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
    else if(m===glass){apply(m,'glass');if(m.isMeshPhysicalMaterial)m.ior=1.5;}
   }
  });
- return {profiles,registry,textureCache,apply,inspect:()=>Array.from(registry,([m,kind])=>({kind,key:m.userData.roomTextureKey,roughness:m.roughness,metalness:m.metalness}))};
+ let lastQuality=-1;
+ function updateQuality(){
+  const q=window.roomShadowQuality293??1;
+  if(q===lastQuality)return;lastQuality=q;
+  for(const [m,kind] of registry){
+   if(kind==='artwork'){
+    const bump=q===0?null:canvasBump;
+    if(m.bumpMap!==bump){m.bumpMap=bump;m.needsUpdate=true;}
+   }
+   if(kind==='textile'&&m.isMeshPhysicalMaterial){
+    const sheen=q===0?0:.22;
+    if(m.sheen!==sheen){m.sheen=sheen;m.needsUpdate=true;}
+   }
+  }
+ }
+ updateQuality();
+ setInterval(updateQuality,1000);
+ return {profiles,registry,textureCache,apply,updateQuality,inspect:()=>Array.from(registry,([m,kind])=>({kind,key:m.userData.roomTextureKey,roughness:m.roughness,metalness:m.metalness}))};
 })();
 window.roomMaterialSystem549=roomMaterialSystem549;
 start277().catch(""")
