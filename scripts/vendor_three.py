@@ -212,3 +212,13 @@ required("g.source=this;g.frame=frame;","g.source=this;g.frame=frame;g.updated=p
 # Keep the existing source texture and projection matrix while throttled.
 required("}else if(g.source!==this){","}else if(g.source!==this){")
 scene.write_text(s,encoding="utf-8")
+
+# 5.39: seal ceiling perimeter and prevent overlapping reflective passes.
+s=scene.read_text(encoding="utf-8")
+required("box(0,2.735,0,5.1,.15,5.8,wall);","box(0,2.725,0,5.1,.17,5.8,wall);")
+required("light.shadow.normalBias=.012;day.shadow.normalBias=.009;","light.shadow.normalBias=.006;day.shadow.normalBias=.004;")
+required("const frame=mirrorFrame534;","const frame=mirrorFrame534;")
+# Skip cabinet mirrors during cube probe capture, rather than sampling stale planar images.
+required("const a=tvReflect292.visible,b=mirror284.visible,old=scene.environment;","const a=tvReflect292.visible,b=mirror284.visible,old=scene.environment,displayStates539=displayMirrors516.map(o=>o.visible);displayMirrors516.forEach(o=>o.visible=false);")
+required("tvReflect292.visible=a;mirror284.visible=b;scene.environment=old;","tvReflect292.visible=a;mirror284.visible=b;displayMirrors516.forEach((o,i)=>o.visible=displayStates539[i]);scene.environment=old;")
+scene.write_text(s,encoding="utf-8")
