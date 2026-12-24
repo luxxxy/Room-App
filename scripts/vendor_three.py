@@ -27,9 +27,9 @@ while queue:
     p.write_text(s, encoding="utf-8")
 
 
-# Room 5.23: one planar render per coplanar group, with correct projection.
+# Room 5.24: one planar render per coplanar group, with correct projection.
 s = scene.read_text(encoding="utf-8")
-s = s.replace("Room 5.21","Room 5.23").replace("ROOM 5.21","ROOM 5.23")
+s = s.replace("Room 5.21","Room 5.24").replace("ROOM 5.21","ROOM 5.24")
 s = s.replace("textureWidth:1024,textureHeight:1024,clipBias:.001","textureWidth:1024,textureHeight:1024,clipBias:.001")
 anchor = "// 5.14: reduce transparent overdraw"
 assert anchor in s
@@ -61,4 +61,15 @@ for(const ref of displayMirrors516){
  };
 }
 """ + anchor)
+scene.write_text(s,encoding="utf-8")
+
+# Remove detached duplicate desk edge; the extruded tabletop already has a bevel.
+s=scene.read_text(encoding="utf-8")
+s=s.replace("mesh(new T.TubeGeometry(edgeCurve,256,.0018,6,true),deskEdge,0,0,0,desk);","// duplicate edge removed")
+s=s.replace("textureWidth:1024,textureHeight:1024,clipBias:.001","textureWidth:768,textureHeight:768,clipBias:.001")
+s=s.replace("const frame=renderer.info.render.frame;","const frame=Math.floor(performance.now()/50);")
+s=s.replace("g.frame=renderer.info.render.frame;","g.frame=frame;")
+s=s.replace("if(!g.source||g.frame!==frame){","if(!g.source||g.frame!==frame){")
+s=s.replace("}else if(g.source!==this){","}else if(g.source!==this){")
+s=s.replace("initLOD389();","deskLam.roughness=.84;deskEdge.roughness=.8;initLOD389();")
 scene.write_text(s,encoding="utf-8")
