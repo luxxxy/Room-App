@@ -332,3 +332,10 @@ required("if(!hits.length)return null;let o=hits[0].object;","const hit=hits.fin
 required("const dx=x-m.g.position.x,dz=z-m.g.position.z,k=Math.min(1,dt*1.1/Math.max(.001,Math.hypot(dx,dz)));","const dx=x-m.g.position.x,dz=z-m.g.position.z,k=Math.min(1,Math.min(dt,.035)*1.1/Math.max(.001,Math.hypot(dx,dz)));")
 required("camera.getWorldDirection(forward259);forward259.y=0;forward259.normalize();","camera.getWorldDirection(forward259);forward259.y=0;if(forward259.lengthSq()<.0001)forward259.set(-Math.sin(yaw),0,-Math.cos(yaw));forward259.normalize();")
 scene.write_text(s,encoding="utf-8")
+
+# 5.47 batch 4: prevent inappropriate generic relief on smooth surfaces.
+s=scene.read_text(encoding="utf-8")
+required("if(m.roughness>=.94&&!m.bumpMap){m.bumpMap=weaveHeight;m.bumpScale=.0012;m.needsUpdate=true;}","if(m.roughness>=.94&&!m.bumpMap&&['bedpillow','linen','blanket','floral'].includes(m.userData.roomTextureKey)){m.bumpMap=weaveHeight;m.bumpScale=.0006;m.needsUpdate=true;}")
+required("m.map.anisotropy=Math.min(8,r.capabilities.getMaxAnisotropy());","m.map.anisotropy=Math.min(4,r.capabilities.getMaxAnisotropy());")
+required("wt411.anisotropy=4;","wt411.anisotropy=Math.min(4,r.capabilities.getMaxAnisotropy());")
+scene.write_text(s,encoding="utf-8")
