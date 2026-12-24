@@ -495,3 +495,8 @@ scene.write_text(s,encoding="utf-8")
 s=scene.read_text(encoding="utf-8")
 required("let hx=(i===2?-.1: .1);ball(hx,1.10,.055,.025,.025,.012,ringMat,g);let ring=mesh(new T.TorusGeometry(.025,.004,12,40),ringMat,hx,1.074,.071,g);ring.scale.y=1.25;","let hx=(i===2?-1:1)*(w/2-.075);ball(hx,1.10,.047,.018,.018,.009,ringMat,g);ball(hx,1.092,.061,.008,.009,.012,ringMat,g);let ring=mesh(new T.TorusGeometry(.022,.0035,12,40),ringMat,hx,1.069,.065,g);ring.scale.y=1.18;")
 scene.write_text(s,encoding="utf-8")
+
+# 5.48: continue refreshing moving shadows during fan spin-down.
+s=scene.read_text(encoding="utf-8")
+required("((window.roomShadowQuality293??1)===2&&running)","((window.roomShadowQuality293??1)===2&&(running||Math.abs(fanSpeed)>.05))")
+scene.write_text(s,encoding="utf-8")
