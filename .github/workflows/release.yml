@@ -1,0 +1,37 @@
+name: Publish Room
+on:
+  workflow_dispatch:
+    inputs:
+      scene_version:
+        description: 'Numeric scene version (e.g. 522)'
+        required: true
+        default: '521'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: python3 scripts/vendor_three.py
+      - run: gradle :app:assembleDebug
+      - name: Prepare release
+        env:
+          SCENE_VERSION: ${{ inputs.scene_version }}
+        run: |
+          mkdir -p release
+          cp app/src/main/assets/room.html release/room.html
+          cp app/build/outputs/apk/debug/app-debug.apk release/Room.apk
+          python3 -c 'import hashlib,json,os,pathlib; p=pathlib.Path("release/room.html"); pathlib.Path("release/manifest.json").write_text(json.dumps(dict(version=int(os.environ["SCENE_VERSION"]),sha256=hashlib.sha256(p.read_bytes()).hexdigest())))'
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCENE_VERSION: ${{ inputs.scene_version }}
+        run: gh release create "room-$SCENE_VERSION" release/room.html release/manifest.json release/Room.apk --title "Room $SCENE_VERSION" --generate-notes --latest
