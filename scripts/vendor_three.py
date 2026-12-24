@@ -526,3 +526,39 @@ scene.write_text(s,encoding="utf-8")
 s=scene.read_text(encoding="utf-8")
 required("start277().catch(","for(const m of [plate341,rockerMat341]){m.envMapIntensity=0;roomMaterials278.set(m,0);m.emissive.setHex(0);m.emissiveIntensity=0;m.metalness=0;m.roughness=.88;m.needsUpdate=true;}\nstart277().catch(")
 scene.write_text(s,encoding="utf-8")
+
+# Material registry pilot: artwork and passive surfaces, applied after legacy overrides.
+s=scene.read_text(encoding="utf-8")
+required("start277().catch(", """const roomMaterialSystem549=(()=>{
+ const profiles=Object.freeze({
+  artwork:{roughness:.88,metalness:0,env:.12},
+  textile:{roughness:.94,metalness:0,env:.10},
+  wallpaper:{roughness:.96,metalness:0,env:.08},
+  plastic:{roughness:.82,metalness:0,env:.10}
+ });
+ const registry=new Map();
+ function apply(m,kind){
+  const p=profiles[kind];if(!p||!m?.isMeshStandardMaterial)return;
+  m.roughness=p.roughness;m.metalness=p.metalness;
+  m.emissive.setHex(0);m.emissiveIntensity=0;m.emissiveMap=null;
+  m.envMapIntensity=p.env;roomMaterials278.set(m,p.env);
+  if(m.map){m.map.colorSpace=T.SRGBColorSpace;m.map.needsUpdate=true;}
+  m.userData.roomMaterialProfile=kind;registry.set(m,kind);m.needsUpdate=true;
+ }
+ const artKeys=new Set(['hats','dogs','landscape','art','lion']);
+ scene.traverse(o=>{
+  if(!o.isMesh)return;
+  for(const m of Array.isArray(o.material)?o.material:[o.material]){
+   if(!m?.isMeshStandardMaterial||registry.has(m))continue;
+   const key=m.userData.roomTextureKey;
+   if(artKeys.has(key)){apply(m,'artwork');o.receiveShadow=true;}
+   else if(m===wall)apply(m,'wallpaper');
+   else if(m===plate341||m===rockerMat341)apply(m,'plastic');
+   else if(m.userData.roomFloralUpholstery)apply(m,'textile');
+  }
+ });
+ return {profiles,registry,apply,inspect:()=>Array.from(registry,([m,kind])=>({kind,key:m.userData.roomTextureKey,roughness:m.roughness,metalness:m.metalness}))};
+})();
+window.roomMaterialSystem549=roomMaterialSystem549;
+start277().catch(""")
+scene.write_text(s,encoding="utf-8")
