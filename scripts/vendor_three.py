@@ -424,3 +424,8 @@ scene.write_text(s,encoding="utf-8")
 s=scene.read_text(encoding="utf-8")
 required("function stop335(){keys={};touch=null;joyStop335();}","function stop335(){keys={};touch=null;joyStop335();velX340=velZ340=0;}")
 scene.write_text(s,encoding="utf-8")
+
+# 5.47 batch 20: ignore transient zero-size Android viewport and redundant resize.
+s=scene.read_text(encoding="utf-8")
+required("onresize=()=>{camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<innerHeight?49:62;camera.updateProjectionMatrix();r.setSize(innerWidth,innerHeight)};","let resizeW547=innerWidth,resizeH547=innerHeight;onresize=()=>{const w=innerWidth,h=innerHeight;if(w<1||h<1||(w===resizeW547&&h===resizeH547))return;resizeW547=w;resizeH547=h;camera.aspect=w/h;camera.fov=w<h?49:62;camera.updateProjectionMatrix();r.setSize(w,h)};")
+scene.write_text(s,encoding="utf-8")
