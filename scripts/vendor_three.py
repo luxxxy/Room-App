@@ -362,3 +362,9 @@ s=scene.read_text(encoding="utf-8")
 required("try{for(const o of wetOverlays369)o.visible=false;volume365.visible=false;","const mirrors547=[mirror284,tvReflect292,...displayMirrors516],mirrorVis547=mirrors547.map(o=>o.visible),wetVis547=wetOverlays369.map(o=>o.visible);try{mirrors547.forEach(o=>o.visible=false);for(const o of wetOverlays369)o.visible=false;volume365.visible=false;")
 required("finally{for(const o of wetOverlays369)o.visible=true;volume365.visible=vis;","finally{mirrors547.forEach((o,i)=>o.visible=mirrorVis547[i]);wetOverlays369.forEach((o,i)=>o.visible=wetVis547[i]);volume365.visible=vis;")
 scene.write_text(s,encoding="utf-8")
+
+# 5.47 batch 9: adaptive geometry detail by quality tier.
+s=scene.read_text(encoding="utf-8")
+required("function beginLOD389(){scene.updateMatrixWorld(true);","function beginLOD389(){if((window.roomShadowQuality293??1)===2){window.roomLOD389={eligible:lod389.length,active:0,trianglesSaved:0};return;}scene.updateMatrixWorld(true);")
+required("const limit=(window.roomShadowQuality293??1)===2?0:10;","const limit=(window.roomShadowQuality293??1)===0?18:12;")
+scene.write_text(s,encoding="utf-8")
