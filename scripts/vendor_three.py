@@ -230,3 +230,12 @@ required("tvReflect292.position.set(2.418,1.78,.02);","tvReflect292.position.set
 required("rounded(2.404,1.78,z,.012,.68,.009,edge414","rounded(2.422,1.78,z,.004,.68,.009,edge414")
 required("rounded(2.404,y,.02,.012,.009,1.17,edge414","rounded(2.422,y,.02,.004,.009,1.17,edge414")
 scene.write_text(s,encoding="utf-8")
+
+# Separate emissive LCD from the opaque television chassis.
+s=scene.read_text(encoding="utf-8")
+required("let screenMat=tv.material;","let screenMat=tv.material.clone();tv.material.color.setHex(0x171719);tv.material.roughness=.65;tv.material.metalness=0;const lcd544=box(2.420,1.78,.02,.004,.654,1.144,screenMat);lcd544.castShadow=false;lcd544.receiveShadow=false;")
+required("tvReflect292.position.set(2.421,1.78,.02);","tvReflect292.position.set(2.417,1.78,.02);")
+required("new T.PlaneGeometry(1.158,.665)","new T.PlaneGeometry(1.144,.654)")
+required("rounded(2.422,1.78,z,.004,.68,.009,edge414","rounded(2.420,1.78,z,.004,.68,.009,edge414")
+required("rounded(2.422,y,.02,.004,.009,1.17,edge414","rounded(2.420,y,.02,.004,.009,1.17,edge414")
+scene.write_text(s,encoding="utf-8")
