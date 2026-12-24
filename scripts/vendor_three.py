@@ -249,3 +249,13 @@ required("day.shadow.normalBias=.009;","day.shadow.normalBias=.006;")
 required("light.shadow.normalBias=.012;","light.shadow.normalBias=.008;")
 required("meterGain331*(.88+.12*correction),.90,1.12","meterGain331*(.94+.06*correction),.94,1.08")
 scene.write_text(s,encoding="utf-8")
+
+# Spatial daylight: reuse existing visibility atlas and surface normals.
+s=scene.read_text(encoding="utf-8")
+required("float contact312=mix(0.72,1.0,corner416);","float contact312=mix(0.84,1.0,corner416);")
+required("0.48*contact312,roomDay281","0.68*contact312,roomDay281")
+required("directional316*1.65*mix(0.72,1.0,vis313)+vec3(0.95,0.97,1.0)*0.025","directional316*1.65*mix(0.78,1.0,vis313)+vec3(0.95,0.97,1.0)*bounce312*0.24")
+required("float dynamicContact332=mix(0.72,1.0,corner416);","float dynamicContact332=mix(0.84,1.0,corner416);")
+required("aoMat.opacity=.08+.18*Math.max(daylight,lampLevel278);","aoMat.opacity=.06+.12*Math.max(daylight,lampLevel278);")
+required("o.material.opacity=.08+.18*Math.max(daylight,lampLevel278);","o.material.opacity=.06+.12*Math.max(daylight,lampLevel278);")
+scene.write_text(s,encoding="utf-8")
