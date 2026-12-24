@@ -543,7 +543,7 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
  const registry=new Map();
  const textureCache=new Map();
  function canonicalTexture(t){
-  if(!t||!t.image)return t;
+  if(!t)return t;
   const source=t.source?.uuid||t.uuid;
   const key=[source,t.colorSpace,t.wrapS,t.wrapT,t.repeat.x,t.repeat.y,t.offset.x,t.offset.y,t.rotation,t.center.x,t.center.y,t.flipY,t.minFilter,t.magFilter,t.anisotropy,t.channel,t.mapping,t.generateMipmaps,t.premultiplyAlpha,t.unpackAlignment,t.format,t.type].join(':');
   if(textureCache.has(key))return textureCache.get(key);
@@ -595,7 +595,7 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
   if(!o.isMesh||!o.visible)return;
   const mats=Array.isArray(o.material)?o.material:[o.material];
   if(!mats.length||!mats.every(m=>registry.has(m)&&!m.transparent&&m.opacity===1))return;
-  if(mats.some(m=>registry.get(m)==='wallpaper'))return;
+  if(mats.some(m=>['wallpaper','artwork','glass'].includes(registry.get(m))))return;
   o.receiveShadow=true;
   shadowMeshes.push([o,o.castShadow]);
  });
@@ -635,7 +635,7 @@ window.roomMaterialReport549=()=>{
   if(!Number.isFinite(m.roughness)||m.roughness<0||m.roughness>1)warnings.push({kind,id:m.uuid,issue:'roughness'});
   if(m.map&&m.map.colorSpace!==T.SRGBColorSpace)warnings.push({kind,id:m.uuid,issue:'colorSpace'});
  }
- return {quality:window.roomShadowQuality293??1,counts,meshes,registered,casters,receivers,sharedTextures:sys.textureCache.size,warnings,render:typeof renderer!=='undefined'?{...renderer.info.render}:null};
+ return {quality:window.roomShadowQuality293??1,counts,meshes,registered,casters,receivers,cachedTextureEntries:sys.textureCache.size,warnings,render:typeof renderer!=='undefined'&&renderer.info?{...renderer.info.render}:null};
 };
 
 start277().catch(""")
