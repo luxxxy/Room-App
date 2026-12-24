@@ -220,3 +220,13 @@ required("tvReflect292.position.set(2.406,1.78,.02);","tvReflect292.position.set
 required("let tv=box(2.44,1.78,.02,.065,.68,1.17,black.clone());","let tv=box(2.445,1.78,.02,.046,.68,1.17,black.clone());")
 required("ceiling.rotation.x=Math.PI/2;","ceiling.rotation.x=Math.PI/2;ceiling.castShadow=false;ceiling.receiveShadow=false;")
 scene.write_text(s,encoding="utf-8")
+
+# Separate ceiling slab and finish; keep television trim flush with screen.
+s=scene.read_text(encoding="utf-8")
+required("box(0,2.73,0,5.12,.16,5.82,wall);","box(0,2.77,0,5.12,.16,5.82,new T.MeshStandardMaterial({color:0xffffff,roughness:.95}));")
+required("mirror284.position.set(0,2.648,0);","mirror284.position.set(0,2.643,0);")
+required("mirror284.visible=true;mirror284.material.uniforms.reflectionMix284","mirror284.visible=false;mirror284.material.uniforms.reflectionMix284")
+required("tvReflect292.position.set(2.418,1.78,.02);","tvReflect292.position.set(2.421,1.78,.02);")
+required("rounded(2.404,1.78,z,.012,.68,.009,edge414","rounded(2.422,1.78,z,.004,.68,.009,edge414")
+required("rounded(2.404,y,.02,.012,.009,1.17,edge414","rounded(2.422,y,.02,.004,.009,1.17,edge414")
+scene.write_text(s,encoding="utf-8")
