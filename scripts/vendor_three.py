@@ -325,3 +325,10 @@ required("if(t-poll348<250)return;","if(t-poll348<400)return;")
 required("t-changed348>2500&&t-lastBake348>30000","t-changed348>3500&&t-lastBake348>45000")
 required("t-changed348>1100&&t-lastBake348>12000","t-changed348>1800&&t-lastBake348>18000")
 scene.write_text(s,encoding="utf-8")
+
+# 5.47 batch 3: robust picking and collision substeps.
+s=scene.read_text(encoding="utf-8")
+required("if(!hits.length)return null;let o=hits[0].object;","const hit=hits.find(h=>{let o=h.object;while(o){if(!o.visible)return false;o=o.parent;}return true;});if(!hit)return null;let o=hit.object;")
+required("const dx=x-m.g.position.x,dz=z-m.g.position.z,k=Math.min(1,dt*1.1/Math.max(.001,Math.hypot(dx,dz)));","const dx=x-m.g.position.x,dz=z-m.g.position.z,k=Math.min(1,Math.min(dt,.035)*1.1/Math.max(.001,Math.hypot(dx,dz)));")
+required("camera.getWorldDirection(forward259);forward259.y=0;forward259.normalize();","camera.getWorldDirection(forward259);forward259.y=0;if(forward259.lengthSq()<.0001)forward259.set(-Math.sin(yaw),0,-Math.cos(yaw));forward259.normalize();")
+scene.write_text(s,encoding="utf-8")
