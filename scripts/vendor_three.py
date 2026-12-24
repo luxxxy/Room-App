@@ -27,9 +27,9 @@ while queue:
     p.write_text(s, encoding="utf-8")
 
 
-# Room 5.24: one planar render per coplanar group, with correct projection.
+# Room 5.30: one planar render per coplanar group, with correct projection.
 s = scene.read_text(encoding="utf-8")
-s = s.replace("Room 5.21","Room 5.24").replace("ROOM 5.21","ROOM 5.24")
+s = s.replace("Room 5.21","Room 5.30").replace("ROOM 5.21","ROOM 5.30")
 s = s.replace("textureWidth:1024,textureHeight:1024,clipBias:.001","textureWidth:1024,textureHeight:1024,clipBias:.001")
 anchor = "// 5.14: reduce transparent overdraw"
 assert anchor in s
@@ -72,4 +72,36 @@ s=s.replace("g.frame=renderer.info.render.frame;","g.frame=frame;")
 s=s.replace("if(!g.source||g.frame!==frame){","if(!g.source||g.frame!==frame){")
 s=s.replace("}else if(g.source!==this){","}else if(g.source!==this){")
 s=s.replace("initLOD389();","deskLam.roughness=.84;deskEdge.roughness=.8;initLOD389();")
+scene.write_text(s,encoding="utf-8")
+
+# 5.30 material and reflection pass
+s=scene.read_text(encoding="utf-8")
+anchor="initLOD389();"
+assert anchor in s
+s=s.replace(anchor,"""
+deskLam.map=wood.map;deskLam.color.setHex(0xb9a39a);deskLam.roughness=.82;
+deskEdge.roughness=.82;seatFabric.roughness=.98;tubeDark.roughness=.56;
+wm.roughness=.76;wm.envMapIntensity=.24;trim.roughness=.78;
+doorFinish302.roughness=.83;doorInset302.roughness=.85;
+pvc261.roughness=.65;seal261.roughness=.94;grille261.roughness=.62;
+scene.traverse(o=>{
+ if(!o.isMesh)return;
+ for(const m of Array.isArray(o.material)?o.material:[o.material]){
+ if(!m)continue;
+ if(m.userData.displayCrystal){m.opacity=.24;m.roughness=.075;m.forceSinglePass=true;m.depthWrite=false;m.envMapIntensity=.8;}
+ if(m.userData.roomFloralUpholstery){m.roughness=.98;m.envMapIntensity=.08;}
+ m.needsUpdate=true;
+ }
+});
+for(const ref of displayMirrors516){
+ const original=ref.onBeforeRender;
+ ref.onBeforeRender=function(renderer,sc,cam,...rest){
+ const old=renderer.shadowMap.autoUpdate, pending=renderer.shadowMap.needsUpdate;
+ renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=false;
+ try{original.call(this,renderer,sc,cam,...rest);}
+ finally{renderer.shadowMap.autoUpdate=old;renderer.shadowMap.needsUpdate=pending;}
+ };
+}
+initLOD389();
+""")
 scene.write_text(s,encoding="utf-8")
