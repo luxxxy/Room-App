@@ -375,3 +375,8 @@ required("let dt=Math.min(.15,(t-prev)/1000);","let dt=Math.max(0,Math.min(.15,(
 required("if(free(camera.position.x+dx,camera.position.z)&&movingFree247(camera.position.x+dx,camera.position.z))","if(dx!==0&&free(camera.position.x+dx,camera.position.z)&&movingFree247(camera.position.x+dx,camera.position.z))")
 required("if(free(camera.position.x,camera.position.z+dz)&&movingFree247(camera.position.x,camera.position.z+dz))","if(dz!==0&&free(camera.position.x,camera.position.z+dz)&&movingFree247(camera.position.x,camera.position.z+dz))")
 scene.write_text(s,encoding="utf-8")
+
+# 5.47 batch 11: prevent pillow shell self-intersection at gathered edges.
+s=scene.read_text(encoding="utf-8")
+required("side*(.004+.092*fullness+fold)","side*Math.max(.003,.004+.092*fullness+fold)")
+scene.write_text(s,encoding="utf-8")
