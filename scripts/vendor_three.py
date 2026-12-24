@@ -511,3 +511,8 @@ scene.write_text(s,encoding="utf-8")
 s=scene.read_text(encoding="utf-8")
 required("m.envMapIntensity=.22;roomMaterials278.set(m,.22);m.needsUpdate=true;","m.envMapIntensity=.12;roomMaterials278.set(m,.12);m.needsUpdate=true;")
 scene.write_text(s,encoding="utf-8")
+
+# 5.48: explicitly preserve shadow participation of upholstered sofa geometry.
+s=scene.read_text(encoding="utf-8")
+required("smoothSoft384(g);const o=mesh(g,m,x,y,z);return kind==='pillow'?o:sofaUV(o,w,h,d);","smoothSoft384(g);g.computeBoundingBox();g.computeBoundingSphere();const o=mesh(g,m,x,y,z);o.castShadow=true;o.receiveShadow=true;return kind==='pillow'?o:sofaUV(o,w,h,d);")
+scene.write_text(s,encoding="utf-8")
