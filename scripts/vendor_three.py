@@ -589,3 +589,9 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
 window.roomMaterialSystem549=roomMaterialSystem549;
 start277().catch(""")
 scene.write_text(s,encoding="utf-8")
+
+# 5.49: separate frame backing, rails and canvas.
+s=scene.read_text(encoding="utf-8")
+required("box(0,0,0,w+.045,h+.045,.035,key==='lion'?white:key==='hats'?steel:wood,g);","const frameMat=key==='lion'?white:key==='hats'?steel:wood;box(0,0,-.008,w+.045,h+.045,.018,frameMat,g);for(const side of [-1,1]){box(side*(w/2+.01125),0,.012,.0225,h+.045,.038,frameMat,g);box(0,side*(h/2+.01125),.012,w,.0225,.038,frameMat,g);}")
+required("box(0,0,.023,w,h,.015,artMat,g)","box(0,0,.018,w,h,.012,artMat,g)")
+scene.write_text(s,encoding="utf-8")
