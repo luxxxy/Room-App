@@ -447,3 +447,10 @@ s=scene.read_text(encoding="utf-8")
 required("ceiling.castShadow=false;ceiling.receiveShadow=false;","ceiling.castShadow=false;ceiling.receiveShadow=true;")
 required("const plate341=mat(0xe9e5d9,.62),rockerMat341=mat(0xf4f0e5,.48);","const plate341=mat(0xc9c5ba,.88),rockerMat341=mat(0xd2cec3,.85);for(const m of [plate341,rockerMat341]){m.envMapIntensity=0;m.emissive.setHex(0);m.emissiveIntensity=0;}")
 scene.write_text(s,encoding="utf-8")
+
+# 5.48: prevent indirect lighting from washing out occluded surfaces.
+s=scene.read_text(encoding="utf-8")
+required("directional316*1.65*mix(0.78,1.0,vis313)","directional316*0.95*mix(0.38,1.0,vis313)")
+required("float occlusion281=mix(0.82,1.0,corner416);","float occlusion281=mix(0.60,1.0,corner416);")
+required("float contact312=mix(0.72,1.0,corner416);","float contact312=mix(0.52,1.0,corner416);")
+scene.write_text(s,encoding="utf-8")
