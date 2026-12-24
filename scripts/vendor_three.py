@@ -386,3 +386,8 @@ s=scene.read_text(encoding="utf-8")
 required("rim.filter((_,i)=>i%4===0).map(i=>[(pv[i*3]+pv[(i+layer)*3])*.5,pv[i*3+1],pv[i*3+2]])","rim.filter((_,i)=>i%2===0).map(i=>[(pv[i*3]+pv[(i+layer)*3])*.5,pv[i*3+1],pv[i*3+2]])")
 required("piping(pillowRim283,.0018,seam283);","piping(pillowRim283,.0015,seam283);")
 scene.write_text(s,encoding="utf-8")
+
+# 5.47 batch 13: quilt top faces upward, thickness extends below fabric.
+s=scene.read_text(encoding="utf-8")
+required("quiltGeo.computeVertexNormals();const quiltMat","const qi547=quiltGeo.index.array;for(let i=0;i<qi547.length;i+=3){const q=qi547[i+1];qi547[i+1]=qi547[i+2];qi547[i+2]=q;}quiltGeo.index.needsUpdate=true;quiltGeo.computeVertexNormals();const quiltMat")
+scene.write_text(s,encoding="utf-8")
