@@ -233,3 +233,12 @@ required("textureWidth:768,textureHeight:768,clipBias:.001","textureWidth:640,te
 # Keep the original shadow state intact when a mirror is rendered.
 required("const old=renderer.shadowMap.autoUpdate, pending=renderer.shadowMap.needsUpdate;","const old=renderer.shadowMap.autoUpdate, pending=renderer.shadowMap.needsUpdate;")
 scene.write_text(s,encoding="utf-8")
+
+# 5.39: reuse a reflection only while the camera and lighting are stable.
+s=scene.read_text(encoding="utf-8")
+required("source:null,frame:-1","source:null,frame:-1,last:-Infinity,eye:new T.Vector3(),rotation:new T.Quaternion(),energy:-1")
+required("if(!g.source||g.frame!==frame){","""const now=performance.now(),energy=skyPower+lampLevel278*2;
+ const dirty=!g.source||g.eye.distanceToSquared(camera.position)>.0004||Math.abs(g.rotation.dot(camera.quaternion))<.99996||Math.abs(g.energy-energy)>.025;
+ if(!g.source||(g.frame!==frame&&(dirty||now-g.last>150))){""")
+required("g.source=this;g.frame=frame;","g.source=this;g.frame=frame;g.last=now;g.eye.copy(camera.position);g.rotation.copy(camera.quaternion);g.energy=energy;")
+scene.write_text(s,encoding="utf-8")
