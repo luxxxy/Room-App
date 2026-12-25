@@ -680,6 +680,19 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
 })();
 window.roomMaterialSystem549=roomMaterialSystem549;
 window.roomShaderAudit549=()=>Array.from(roomMaterialSystem549.shaderAudit.values());
+window.roomGPUReport549=()=>{
+ const materials=new Set(),textures=new Set(),geometries=new Set();
+ scene.traverse(o=>{
+  if(!o.isMesh)return;
+  if(o.geometry)geometries.add(o.geometry);
+  for(const m of Array.isArray(o.material)?o.material:[o.material]){
+   if(!m||materials.has(m))continue;materials.add(m);
+   for(const v of Object.values(m))if(v?.isTexture)textures.add(v);
+  }
+ });
+ const sources=new Set(Array.from(textures,t=>t.source?.uuid||t.uuid));
+ return {materials:materials.size,textures:textures.size,textureSources:sources.size,geometries:geometries.size,registered:roomMaterialSystem549.registry.size};
+};
 window.roomMaterialReport549=()=>{
  const sys=roomMaterialSystem549;
  const counts={};const warnings=[];let meshes=0,registered=0,casters=0,receivers=0;
