@@ -2047,6 +2047,22 @@ scene.traverse(o=>{
   m.envMapIntensity=.04;roomMaterials278.set(m,.04);m.needsUpdate=true;
  }
 });
+// 5.51: isolate fan and switch dielectric materials before local calibration.
+for(const root of [fg,switch341]){
+ const local=new Map();
+ root.traverse(o=>{
+  if(!o.isMesh)return;
+  const convert=m=>{
+   if(!m?.isMeshStandardMaterial||m.transparent||m.metalness>.35||m.emissive.getHex()!==0)return m;
+   if(local.has(m))return local.get(m);
+   const n=m.clone();
+   n.onBeforeCompile=m.onBeforeCompile;n.customProgramCacheKey=m.customProgramCacheKey;
+   n.roughness=Math.max(n.roughness,.88);n.envMapIntensity=.06;
+   roomMaterials278.set(n,.06);n.needsUpdate=true;local.set(m,n);return n;
+  };
+  o.material=Array.isArray(o.material)?o.material.map(convert):convert(o.material);
+ });
+}
 initLOD389();
 
 start277().catch(e=>{console.error(e);lighting278(0,true);r.domElement.style.visibility="visible";prev=performance.now();requestAnimationFrame(loop);});
