@@ -203,7 +203,7 @@ assert "diffuse303.intensity=.001+.22*d-.055*d*daylightBalance611+.13*l+(tvOn292
 assert "windowFill266.intensity=.065*d*(1-.35*daylightBalance611);" in s
 # Preserve current exposure response.
 assert "const viewComp612=1+d*(.06-.18*facing330)*(1-daylightAnchor612);" in s
-required("meterGain331*(.7+.3*correction),.78,1.25","meterGain331*(.88+.12*correction),.90,1.12")
+assert "meterGain331=T.MathUtils.clamp(nextGain611,T.MathUtils.lerp(.78,.95,daylightMeter611),T.MathUtils.lerp(1.25,1.05,daylightMeter611));" in s
 scene.write_text(s,encoding="utf-8")
 
 
@@ -255,7 +255,7 @@ assert "floorBounce279.intensity*=.65+.45*daylightBalance611;ceilingBounce279.in
 # Retain current shadow bias settings.
 assert "day.shadow.normalBias=.003;" in s and "day.shadow.normalBias=.004;" in s
 required("light.shadow.normalBias=.012;","light.shadow.normalBias=.008;")
-required("meterGain331*(.88+.12*correction),.90,1.12","meterGain331*(.94+.06*correction),.94,1.08")
+assert "meterGain331=T.MathUtils.clamp(nextGain611,T.MathUtils.lerp(.78,.95,daylightMeter611),T.MathUtils.lerp(1.25,1.05,daylightMeter611));" in s
 scene.write_text(s,encoding="utf-8")
 
 # Spatial daylight: reuse existing visibility atlas and surface normals.
