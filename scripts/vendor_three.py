@@ -120,7 +120,7 @@ def required(old,new):
     assert old in s, old
     s=s.replace(old,new,1)
 # Room 6.0: retain current source lighting coefficients.
-assert "diffuse303.intensity=.001+.22*d+.13*l+(tvOn292?.012:0);" in s
+assert "diffuse303.intensity=.001+.22*d-.055*d*daylightBalance611+.13*l+(tvOn292?.012:0);" in s
 required("day.intensity=.70*d*sun361;","day.intensity=.58*d*sun361;")
 required("curtain.transparent=false;curtain.opacity=1;curtain.alphaTest=.57;curtain.depthWrite=true;curtain.alphaToCoverage=true;","curtain.transparent=true;curtain.opacity=.72;curtain.alphaTest=.025;curtain.depthWrite=false;curtain.alphaToCoverage=false;curtain.forceSinglePass=true;curtain.roughness=1;curtain.metalness=0;")
 required("const o=sewnPillow520(-2.035,0,z,.23,.43,.46,m);","const o=sewnPillow520(-2.035,0,z,.23,.43,.46,m);o.material.side=T.FrontSide;o.material.color.setHex(0xffffff);o.material.envMapIntensity=.18;o.receiveShadow=false;")
@@ -196,11 +196,11 @@ scene.write_text(s,encoding="utf-8")
 s=scene.read_text(encoding="utf-8")
 required("const dayEnergy=Math.max(0,skyPower)*.32,lampEnergy=lamp*.28","const dayEnergy=Math.max(0,skyPower)*.46,lampEnergy=lamp*.36")
 # Preserve Room 6.0 bounce balance.
-assert "floorBounce279.intensity*=.65;ceilingBounce279.intensity*=.55;" in s
+assert "floorBounce279.intensity*=.65+.45*daylightBalance611;ceilingBounce279.intensity*=.55+.10*daylightBalance611;" in s
 # Room 6.0: retain current source lighting coefficients.
-assert "diffuse303.intensity=.001+.22*d+.13*l+(tvOn292?.012:0);" in s
+assert "diffuse303.intensity=.001+.22*d-.055*d*daylightBalance611+.13*l+(tvOn292?.012:0);" in s
 # Preserve current window fill.
-assert "windowFill266.intensity=.065*d;" in s
+assert "windowFill266.intensity=.065*d*(1-.35*daylightBalance611);" in s
 # Preserve current exposure response.
 assert "(1+d*(.06-.18*facing330))" in s
 required("meterGain331*(.7+.3*correction),.78,1.25","meterGain331*(.88+.12*correction),.90,1.12")
@@ -248,10 +248,10 @@ scene.write_text(s,encoding="utf-8")
 # 5.44: diffuse daylight and stable shadow bias; no additional shadow maps.
 s=scene.read_text(encoding="utf-8")
 # Room 6.0: retain current source lighting coefficients.
-assert "diffuse303.intensity=.001+.22*d+.13*l+(tvOn292?.012:0);" in s
+assert "diffuse303.intensity=.001+.22*d-.055*d*daylightBalance611+.13*l+(tvOn292?.012:0);" in s
 required("diffuse303.groundColor.setHex(0xb6a28e).lerp(warm306,l*.30);","diffuse303.groundColor.setHex(0xc5b9aa).lerp(warm306,l*.22);")
 # Preserve Room 6.0 bounce balance.
-assert "floorBounce279.intensity*=.65;ceilingBounce279.intensity*=.55;" in s
+assert "floorBounce279.intensity*=.65+.45*daylightBalance611;ceilingBounce279.intensity*=.55+.10*daylightBalance611;" in s
 # Retain current shadow bias settings.
 assert "day.shadow.normalBias=.003;" in s and "day.shadow.normalBias=.004;" in s
 required("light.shadow.normalBias=.012;","light.shadow.normalBias=.008;")
@@ -272,7 +272,7 @@ scene.write_text(s,encoding="utf-8")
 # Final lighting pass: preserve contact correction in the actual frame update.
 s=scene.read_text(encoding="utf-8")
 # Preserve current indirect/contact lighting.
-assert "aoMat.opacity=.10+.22*Math.max(d,l,spatial281.tv.value*.35);" in s
+assert "aoMat.opacity=.10+.22*Math.max(d*(1-.38*daylightBalance611),l,spatial281.tv.value*.35);" in s
 required("const desired=skyIndex===2?(on?.29:.12):.39;","const desired=skyIndex===2?(on?.29:.12):.34+.05*T.MathUtils.clamp(skyPower/1.55,0,1);")
 required("Math.exp(-dt*(target330<exposure330?2.8:1.15))","Math.exp(-dt*(target330<exposure330?1.8:.85))")
 required("diffuse303.color.copy(skyColor).lerp(warm306,(.12+.78*(1-d))*l);","diffuse303.color.copy(skyColor).lerp(neutral306,.22*d).lerp(warm306,(.12+.78*(1-d))*l);")
