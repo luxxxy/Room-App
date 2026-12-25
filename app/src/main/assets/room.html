@@ -1255,6 +1255,7 @@ cache358={rgb:probes317,mom:moments346};localPass358=local358?localPass358+1:0;
 blendTarget360={atlas:nextAtlas357,dir:nextDir357,start:performance.now(),from:atlas313.slice(),fromDir:dirData346.slice()};
 }
 // Independent diffuse lamp transport, coarse atlas, three surface bounces.
+const lampSamples611=12*gfx610.giSamples;
 const tvNext376=new Uint16Array(lampData374.length);
 const lampNext374=new Uint16Array(lampData374.length), lampValid375=new Uint8Array(2592);
 for(let z=0;z<18;z++)for(let y=0;y<9;y++)for(let x=0;x<16;x++){
@@ -1264,10 +1265,10 @@ for(let z=0;z<18;z++)for(let y=0;y<9;y++)for(let x=0;x<16;x++){
  lampValid375[i/4]=1;
  seed317=(374+Math.imul(i+1,2654435761))>>>0;
  const sum=[0,0,0], tvSum376=[0,0,0];
- for(let j=0;j<12;j++){
- const yy=1-2*(j+.5)/12,phi=6.283185307*rand317(),rr=Math.sqrt(1-yy*yy);
+ for(let j=0;j<lampSamples611;j++){
+ const yy=1-2*(j+.5)/lampSamples611,phi=6.283185307*rand317(),rr=Math.sqrt(1-yy*yy);
  let o=p.slice(),d=[rr*Math.cos(phi),yy,rr*Math.sin(phi)],w=[1,1,1];
- for(let b=0;b<3;b++){
+ for(let b=0;b<gfx610.giBounces;b++){
  const hit=trace317(o,d),h=hit.h,n=hit.n||[0,1,2].map(k=>k===hit.axis?hit.sign:0);
  if(hit.axis===2&&hit.sign===1&&h[2]<-3.0&&Math.abs(h[0])<1.04&&h[1]>1.13&&h[1]<2.15)break;
  o=h.map((v,k)=>v+n[k]*.012);const q=[(rand317()-.5)*.16,2.35,(rand317()-.5)*.16],v=q.map((a,k)=>a-o[k]),dist=Math.hypot(...v),cos=Math.max(0,dot320(n,v)/Math.max(.001,dist));
@@ -1279,8 +1280,8 @@ for(let z=0;z<18;z++)for(let y=0;y<9;y++)for(let x=0;x<16;x++){
  d=direction317(n);
  }
  }
- for(let k=0;k<3;k++)tvNext376[i+k]=T.DataUtils.toHalfFloat(Math.min(2,tvSum376[k]/12));
- for(let k=0;k<3;k++)lampNext374[i+k]=T.DataUtils.toHalfFloat(Math.min(2,sum[k]/12));
+ for(let k=0;k<3;k++)tvNext376[i+k]=T.DataUtils.toHalfFloat(Math.min(2,tvSum376[k]/lampSamples611));
+ for(let k=0;k<3;k++)lampNext374[i+k]=T.DataUtils.toHalfFloat(Math.min(2,sum[k]/lampSamples611));
 }
 // Visibility-aware filtering in linear radiance space.
 const tvSmooth376=tvNext376.slice();
