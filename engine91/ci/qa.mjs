@@ -10,13 +10,53 @@ const settings={scale:50,sun:512,lamp:256,mirrorSize:128,mirrorMSAA:0,volume:0,w
 const hook=`
 window.roomCI91={
  view(pos,target){camera.position.fromArray(pos);camera.lookAt(new T.Vector3(...target));yaw=camera.rotation.y;pitch=camera.rotation.x;},
+ materialAudit(){
+  // Actual scene/Three renderer, linear diagnostic target, no image export.
+  // Mask upholstery by mesh material while respecting opaque occluders.
+  const width=320,height=200,cam=camera.clone();
+  cam.position.set(.1,1.35,.8);cam.lookAt(new T.Vector3(-2.05,.78,.28));
+  cam.aspect=width/height;cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
+  const target=new T.WebGLRenderTarget(width,height,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:true});
+  target.texture.colorSpace=T.LinearSRGBColorSpace;
+  const oldTarget=r.getRenderTarget(),oldBackground=scene.background,oldMode=lightView840.value,oldAuto=r.shadowMap.autoUpdate,oldPending=r.shadowMap.needsUpdate;
+  const reflectors=[],changed=[],maskMats=new Map(),profile=(m)=>m?.userData.roomMaterialProfile==='upholstery'||m?.userData.roomFloralUpholstery===true;
+  let upholsteryMeshes=0,covered=0,profileCount=0;const actual=new Set();
+  const white=m=>profile(m);
+  const maskMat=m=>{
+   const w=white(m),key=(w?'white':'black')+'|'+m.side+'|'+Number(m.transparent||m.visible===false);
+   if(!maskMats.has(key))maskMats.set(key,new T.MeshBasicMaterial({color:w?0xffffff:0,side:m.side,toneMapped:false,visible:!m.transparent&&m.visible!==false}));
+   return maskMats.get(key);
+  };
+  const capture=()=>{r.setRenderTarget(target);r.clear();r.render(scene,cam);const pixels=new Uint8Array(width*height*4);r.readRenderTargetPixels(target,0,0,width,height,pixels);return pixels;};
+  const restore=()=>{for(const [o,m] of changed)o.material=m;changed.length=0;};
+  try{
+   r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=false;
+   scene.traverse(o=>{if(o.isReflector){reflectors.push([o,o.visible]);o.visible=false;}});
+   scene.traverse(o=>{
+    if(!o.isMesh||o.isReflector||!o.material)return;
+    const mats=Array.isArray(o.material)?o.material:[o.material];
+    if(mats.some(profile)){upholsteryMeshes++;for(const m of mats.filter(profile))if(!actual.has(m)){actual.add(m);profileCount++;if(String(m.customProgramCacheKey()).includes('room91-aperture-support')||interior281.has(m))covered++;}}
+    changed.push([o,o.material]);o.material=Array.isArray(o.material)?mats.map(maskMat):maskMat(o.material);
+   });
+   scene.background=new T.Color(0);
+   const mask=capture();restore();scene.background=oldBackground;
+   const frames={};
+   for(const [name,mode] of [['lit',0],['indirect',2],['albedo',5]]){lightView840.value=mode;frames[name]=capture();}
+   const pixels=[];for(let i=0;i<mask.length;i+=4)if(mask[i]>250&&mask[i+1]>250&&mask[i+2]>250)pixels.push(i);
+   const stats=p=>{const values=pixels.map(i=>(.2126*p[i]+.7152*p[i+1]+.0722*p[i+2])/255).sort((a,b)=>a-b);
+    const q=v=>values[Math.min(values.length-1,Math.floor(values.length*v))]??null;
+    return {median:q(.5),p10:q(.1),p90:q(.9),mean:values.length?values.reduce((a,b)=>a+b,0)/values.length:null,nearBlack:values.length?values.filter(v=>v<.008).length/values.length:null};
+   };
+   return {scope:'opaque floral upholstery; linear render target; no image retained',pixels:pixels.length,upholsteryMeshes,profileCount,covered,lit:stats(frames.lit),indirect:stats(frames.indirect),albedo:stats(frames.albedo)};
+  }finally{restore();scene.background=oldBackground;lightView840.value=oldMode;r.shadowMap.autoUpdate=oldAuto;r.shadowMap.needsUpdate=oldPending;r.setRenderTarget(oldTarget);for(const [o,v] of reflectors)o.visible=v;for(const m of maskMats.values())m.dispose();target.dispose();}
+ },
  status(){
   let mesh=0,casters=0,receivers=0,instances=0;
   const gl=r.getContext(),debugGL=gl.getExtension("WEBGL_debug_renderer_info");const renderer=debugGL?gl.getParameter(debugGL.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
   scene.traverse(o=>{if(o.isMesh){mesh++;casters+=Number(o.castShadow);receivers+=Number(o.receiveShadow);if(o.isInstancedMesh)instances+=o.count;}});
   let rackMeshes=0,rackCasters=0,rackReceivers=0;
   rack.traverse(o=>{if(o.isMesh){rackMeshes++;rackCasters+=Number(o.castShadow);rackReceivers+=Number(o.receiveShadow);}});
-  return {renderer,mesh,casters,receivers,instances,rackMeshes,rackCasters,rackReceivers,kernel:window.roomShadowKernel91??false,shadowDispatch:window.roomShadowDispatch91??null,perf:window.roomPerformance31??null,passes:window.roomRenderPasses894??null,gi:window.roomLightingProgress800??null,giValid:window.roomGI870??null,gpu:window.roomGPUHealth42?.()??null,geometryGI:window.roomGIGeometry91??null,fastCache:window.roomGIFast91??null,persist:window.roomGICompletePersist91??null,packet:window.roomGIPacket91??null,reflection:window.roomReflectionLOD91??null,build:window.roomEngineBuild??null};
+  return {renderer,mesh,casters,receivers,instances,rackMeshes,rackCasters,rackReceivers,kernel:window.roomShadowKernel91??false,shadowDispatch:window.roomShadowDispatch91??null,perf:window.roomPerformance31??null,passes:window.roomRenderPasses894??null,gi:window.roomLightingProgress800??null,giValid:window.roomGI870??null,gpu:window.roomGPUHealth42?.()??null,geometryGI:window.roomGIGeometry91??null,fastCache:window.roomGIFast91??null,persist:window.roomGICompletePersist91??null,packet:window.roomGIPacket91??null,spatialCoverage:window.roomSpatialCoverage91??null,reflection:window.roomReflectionLOD91??null,build:window.roomEngineBuild??null};
  }
 };
 `;
@@ -62,6 +102,12 @@ for(const version of ['baseline','candidate']){
    await page.waitForFunction(()=>window.roomGI870?.daylightValid&&window.roomGI870?.artificialValid,null,{timeout:180000});
    report.bakeCompleted=true;
   }catch{report.bakeCompleted=false;}
+  // Lighting contribution metrics from the same material/geometry and camera.
+  // This executes in the live Chromium renderer, not from reference photos.
+  if(report.bakeCompleted){
+   try{report.materialAudit=await page.evaluate(()=>window.roomCI91.materialAudit());}
+   catch(e){report.materialAudit={failure:clean(e.message)};}
+  }
   report.final=await page.evaluate(()=>window.roomCI91.status());
   if(version==='candidate'&&Number(candidateStage.replace('stage',''))>=5&&report.bakeCompleted){
    try{
@@ -77,7 +123,8 @@ for(const version of ['baseline','candidate']){
   }
 
   report.errText=clean(await page.locator('#err').textContent());
-  report.ok=report.views.length===2&&!report.errText&&!pageErrors.length&&!(report.final.gpu?.shaderErrors>0)&&!report.final.gpu?.contextLost;
+  report.materialAuditPass=report.bakeCompleted&&report.materialAudit?.pixels>100&&report.materialAudit?.profileCount>0&&report.materialAudit?.albedo?.mean>0&&Number.isFinite(report.materialAudit?.indirect?.mean);
+  report.ok=report.materialAuditPass&&report.views.length===2&&!report.errText&&!pageErrors.length&&!(report.final.gpu?.shaderErrors>0)&&!report.final.gpu?.contextLost;
   if(version==='candidate'&&Number(candidateStage.replace('stage',''))>=5&&report.bakeCompleted)report.warmCachePass=!!report.warm?.status?.fastCache?.hit;
  }catch(e){report.ok=false;report.failure=clean(e.message);try{report.errText=clean(await page.locator('#err').textContent({timeout:2000}));}catch{}}
  // Keep only non-sensitive diagnostics. Never upload screenshots or full scene.
