@@ -17,3 +17,7 @@ Previous chat reported commit `366cd2f` on main; visual results and FPS were not
 
 ## Verification
 This initial handoff is reconstructed from conversation context, not a fresh source audit. Open issues above may already have been addressed; inspect current code and commits before changing them. No new build or device test was performed for this documentation change.
+
+## Latest checkpoint
+- `02ed67e`: reject empty exposure-meter samples; reduce daylight correction strength and bounds, retain existing night correction for valid samples.
+- Next: verify daylight exposure and window illumination on device; inspect meter sampling timing and CI. No build or FPS test performed.
