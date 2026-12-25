@@ -50,6 +50,37 @@ window.roomCI91={
    return {scope:'opaque floral upholstery; linear render target; no image retained',pixels:pixels.length,upholsteryMeshes,profileCount,covered,lit:stats(frames.lit),indirect:stats(frames.indirect),albedo:stats(frames.albedo)};
   }finally{restore();scene.background=oldBackground;lightView840.value=oldMode;r.shadowMap.autoUpdate=oldAuto;r.shadowMap.needsUpdate=oldPending;r.setRenderTarget(oldTarget);for(const [o,v] of reflectors)o.visible=v;for(const m of maskMats.values())m.dispose();target.dispose();}
  },
+ rackShadowAudit(){
+  // Same actual mesh geometry and camera, toggle only the rack's castShadow
+  // flags for the second linear direct-light render. Numeric readback only.
+  const width=320,height=200,cam=camera.clone(),center=rack.getWorldPosition(new T.Vector3());
+  cam.position.set(center.x-1.6,1.35,center.z+.6);cam.lookAt(new T.Vector3(center.x,.42,center.z));
+  cam.aspect=width/height;cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
+  const target=new T.WebGLRenderTarget(width,height,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:true});
+  target.texture.colorSpace=T.LinearSRGBColorSpace;
+  const oldTarget=r.getRenderTarget(),oldMode=lightView840.value,oldAuto=r.shadowMap.autoUpdate,oldPending=r.shadowMap.needsUpdate;
+  const meshes=[],lights=[],reflectors=[];
+  rack.traverse(o=>{if(o.isMesh)meshes.push([o,o.castShadow]);});
+  scene.traverse(o=>{if(o.isLight&&o.shadow)lights.push([o,o.shadow.autoUpdate,o.shadow.needsUpdate]);if(o.isReflector)reflectors.push([o,o.visible]);});
+  const capture=()=>{r.setRenderTarget(target);r.shadowMap.needsUpdate=true;for(const [l] of lights)if(l.castShadow)l.shadow.needsUpdate=true;r.clear();r.render(scene,cam);const pixels=new Uint8Array(width*height*4);r.readRenderTargetPixels(target,0,0,width,height,pixels);return pixels;};
+  const restore=()=>{for(const [o,v] of meshes)o.castShadow=v;};
+  try{
+   for(const [o] of reflectors)o.visible=false;
+   for(const [l] of lights)l.shadow.autoUpdate=true;
+   r.shadowMap.autoUpdate=true;lightView840.value=1;
+   const withRack=capture();
+   for(const [o] of meshes)o.castShadow=false;
+   const withoutRack=capture();restore();
+   let darker=0,brighter=0,mean=0,peak=0;const signed=[];
+   for(let i=0;i<withRack.length;i+=4){const d=(.2126*(withoutRack[i]-withRack[i])+.7152*(withoutRack[i+1]-withRack[i+1])+.0722*(withoutRack[i+2]-withRack[i+2]))/255;mean+=Math.abs(d);peak=Math.max(peak,d);if(d>.008)darker++;if(d<-.008)brighter++;}
+   return {scope:'actual direct illumination; only rack shadow caster flags changed',meshes:meshes.length,casters:meshes.filter(x=>x[1]).length,activeLights:lights.filter(x=>x[0].castShadow&&x[0].intensity>0).map(x=>({type:x[0].type,intensity:x[0].intensity})),darkerPixels:darker,brighterPixels:brighter,meanAbs:mean/(width*height),peakShadow:peak};
+  }finally{restore();lightView840.value=oldMode;r.setRenderTarget(oldTarget);
+   // Last render had rack shadow casting disabled. Force fresh real maps on
+   // next actual animation frame rather than restoring a stale shadow image.
+   r.shadowMap.autoUpdate=oldAuto;r.shadowMap.needsUpdate=true;
+   for(const [l,a,p] of lights){l.shadow.autoUpdate=a;l.shadow.needsUpdate=l.castShadow||p;}
+   for(const [o,v] of reflectors)o.visible=v;target.dispose();}
+ },
  status(){
   let mesh=0,casters=0,receivers=0,instances=0;
   const gl=r.getContext(),debugGL=gl.getExtension("WEBGL_debug_renderer_info");const renderer=debugGL?gl.getParameter(debugGL.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
@@ -107,6 +138,8 @@ for(const version of ['baseline','candidate']){
   if(report.bakeCompleted){
    try{report.materialAudit=await page.evaluate(()=>window.roomCI91.materialAudit());}
    catch(e){report.materialAudit={failure:clean(e.message)};}
+   try{report.rackShadowAudit=await page.evaluate(()=>window.roomCI91.rackShadowAudit());}
+   catch(e){report.rackShadowAudit={failure:clean(e.message)};}
   }
   report.final=await page.evaluate(()=>window.roomCI91.status());
   if(version==='candidate'&&Number(candidateStage.replace('stage',''))>=5&&report.bakeCompleted){
@@ -124,6 +157,7 @@ for(const version of ['baseline','candidate']){
 
   report.errText=clean(await page.locator('#err').textContent());
   report.materialAuditPass=report.bakeCompleted&&report.materialAudit?.pixels>100&&report.materialAudit?.profileCount>0&&report.materialAudit?.albedo?.mean>0&&Number.isFinite(report.materialAudit?.indirect?.mean);
+  report.rackShadowEvidence=report.rackShadowAudit?.darkerPixels>0&&report.rackShadowAudit?.peakShadow>0.008;
   report.ok=report.materialAuditPass&&report.views.length===2&&!report.errText&&!pageErrors.length&&!(report.final.gpu?.shaderErrors>0)&&!report.final.gpu?.contextLost;
   if(version==='candidate'&&Number(candidateStage.replace('stage',''))>=5&&report.bakeCompleted)report.warmCachePass=!!report.warm?.status?.fastCache?.hit;
  }catch(e){report.ok=false;report.failure=clean(e.message);try{report.errText=clean(await page.locator('#err').textContent({timeout:2000}));}catch{}}
