@@ -562,6 +562,10 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
  function apply(m,kind){
   const p=profiles[kind];if(!p||!m?.isMeshStandardMaterial||registry.get(m)===kind)return;
   m.roughness=p.roughness;m.metalness=p.metalness;
+  // Legacy roughness textures were calibrated against a scalar of 1.
+  // Avoid multiplying the new absolute roughness by that old calibration.
+  if(m.roughnessMap)m.roughnessMap=null;
+  if(m.metalnessMap)m.metalnessMap=null;
   m.emissive.setHex(0);m.emissiveIntensity=0;m.emissiveMap=null;
   m.envMapIntensity=p.env;roomMaterials278.set(m,p.env);
   if(m.map){if(m.map.colorSpace!==T.SRGBColorSpace){m.map.colorSpace=T.SRGBColorSpace;m.map.needsUpdate=true;}m.map=canonicalTexture(m.map);}
