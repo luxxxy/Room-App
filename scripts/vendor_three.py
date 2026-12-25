@@ -252,7 +252,8 @@ assert "diffuse303.intensity=.001+.22*d+.13*l+(tvOn292?.012:0);" in s
 required("diffuse303.groundColor.setHex(0xb6a28e).lerp(warm306,l*.30);","diffuse303.groundColor.setHex(0xc5b9aa).lerp(warm306,l*.22);")
 # Preserve Room 6.0 bounce balance.
 assert "floorBounce279.intensity*=.65;ceilingBounce279.intensity*=.55;" in s
-required("day.shadow.normalBias=.009;","day.shadow.normalBias=.006;")
+# Retain current shadow bias settings.
+assert "day.shadow.normalBias=.003;" in s and "day.shadow.normalBias=.004;" in s
 required("light.shadow.normalBias=.012;","light.shadow.normalBias=.008;")
 required("meterGain331*(.88+.12*correction),.90,1.12","meterGain331*(.94+.06*correction),.94,1.08")
 scene.write_text(s,encoding="utf-8")
@@ -279,7 +280,8 @@ scene.write_text(s,encoding="utf-8")
 s=scene.read_text(encoding="utf-8")
 required("float irradiance312=6.0*max(dot(wn312,dir313),0.0)*max(-dir313.z,0.0)/(dist313+1.05)*mix(0.025,1.0,vis313);","float irradiance312=5.4*max((dot(wn312,dir313)+0.12)/1.12,0.0)*max(-dir313.z,0.0)/(dist313+1.25)*mix(0.025,1.0,vis313);")
 required("directional316=mix(vec3(lum329),directional316,0.86)/(1.0+0.78*lum329);","directional316=mix(vec3(lum329),directional316,0.72)/(1.0+0.78*lum329);")
-required("day.shadow.normalBias=.006;","day.shadow.normalBias=.006;day.shadow.radius=3;")
+# Retain current shadow bias settings.
+assert "day.shadow.normalBias=.003;" in s and "day.shadow.normalBias=.004;" in s
 scene.write_text(s,encoding="utf-8")
 
 # 5.45: remove redundant TV trim; opaque chassis itself forms the bezel.
