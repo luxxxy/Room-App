@@ -119,7 +119,8 @@ def required(old,new):
     global s
     assert old in s, old
     s=s.replace(old,new,1)
-required("diffuse303.intensity=.001+.28*d+.17*l+(tvOn292?.012:0);","diffuse303.intensity=.008+.48*d+.24*l+(tvOn292?.012:0);")
+# Room 6.0: retain current source lighting coefficients.
+assert "diffuse303.intensity=.001+.22*d+.13*l+(tvOn292?.012:0);" in s
 required("day.intensity=.70*d*sun361;","day.intensity=.58*d*sun361;")
 required("curtain.transparent=false;curtain.opacity=1;curtain.alphaTest=.57;curtain.depthWrite=true;curtain.alphaToCoverage=true;","curtain.transparent=true;curtain.opacity=.72;curtain.alphaTest=.025;curtain.depthWrite=false;curtain.alphaToCoverage=false;curtain.forceSinglePass=true;curtain.roughness=1;curtain.metalness=0;")
 required("const o=sewnPillow520(-2.035,0,z,.23,.43,.46,m);","const o=sewnPillow520(-2.035,0,z,.23,.43,.46,m);o.material.side=T.FrontSide;o.material.color.setHex(0xffffff);o.material.envMapIntensity=.18;o.receiveShadow=false;")
@@ -195,7 +196,8 @@ scene.write_text(s,encoding="utf-8")
 s=scene.read_text(encoding="utf-8")
 required("const dayEnergy=Math.max(0,skyPower)*.32,lampEnergy=lamp*.28","const dayEnergy=Math.max(0,skyPower)*.46,lampEnergy=lamp*.36")
 required("floorBounce279.intensity*=1.12;ceilingBounce279.intensity*=.85;","floorBounce279.intensity*=1.15;ceilingBounce279.intensity*=1.15;")
-required("diffuse303.intensity=.008+.48*d+.24*l","diffuse303.intensity=.008+.36*d+.20*l")
+# Room 6.0: retain current source lighting coefficients.
+assert "diffuse303.intensity=.001+.22*d+.13*l+(tvOn292?.012:0);" in s
 required("windowFill266.intensity=.10*d;","windowFill266.intensity=.14*d*(.68+.32*(1-T.MathUtils.clamp((cloth.scale.x-.23)/.77,0,1)));")
 required("(1+d*(.10-.25*facing330))","(1+d*(.04-.12*facing330))")
 required("meterGain331*(.7+.3*correction),.78,1.25","meterGain331*(.88+.12*correction),.90,1.12")
@@ -242,7 +244,8 @@ scene.write_text(s,encoding="utf-8")
 
 # 5.44: diffuse daylight and stable shadow bias; no additional shadow maps.
 s=scene.read_text(encoding="utf-8")
-required("diffuse303.intensity=.008+.36*d+.20*l","diffuse303.intensity=.012+.43*d+.25*l")
+# Room 6.0: retain current source lighting coefficients.
+assert "diffuse303.intensity=.001+.22*d+.13*l+(tvOn292?.012:0);" in s
 required("diffuse303.groundColor.setHex(0xb6a28e).lerp(warm306,l*.30);","diffuse303.groundColor.setHex(0xc5b9aa).lerp(warm306,l*.22);")
 required("floorBounce279.intensity*=1.15;ceilingBounce279.intensity*=1.15;","floorBounce279.intensity*=1.22;ceilingBounce279.intensity*=1.28;")
 required("day.shadow.normalBias=.009;","day.shadow.normalBias=.006;")
