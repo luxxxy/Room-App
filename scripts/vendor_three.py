@@ -570,6 +570,14 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
   m.envMapIntensity=p.env;roomMaterials278.set(m,p.env);
   if(m.map){if(m.map.colorSpace!==T.SRGBColorSpace){m.map.colorSpace=T.SRGBColorSpace;m.map.needsUpdate=true;}m.map=canonicalTexture(m.map);}
   const shaderKey=String(m.customProgramCacheKey());
+  if(shaderKey.includes('f0388:')){
+   const prior=m.onBeforeCompile;
+   m.onBeforeCompile=function(shader,renderer){
+    prior.call(this,shader,renderer);
+    shader.fragmentShader=shader.fragmentShader.replace(/material\\.specularColor \\*= [0-9.]+;/g,'');
+   };
+   m.customProgramCacheKey=()=>shaderKey+'|material549-native-fresnel';
+  }
   shaderAudit.set(m,{kind,legacyFresnel:shaderKey.includes('f0388:'),localFabric:shaderKey.includes('fabric-local-535'),customHook:m.onBeforeCompile!==T.Material.prototype.onBeforeCompile});
   m.userData.roomMaterialProfile=kind;registry.set(m,kind);m.needsUpdate=true;
  }
