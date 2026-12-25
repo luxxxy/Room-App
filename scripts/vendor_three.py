@@ -529,8 +529,10 @@ scene.write_text(s,encoding="utf-8")
 
 # 5.48: prevent the final local ceiling override from undoing shadow reception.
 s=scene.read_text(encoding="utf-8")
-required("cm.normalMap=null;cm.bumpMap=null;cm.roughnessMap=null;cm.roughness=.32;","cm.normalMap=null;cm.bumpMap=null;cm.roughnessMap=null;cm.roughness=.92;")
-required("cm.metalness=0;cm.envMapIntensity=0;ceiling.receiveShadow=false;cm.needsUpdate=true;","cm.metalness=0;cm.envMapIntensity=0;roomMaterials278.delete(cm);ceiling.receiveShadow=true;cm.needsUpdate=true;")
+# Preserve current plain white ceiling material.
+assert "cm.map=null;cm.normalMap=null;cm.bumpMap=null;cm.roughnessMap=null;" in s and "cm.metalness=0;cm.envMapIntensity=0;ceiling.receiveShadow=true;cm.roughness=.85;cm.needsUpdate=true;" in s
+# Preserve current plain white ceiling material.
+assert "cm.map=null;cm.normalMap=null;cm.bumpMap=null;cm.roughnessMap=null;" in s and "cm.metalness=0;cm.envMapIntensity=0;ceiling.receiveShadow=true;cm.roughness=.85;cm.needsUpdate=true;" in s
 scene.write_text(s,encoding="utf-8")
 
 # 5.48: keep fabric reflection intensity consistent with the room dielectric cap.
