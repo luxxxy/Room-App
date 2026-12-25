@@ -2000,6 +2000,18 @@ for(const root551 of [fg,switch341]){
   }
  });
 }
+// 5.51: isolate window handle material from shared steel.
+{
+ const old551=handle342.material;
+ const m551=old551.clone();
+ m551.onBeforeCompile=old551.onBeforeCompile;
+ m551.customProgramCacheKey=old551.customProgramCacheKey;
+ m551.roughness=.48;
+ m551.envMapIntensity=.32;
+ roomMaterials278.set(m551,.32);
+ handle342.material=m551;
+ m551.needsUpdate=true;
+}
 initLOD389();
 
 start277().catch(e=>{console.error(e);lighting278(0,true);r.domElement.style.visibility="visible";prev=performance.now();requestAnimationFrame(loop);});
