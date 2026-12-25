@@ -1757,7 +1757,7 @@ function captureWet369(){
  if(!wetTarget369)wetTarget369=new T.WebGLRenderTarget(w,h,{type:T.UnsignedByteType});
  if(wetTarget369.width!==w||wetTarget369.height!==h)wetTarget369.setSize(w,h);
  const old=r.getRenderTarget(),shadow=r.shadowMap.enabled,needs=r.shadowMap.needsUpdate,vis=volume365.visible,wetVisibility551=wetOverlays369.map(o=>o.visible);
- try{for(const o of wetOverlays369)o.visible=false;volume365.visible=false;r.shadowMap.enabled=false;r.setRenderTarget(wetTarget369);r.clear();const refs551=[mirror284,tvReflect292,...displayMirrors516];const hooks551=refs551.map(o=>o.onBeforeRender);try{for(const o of refs551)o.onBeforeRender=()=>{};r.render(scene,camera);}finally{refs551.forEach((o,i)=>{o.onBeforeRender=hooks551[i];});}wetU369.image369.value=wetTarget369.texture;wetU369.size369.value.copy(size);wetU369.wet369.value=wet364;for(const o of wetOverlays369)o.material=wetMat369;}
+ try{for(const o of wetOverlays369)o.visible=false;volume365.visible=false;r.shadowMap.enabled=false;r.setRenderTarget(wetTarget369);const refs551=[mirror284,tvReflect292,...displayMirrors516];const hooks551=refs551.map(o=>o.onBeforeRender);try{for(const o of refs551)o.onBeforeRender=()=>{};r.render(scene,camera);}finally{refs551.forEach((o,i)=>{o.onBeforeRender=hooks551[i];});}wetU369.image369.value=wetTarget369.texture;wetU369.size369.value.copy(size);wetU369.wet369.value=wet364;for(const o of wetOverlays369)o.material=wetMat369;}
  catch(e){console.warn('Wet glass fallback',e);}
  finally{wetOverlays369.forEach((o,i)=>{o.visible=wetVisibility551[i];});volume365.visible=vis;r.setRenderTarget(old);r.shadowMap.enabled=shadow;r.shadowMap.needsUpdate=needs;}
 }
@@ -1775,7 +1775,7 @@ function render368(){
   const hidden=[],oldOverride=scene.overrideMaterial,oldTarget=r.getRenderTarget(),oldShadow=r.shadowMap.enabled,oldNeeds=r.shadowMap.needsUpdate;
   try{
    scene.traverse(o=>{if(o.visible&&(o.isMesh||o.isPoints||o.isLine)){const m=o.material;if(!o.isMesh||(Array.isArray(m)?m.some(v=>v&&(v.transparent||v.depthWrite===false||v.alphaTest>0)):m&&(m.transparent||m.depthWrite===false||m.alphaTest>0))){hidden.push(o);o.visible=false;}}});
-   scene.overrideMaterial=depthMat368;r.shadowMap.enabled=false;r.setRenderTarget(depthTarget368);r.clear();const reflectors551=[mirror284,tvReflect292,...displayMirrors516];const callbacks551=reflectors551.map(o=>o.onBeforeRender);try{for(const o of reflectors551)o.onBeforeRender=()=>{};r.render(scene,camera);}finally{reflectors551.forEach((o,i)=>{o.onBeforeRender=callbacks551[i];});}
+   scene.overrideMaterial=depthMat368;r.shadowMap.enabled=false;r.setRenderTarget(depthTarget368);const reflectors551=[mirror284,tvReflect292,...displayMirrors516];const callbacks551=reflectors551.map(o=>o.onBeforeRender);try{for(const o of reflectors551)o.onBeforeRender=()=>{};r.render(scene,camera);}finally{reflectors551.forEach((o,i)=>{o.onBeforeRender=callbacks551[i];});}
    u.depth368.value=depthTarget368.depthTexture;u.screen368.value.copy(size);camera.getWorldDirection(u.forward368.value);u.depthOn368.value=1;volumeM365.depthTest=false;
   }catch(e){u.depthOn368.value=0;volumeM365.depthTest=true;console.warn('Volume depth fallback',e);}
   finally{for(const o of hidden)o.visible=true;scene.overrideMaterial=oldOverride;r.setRenderTarget(oldTarget);r.shadowMap.enabled=oldShadow;r.shadowMap.needsUpdate=oldNeeds;}
