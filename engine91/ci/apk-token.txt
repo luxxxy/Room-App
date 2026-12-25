@@ -1,2 +1,2 @@
-Same stage12 verified candidate. Emulator diagnostic: unknown AVD name; explicit AVD path and list check.
-2026-12-25T23:00Z
+Same stage12 verified scene; Android run3 installed but first paint timed out; use alternate ANGLE software GPU, allow local embedded data/blob and record diagnostics, reduced smoke fallback explicitly labelled.
+2026-12-25T23:10Z
