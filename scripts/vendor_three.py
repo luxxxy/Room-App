@@ -478,7 +478,8 @@ scene.write_text(s,encoding="utf-8")
 s=scene.read_text(encoding="utf-8")
 required("bladeMat536.roughness=.68;bladeMat536.metalness=0;","bladeMat536.color.setHex(0xc8c5bb);bladeMat536.roughness=.85;bladeMat536.metalness=0;bladeMat536.emissive.setHex(0);bladeMat536.emissiveIntensity=0;bladeMat536.userData.roomFanPlastic549=true;")
 required("ball(0,1.24,.126,.069,.069,.018,white,fg);","const hubMat548=mat(0xc8c5bb,.85,0);hubMat548.userData.roomFanPlastic549=true;ball(0,1.24,.126,.069,.069,.018,hubMat548,fg);")
-required("glow.emissiveIntensity=1.65*lampLevel278;","glow.emissiveIntensity=.85*lampLevel278;")
+# Already integrated in source.
+assert "glow.emissiveIntensity=.85*lampLevel278;" in s
 scene.write_text(s,encoding="utf-8")
 
 # 5.48: restore shadow reception on pillows and casting on solid table parts.
