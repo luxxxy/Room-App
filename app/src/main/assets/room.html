@@ -1796,7 +1796,7 @@ function captureWet369(){
  if(!wetTarget369)wetTarget369=new T.WebGLRenderTarget(w,h,{type:T.UnsignedByteType});
  if(wetTarget369.width!==w||wetTarget369.height!==h)wetTarget369.setSize(w,h);
  const old=r.getRenderTarget(),shadow=r.shadowMap.enabled,needs=r.shadowMap.needsUpdate,vis=volume365.visible,wetVisibility551=wetOverlays369.map(o=>o.visible);
- try{for(const o of wetOverlays369)o.visible=false;volume365.visible=false;r.shadowMap.enabled=false;r.setRenderTarget(wetTarget369);const refs551=[mirror284,tvReflect292,...displayMirrors516];const hooks551=refs551.map(o=>o.onBeforeRender);try{for(const o of refs551)o.onBeforeRender=()=>{};r.render(scene,camera);}finally{refs551.forEach((o,i)=>{o.onBeforeRender=hooks551[i];});}wetU369.image369.value=wetTarget369.texture;wetU369.size369.value.copy(size);wetU369.wet369.value=wet364;for(const o of wetOverlays369)o.material=wetMat369;}
+ try{for(const o of wetOverlays369)o.visible=false;volume365.visible=false;r.shadowMap.needsUpdate=false;r.setRenderTarget(wetTarget369);const refs551=[mirror284,tvReflect292,...displayMirrors516];const hooks551=refs551.map(o=>o.onBeforeRender);try{for(const o of refs551)o.onBeforeRender=()=>{};r.render(scene,camera);}finally{refs551.forEach((o,i)=>{o.onBeforeRender=hooks551[i];});}wetU369.image369.value=wetTarget369.texture;wetU369.size369.value.copy(size);wetU369.wet369.value=wet364;for(const o of wetOverlays369)o.material=wetMat369;}
  catch(e){console.warn('Wet glass fallback',e);}
  finally{wetOverlays369.forEach((o,i)=>{o.visible=wetVisibility551[i];});volume365.visible=vis;r.setRenderTarget(old);r.shadowMap.enabled=shadow;r.shadowMap.needsUpdate=needs;}
 }
@@ -1809,8 +1809,8 @@ function render368(){
  // Keep shadow casters at their original geometry during shadow-map refresh.
  const shadowRefresh611=r.shadowMap.needsUpdate;
  if(!shadowRefresh611)beginLOD389();try{
- captureWet369();
  const u=volumeU365;u.depthOn368.value=0;volumeM365.depthTest=true;
+ captureWet369();
  if(volume365.visible&&gfx610.volumeDepth&&r.capabilities.isWebGL2&&volumeInView551()){
   const size=r.getDrawingBufferSize(drawSize368),w=Math.max(1,Math.ceil(size.x*gfx610.depthScale/100)),h=Math.max(1,Math.ceil(size.y*gfx610.depthScale/100));
   if(!depthTarget368){depthTarget368=new T.WebGLRenderTarget(w,h,{minFilter:T.NearestFilter,magFilter:T.NearestFilter});depthTarget368.depthTexture=new T.DepthTexture(w,h,T.UnsignedIntType);}
