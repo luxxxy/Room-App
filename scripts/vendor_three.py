@@ -579,8 +579,9 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
    else if((typeof plate341!=='undefined'&&m===plate341)||(typeof rockerMat341!=='undefined'&&m===rockerMat341)||(typeof bladeMat536!=='undefined'&&m===bladeMat536)||(typeof hubMat548!=='undefined'&&m===hubMat548)){
     apply(m,'plastic');m.envMapIntensity=0;roomMaterials278.set(m,0);o.receiveShadow=true;
    }
-   else if(m.userData.roomFloralUpholstery||m===floral||m===blanket||['bedpillow','linen','blanket','floral'].includes(key)){
+   else if(m.userData.roomFabricFix535||m.userData.roomFloralUpholstery||m===floral||m===blanket||['bedpillow','linen','blanket','floral'].includes(key)){
     apply(m,'textile');
+    if(m.userData.roomFabricFix535){m.normalMap=null;m.bumpMap=null;m.roughnessMap=null;m.metalnessMap=null;m.needsUpdate=true;}
     if(m.bumpMap)m.bumpScale=Math.min(Math.abs(m.bumpScale),.0004);
     if(m.isMeshPhysicalMaterial){m.clearcoat=0;m.sheen=.22;m.sheenRoughness=.9;m.sheenColor.setHex(0x777777);}
     o.receiveShadow=true;
