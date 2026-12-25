@@ -2035,6 +2035,17 @@ scene.traverse(o=>{
   m.envMapIntensity=0;roomMaterials278.set(m,0);m.needsUpdate=true;
  }
 });
+// 5.51: suppress glossy highlights on photo-derived sofa upholstery.
+scene.traverse(o=>{
+ if(!o.isMesh)return;
+ for(const m of Array.isArray(o.material)?o.material:[o.material]){
+  if(!m?.isMeshStandardMaterial||!m.userData.roomFloralUpholstery)continue;
+  m.roughness=1;m.metalness=0;m.roughnessMap=null;
+  m.normalMap=null;m.bumpMap=null;m.bumpScale=0;
+  m.emissive.setHex(0);m.emissiveIntensity=0;
+  m.envMapIntensity=.04;roomMaterials278.set(m,.04);m.needsUpdate=true;
+ }
+});
 initLOD389();
 
 start277().catch(e=>{console.error(e);lighting278(0,true);r.domElement.style.visibility="visible";prev=performance.now();requestAnimationFrame(loop);});
