@@ -2012,6 +2012,19 @@ for(const root551 of [fg,switch341]){
  handle342.material=m551;
  m551.needsUpdate=true;
 }
+// 5.51: local metal response for door and dresser hardware.
+for(const [root551,source551,rough551,env551] of [[door,steel,.46,.32],[dresser,brass,.55,.28]]){
+ const targets551=[];
+ root551.traverse(o=>{if(o.isMesh&&o.material===source551)targets551.push(o);});
+ if(!targets551.length)continue;
+ const m551=source551.clone();
+ m551.onBeforeCompile=source551.onBeforeCompile;
+ m551.customProgramCacheKey=source551.customProgramCacheKey;
+ m551.roughness=rough551;m551.envMapIntensity=env551;
+ roomMaterials278.set(m551,env551);
+ for(const o of targets551)o.material=m551;
+ m551.needsUpdate=true;
+}
 initLOD389();
 
 start277().catch(e=>{console.error(e);lighting278(0,true);r.domElement.style.visibility="visible";prev=performance.now();requestAnimationFrame(loop);});
