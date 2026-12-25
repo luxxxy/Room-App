@@ -1,0 +1,40 @@
+name: Room Engine 9.1 isolated browser QA
+on:
+  push:
+    branches: [room-engine-9.1]
+    paths:
+      - 'engine91/**'
+      - '.github/workflows/room91-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: room91-qa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  exact-source-browser:
+    if: github.ref == 'refs/heads/room-engine-9.1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned browser and renderer dependencies
+        run: |
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts playwright@1.62.1 three@0.160.0
+          .room91qa/node_modules/.bin/playwright install --with-deps chromium
+      - name: Rehydrate and verify exact baseline and candidate
+        run: bash engine91/ci/prepare_qa.sh
+      - name: Run actual startup, shader checks and fixed views
+        run: node engine91/ci/qa.mjs
+      - name: Save diagnostic JSON only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: room91-browser-qa-${{ github.sha }}
+          path: .room91qa/report.json
+          if-no-files-found: warn
+          retention-days: 7
