@@ -655,8 +655,8 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
  });
  const fabricBumps=new Map();
  for(const [m,kind] of registry){
-  if(!['textile','upholstery','linen','pillow'].includes(kind)||!m.bumpMap)continue;
-  fabricBumps.set(m,{map:m.bumpMap,scale:Math.min(Math.abs(m.bumpScale),kind==='upholstery'?.00025:.0004)});
+  if(!['textile','upholstery','linen','pillow'].includes(kind)||(!m.bumpMap&&!m.normalMap))continue;
+  fabricBumps.set(m,{map:m.bumpMap,normal:m.normalMap,normalScale:m.normalScale.clone(),scale:Math.min(Math.abs(m.bumpScale),kind==='upholstery'?.00025:.0004)});
  }
  let lastQuality=-1;
  function updateQuality(){
@@ -669,7 +669,10 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
    if(fabric){
     const bump=q===0?null:fabric.map;
     if(m.bumpMap!==bump){m.bumpMap=bump;m.needsUpdate=true;}
-    m.bumpScale=q===2?fabric.scale:fabric.scale*.6;
+    m.bumpScale=q===0?0:q===2?fabric.scale:fabric.scale*.6;
+    const normal=q===0?null:fabric.normal;
+    if(m.normalMap!==normal){m.normalMap=normal;m.needsUpdate=true;}
+    m.normalScale.copy(fabric.normalScale).multiplyScalar(q===2?1:.6);
    }
    if(kind==='artwork'){
     const bump=q===0?null:canvasBump;
