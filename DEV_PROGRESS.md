@@ -25,3 +25,6 @@ This initial handoff is reconstructed from conversation context, not a fresh sou
 ## Latest change
 - `b72851a`: daylight auto-exposure metering response reduced from 0.30 to 0.12 at full daylight; gain bounds narrowed to 0.88–1.12. Night response retained. Source committed; build and device validation pending.
 - Next: verify daylight appearance and exposure transitions, then review window light distribution and materials.
+
+## Latest change — 2026-12-25
+- `3296a17`: reduced daylight metering response from .12 to .06 and narrowed full-day gain range from .88–1.12 to .95–1.05. Night endpoint unchanged. Exact source replacements checked; runtime visuals, FPS and CI not verified. Next: verify daylight and transitions before further lighting changes.
