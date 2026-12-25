@@ -2045,7 +2045,7 @@ scene.traverse(o=>{
  if(!o.isMesh)return;
  for(const m of Array.isArray(o.material)?o.material:[o.material]){
   if(!m?.isMeshStandardMaterial||!m.userData.roomFloralUpholstery)continue;
-  m.roughness=1;m.metalness=0;m.roughnessMap=null;
+  m.roughness=1;m.metalness=0;m.roughnessMap=null;m.metalnessMap=null;m.emissiveMap=null;if(m.isMeshPhysicalMaterial){m.clearcoat=0;m.sheen=0;m.specularIntensity=.25;}
   m.normalMap=null;m.bumpMap=null;m.bumpScale=0;
   m.emissive.setHex(0);m.emissiveIntensity=0;
   m.envMapIntensity=.04;roomMaterials278.set(m,.04);m.needsUpdate=true;
