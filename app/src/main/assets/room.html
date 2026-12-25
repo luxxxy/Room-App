@@ -1572,7 +1572,11 @@ function measure331(t){
  if(!Number.isFinite(lum)||lum<.015)return;
  const daylightMeter=skyIndex!==2;
  const correction=T.MathUtils.clamp(Math.pow(desired/Math.max(.06,lum),daylightMeter?.22:.35),daylightMeter?.92:.86,daylightMeter?1.08:1.16);
- meterGain331=T.MathUtils.clamp(meterGain331*(.7+.3*correction),.78,1.25);
+ // Limit daytime metering drift while preserving night adaptation.
+ const daylightMeter611=T.MathUtils.clamp((skyPower-.012)/1.538,0,1);
+ const response611=T.MathUtils.lerp(.30,.12,daylightMeter611);
+ const nextGain611=meterGain331*(1+response611*(correction-1));
+ meterGain331=T.MathUtils.clamp(nextGain611,T.MathUtils.lerp(.78,.88,daylightMeter611),T.MathUtils.lerp(1.25,1.12,daylightMeter611));
  }catch(e){meterFailed331=true;meterGain331=1;console.warn('Exposure meter fallback',e);}
 }
 const lightingBase303=lighting278;
