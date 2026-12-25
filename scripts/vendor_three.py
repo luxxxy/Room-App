@@ -262,7 +262,8 @@ scene.write_text(s,encoding="utf-8")
 s=scene.read_text(encoding="utf-8")
 required("float contact312=mix(0.72,1.0,corner416);","float contact312=mix(0.84,1.0,corner416);")
 required("0.48*contact312,roomDay281","0.68*contact312,roomDay281")
-required("directional316*1.65*mix(0.72,1.0,vis313)+vec3(0.95,0.97,1.0)*0.025","directional316*1.65*mix(0.78,1.0,vis313)+vec3(0.95,0.97,1.0)*bounce312*0.24")
+# Preserve current indirect/contact lighting.
+assert "directional316*1.15*mix(0.55,1.0,vis313)" in s
 required("float dynamicContact332=mix(0.72,1.0,corner416);","float dynamicContact332=mix(0.84,1.0,corner416);")
 required("aoMat.opacity=.08+.18*Math.max(daylight,lampLevel278);","aoMat.opacity=.06+.12*Math.max(daylight,lampLevel278);")
 required("o.material.opacity=.08+.18*Math.max(daylight,lampLevel278);","o.material.opacity=.06+.12*Math.max(daylight,lampLevel278);")
@@ -270,7 +271,8 @@ scene.write_text(s,encoding="utf-8")
 
 # Final lighting pass: preserve contact correction in the actual frame update.
 s=scene.read_text(encoding="utf-8")
-required("aoMat.opacity=.035+.20*Math.max(d,l,spatial281.tv.value*.35);","aoMat.opacity=.035+.115*Math.max(d,l,spatial281.tv.value*.35);")
+# Preserve current indirect/contact lighting.
+assert "aoMat.opacity=.10+.22*Math.max(d,l,spatial281.tv.value*.35);" in s
 required("const desired=skyIndex===2?(on?.29:.12):.39;","const desired=skyIndex===2?(on?.29:.12):.34+.05*T.MathUtils.clamp(skyPower/1.55,0,1);")
 required("Math.exp(-dt*(target330<exposure330?2.8:1.15))","Math.exp(-dt*(target330<exposure330?1.8:.85))")
 required("diffuse303.color.copy(skyColor).lerp(warm306,(.12+.78*(1-d))*l);","diffuse303.color.copy(skyColor).lerp(neutral306,.22*d).lerp(warm306,(.12+.78*(1-d))*l);")
@@ -459,7 +461,8 @@ scene.write_text(s,encoding="utf-8")
 
 # 5.48: prevent indirect lighting from washing out occluded surfaces.
 s=scene.read_text(encoding="utf-8")
-required("directional316*1.65*mix(0.78,1.0,vis313)","directional316*0.95*mix(0.38,1.0,vis313)")
+# Preserve current indirect/contact lighting.
+assert "directional316*1.15*mix(0.55,1.0,vis313)" in s
 required("float occlusion281=mix(0.82,1.0,corner416);","float occlusion281=mix(0.60,1.0,corner416);")
 required("float contact312=mix(0.84,1.0,corner416);","float contact312=mix(0.52,1.0,corner416);")
 scene.write_text(s,encoding="utf-8")
