@@ -1987,6 +1987,19 @@ scene.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?
  tvReflect292.material.fragmentShader=tvReflect292.material.fragmentShader.replace('0.055+0.38*pow','0.16+0.30*pow');
  tvReflect292.material.needsUpdate=true;
 }
+// 5.51: local matte dielectric response for fan and switch.
+for(const root551 of [fg,switch341]){
+ const seen551=new Set();
+ root551.traverse(o=>{
+  if(!o.isMesh)return;
+  for(const m of Array.isArray(o.material)?o.material:[o.material]){
+   if(!m?.isMeshStandardMaterial||seen551.has(m)||m.transparent||m.metalness>.35||m.emissive.getHex()!==0)continue;
+   seen551.add(m);m.roughness=Math.max(m.roughness,.78);
+   const base551=Math.min(roomMaterials278.get(m)??.12,.12);
+   roomMaterials278.set(m,base551);m.envMapIntensity=base551;m.needsUpdate=true;
+  }
+ });
+}
 initLOD389();
 
 start277().catch(e=>{console.error(e);lighting278(0,true);r.domElement.style.visibility="visible";prev=performance.now();requestAnimationFrame(loop);});
