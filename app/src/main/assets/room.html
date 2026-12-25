@@ -113,7 +113,7 @@ const profile=[[.065,.115],[.105,.114],[.15,.105],[.20,.080],[.232,.045],[.245,.
 const rear=[[.085,-.065],[.14,-.061],[.20,-.048],[.232,-.020],[.245,.015]];
 for(const [rr,z] of [...profile.slice(0,-1),...rear.slice(0,-1)])ring(rr,z);ring(.245,.015);
 for(let i=0;i<48;i++){const a=i*Math.PI/24;const p=([rr,z])=>new T.Vector3(rr*Math.cos(a),1.24+rr*Math.sin(a),z);wire(profile.map(p));wire(rear.map(p));}
-const positions=[],normals=[];for(const g of pieces){const n=g.toNonIndexed();for(const v of n.attributes.position.array)positions.push(v);for(const v of n.attributes.normal.array)normals.push(v);n.dispose();g.dispose();}const guard=new T.BufferGeometry();guard.setAttribute('position',new T.Float32BufferAttribute(positions,3));guard.setAttribute('normal',new T.Float32BufferAttribute(normals,3));const guardMesh512=mesh(guard,wireMat,0,0,0,fg);guardMesh512.castShadow=false;guardMesh512.receiveShadow=false;}
+const positions=[],normals=[];for(const g of pieces){const n=g.toNonIndexed();for(const v of n.attributes.position.array)positions.push(v);for(const v of n.attributes.normal.array)normals.push(v);n.dispose();g.dispose();}const guard=new T.BufferGeometry();guard.setAttribute('position',new T.Float32BufferAttribute(positions,3));guard.setAttribute('normal',new T.Float32BufferAttribute(normals,3));const guardMesh512=mesh(guard,wireMat,0,0,0,fg);guardMesh512.castShadow=true;guardMesh512.receiveShadow=true;}
 {const motor422=mesh(new T.LatheGeometry([[0,-.076],[.045,-.076],[.065,-.066],[.078,-.045],[.085,-.022],[.085,.025],[.078,.045],[.06,.056],[0,.056]].map(p=>new T.Vector2(...p)),48),white,0,1.24,-.07,fg);motor422.rotation.x=Math.PI/2;}
 
 function thicken29(g,t){
