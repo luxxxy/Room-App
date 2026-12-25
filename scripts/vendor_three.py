@@ -457,8 +457,8 @@ scene.write_text(s,encoding="utf-8")
 
 # 5.48: isolate fan plastic from shared white material and soften lamp emission.
 s=scene.read_text(encoding="utf-8")
-required("bladeMat536.roughness=.68;bladeMat536.metalness=0;","bladeMat536.color.setHex(0xc8c5bb);bladeMat536.roughness=.85;bladeMat536.metalness=0;bladeMat536.emissive.setHex(0);bladeMat536.emissiveIntensity=0;")
-required("ball(0,1.24,.126,.069,.069,.018,white,fg);","const hubMat548=mat(0xc8c5bb,.85,0);ball(0,1.24,.126,.069,.069,.018,hubMat548,fg);")
+required("bladeMat536.roughness=.68;bladeMat536.metalness=0;","bladeMat536.color.setHex(0xc8c5bb);bladeMat536.roughness=.85;bladeMat536.metalness=0;bladeMat536.emissive.setHex(0);bladeMat536.emissiveIntensity=0;bladeMat536.userData.roomFanPlastic549=true;")
+required("ball(0,1.24,.126,.069,.069,.018,white,fg);","const hubMat548=mat(0xc8c5bb,.85,0);hubMat548.userData.roomFanPlastic549=true;ball(0,1.24,.126,.069,.069,.018,hubMat548,fg);")
 required("glow.emissiveIntensity=1.65*lampLevel278;","glow.emissiveIntensity=.85*lampLevel278;")
 scene.write_text(s,encoding="utf-8")
 
@@ -613,8 +613,8 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
    const inheritedKey=m.userData.roomTextureKey;
    if(artKeys.has(key)){apply(m,'artwork');m.normalMap=null;m.roughnessMap=null;m.metalnessMap=null;m.bumpMap=canvasBump;m.bumpScale=.00012;m.needsUpdate=true;o.receiveShadow=true;}
    else if(inheritedKey==='wall'||m===wall)apply(m,'wallpaper');
-   else if((typeof plate341!=='undefined'&&m===plate341)||(typeof rockerMat341!=='undefined'&&m===rockerMat341)||(typeof bladeMat536!=='undefined'&&m===bladeMat536)||(typeof hubMat548!=='undefined'&&m===hubMat548)){
-    const fan=(typeof bladeMat536!=='undefined'&&m===bladeMat536)||(typeof hubMat548!=='undefined'&&m===hubMat548);
+   else if(m.userData.roomFanPlastic549||(typeof plate341!=='undefined'&&m===plate341)||(typeof rockerMat341!=='undefined'&&m===rockerMat341)||(typeof bladeMat536!=='undefined'&&m===bladeMat536)||(typeof hubMat548!=='undefined'&&m===hubMat548)){
+    const fan=m.userData.roomFanPlastic549||(typeof bladeMat536!=='undefined'&&m===bladeMat536)||(typeof hubMat548!=='undefined'&&m===hubMat548);
     apply(m,fan?'fanPlastic':'plastic');
     m.envMapIntensity=fan?.04:0;roomMaterials278.set(m,m.envMapIntensity);
     if(m.isMeshPhysicalMaterial){m.clearcoat=0;m.specularIntensity=.45;}
