@@ -683,6 +683,18 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
 })();
 window.roomMaterialSystem549=roomMaterialSystem549;
 window.roomShaderAudit549=()=>Array.from(roomMaterialSystem549.shaderAudit.values());
+window.roomUnregistered549=()=>{
+ const seen=new Set(),rows=[];
+ scene.traverse(o=>{
+  if(!o.isMesh)return;
+  for(const m of Array.isArray(o.material)?o.material:[o.material]){
+   if(!m?.isMeshStandardMaterial||seen.has(m)||roomMaterialSystem549.registry.has(m))continue;
+   seen.add(m);
+   rows.push({id:m.id,name:m.name,object:o.name,key:m.userData.roomTextureKey||null,roughness:m.roughness,metalness:m.metalness,transparent:m.transparent,emissive:m.emissive.getHex(),customShader:m.onBeforeCompile!==T.Material.prototype.onBeforeCompile});
+  }
+ });
+ return rows;
+};
 window.roomGPUReport549=()=>{
  const materials=new Set(),textures=new Set(),geometries=new Set();
  scene.traverse(o=>{
