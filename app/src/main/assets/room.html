@@ -1257,10 +1257,10 @@ blendTarget360={atlas:nextAtlas357,dir:nextDir357,start:performance.now(),from:a
 // Independent diffuse lamp transport, coarse atlas, three surface bounces.
 const lampSamples611=12*gfx610.giSamples;
 const tvNext376=new Uint16Array(lampData374.length);
-const lampNext374=new Uint16Array(lampData374.length), lampValid375=new Uint8Array(2592);
-for(let z=0;z<18;z++)for(let y=0;y<9;y++)for(let x=0;x<16;x++){
+const lampNext374=new Uint16Array(lampData374.length), lampValid375=new Uint8Array(lx611*ly611*lz611);
+for(let z=0;z<lz611;z++)for(let y=0;y<ly611;y++)for(let x=0;x<lx611;x++){
  const pause=yield323();if(pause)await pause;
- const p=[-2.5+5*x/15,2.65*y/8,-3.04+5.9*z/17],i=4*(x+16*(y+9*z));
+ const p=[-2.5+5*x/(lx611-1),2.65*y/(ly611-1),-3.04+5.9*z/(lz611-1)],i=4*(x+lx611*(y+ly611*z));
  if(blockers313.some(b=>p.every((v,k)=>Math.abs(v-b[k])<b[k+3]/2)))continue;
  lampValid375[i/4]=1;
  seed317=(374+Math.imul(i+1,2654435761))>>>0;
@@ -1285,15 +1285,15 @@ for(let z=0;z<18;z++)for(let y=0;y<9;y++)for(let x=0;x<16;x++){
 }
 // Visibility-aware filtering in linear radiance space.
 const tvSmooth376=tvNext376.slice();
-const smooth375=lampNext374.slice(), steps375=[5/15,2.65/8,5.9/17], strides375=[1,16,144];
-for(let z=0;z<18;z++)for(let y=0;y<9;y++)for(let x=0;x<16;x++){
+const smooth375=lampNext374.slice(), steps375=[5/(lx611-1),2.65/(ly611-1),5.9/(lz611-1)], strides375=[1,lx611,lx611*ly611];
+for(let z=0;z<lz611;z++)for(let y=0;y<ly611;y++)for(let x=0;x<lx611;x++){
  const pause=yield323();if(pause)await pause;
- const j=x+16*(y+9*z),i=j*4;if(!lampValid375[j])continue;
+ const j=x+lx611*(y+ly611*z),i=j*4;if(!lampValid375[j])continue;
  const p=[-2.5+x*steps375[0],y*steps375[1],-3.04+z*steps375[2]];
  const rgb=[0,1,2].map(k=>T.DataUtils.fromHalfFloat(lampNext374[i+k]));
  const sum=rgb.map(v=>v*2),ts=[0,1,2].map(k=>2*T.DataUtils.fromHalfFloat(tvNext376[i+k]));let total=2;
  for(let k=0;k<3;k++)for(const sign of [-1,1]){
- const c=[x,y,z][k]+sign;if(c<0||c>=[16,9,18][k])continue;
+ const c=[x,y,z][k]+sign;if(c<0||c>=[lx611,ly611,lz611][k])continue;
  const q=j+sign*strides375[k];if(!lampValid375[q])continue;
  const d=[0,0,0];d[k]=sign;if(ray320(p,d,steps375[k]-.008))continue;
  const v=[0,1,2].map(a=>T.DataUtils.fromHalfFloat(lampNext374[q*4+a]));
@@ -1322,8 +1322,9 @@ dyn334.set(next348);dynamic334.needsUpdate=true;
 }
 let lampBlend375=null,lastLamp375=0;
 function updateLamp375(t){const b=lampBlend375;if(!b||t-lastLamp375<80)return;lastLamp375=t;const f=Math.min(1,Math.max(0,(t-b.start)/900));for(let i=0;i<lampData374.length;i++)lampData374[i]=T.DataUtils.toHalfFloat(T.MathUtils.lerp(T.DataUtils.fromHalfFloat(b.from[i]),T.DataUtils.fromHalfFloat(b.to[i]),f));lampTex374.needsUpdate=true;lampReady374.value=b.ready+(1-b.ready)*f;if(f===1)lampBlend375=null;}
-const lampData374=new Uint16Array(16*9*18*4),lampTex374=new T.DataTexture(lampData374,16,9*18,T.RGBAFormat,T.HalfFloatType),lampReady374={value:0};lampTex374.minFilter=lampTex374.magFilter=T.LinearFilter;lampTex374.needsUpdate=true;
-const tvData376=new Uint16Array(lampData374.length),tvTex376=new T.DataTexture(tvData376,16,162,T.RGBAFormat,T.HalfFloatType);tvTex376.minFilter=tvTex376.magFilter=T.LinearFilter;tvTex376.needsUpdate=true;
+const lampScale611=(()=>{try{return Math.max(.5,Math.min(2,(Number(JSON.parse(localStorage.getItem('room.graphics610')||'{}').lampAtlas)||100)/100));}catch{return 1;}})();const lx611=Math.round(16*lampScale611),ly611=Math.round(9*lampScale611),lz611=Math.round(18*lampScale611);
+const lampData374=new Uint16Array(lx611*ly611*lz611*4),lampTex374=new T.DataTexture(lampData374,lx611,ly611*lz611,T.RGBAFormat,T.HalfFloatType),lampReady374={value:0};lampTex374.minFilter=lampTex374.magFilter=T.LinearFilter;lampTex374.needsUpdate=true;
+const tvData376=new Uint16Array(lampData374.length),tvTex376=new T.DataTexture(tvData376,lx611,ly611*lz611,T.RGBAFormat,T.HalfFloatType);tvTex376.minFilter=tvTex376.magFilter=T.LinearFilter;tvTex376.needsUpdate=true;
 const dirData346=new Uint8Array(nx313*ny313*nz313*4).fill(128);const dirTex346=new T.DataTexture(dirData346,nx313,ny313*nz313,T.RGBAFormat,T.UnsignedByteType);dirTex346.minFilter=dirTex346.magFilter=T.LinearFilter;dirTex346.needsUpdate=true;
 const visibility313=new T.DataTexture(atlas313,nx313,ny313*nz313,T.RGBAFormat,T.HalfFloatType);visibility313.minFilter=visibility313.magFilter=T.LinearFilter;visibility313.needsUpdate=true;
 // 3.34: static visibility of dynamic bounce patches, independent of source intensity.
@@ -1399,11 +1400,11 @@ float tvBounce330=0.095*dv334.b*dynamicContact332*mix(0.30,1.0,tvFacing332)*smoo
 vec3 tvFloor333=vec3(1.55,0.05,0.02)-roomPos281;
 float tf333=max(dot(tvFloor333,tvFloor333),0.16);
 float tvRef333=0.035*dv334.a*max(dot(wn312,tvFloor333*inversesqrt(tf333)),0.0)/(1.0+tf333)*dynamicContact332;
-vec3 lp374=clamp((roomPos281+wn312*0.28-vec3(-2.5,0.0,-3.04))/vec3(5.0,2.65,5.9),0.0,1.0)*vec3(15.0,8.0,17.0);
+vec3 lp374=clamp((roomPos281+wn312*0.28-vec3(-2.5,0.0,-3.04))/vec3(5.0,2.65,5.9),0.0,1.0)*vec3(${(lx611-1).toFixed(1)},${(ly611-1).toFixed(1)},${(lz611-1).toFixed(1)});
 float lz374=floor(lp374.z);
-vec2 lt374=vec2((lp374.x+0.5)/16.0,(lp374.y+0.5+9.0*lz374)/162.0);
-vec3 lb374=mix(texture2D(lampTex374,lt374),texture2D(lampTex374,vec2(lt374.x,(lp374.y+0.5+9.0*min(lz374+1.0,17.0))/162.0)),fract(lp374.z)).rgb;
-vec3 tvGI376=mix(texture2D(tvTex376,lt374),texture2D(tvTex376,vec2(lt374.x,(lp374.y+0.5+9.0*min(lz374+1.0,17.0))/162.0)),fract(lp374.z)).rgb;
+vec2 lt374=vec2((lp374.x+0.5)/${lx611.toFixed(1)},(lp374.y+0.5+${ly611.toFixed(1)}*lz374)/${(ly611*lz611).toFixed(1)});
+vec3 lb374=mix(texture2D(lampTex374,lt374),texture2D(lampTex374,vec2(lt374.x,(lp374.y+0.5+${ly611.toFixed(1)}*min(lz374+1.0,${(lz611-1).toFixed(1)}))/${(ly611*lz611).toFixed(1)})),fract(lp374.z)).rgb;
+vec3 tvGI376=mix(texture2D(tvTex376,lt374),texture2D(tvTex376,vec2(lt374.x,(lp374.y+0.5+${ly611.toFixed(1)}*min(lz374+1.0,${(lz611-1).toFixed(1)}))/${(ly611*lz611).toFixed(1)})),fract(lp374.z)).rgb;
 vec3 lampGI374=mix(vec3(lampBounce330),max(lb374,vec3(0.0))*0.72,lampReady374);
 lampGI374/=1.0+0.65*dot(lampGI374,vec3(0.2126,0.7152,0.0722));
 reflectedLight.indirectDiffuse+=material.diffuseColor*(vec3(1.0,0.87,0.73)*lampGI374*roomLamp281+vec3(0.84,0.90,1.0)*mix(vec3(tvBounce330+tvRef333),tvGI376*0.65,lampReady374)*roomTV330);
@@ -1652,7 +1653,7 @@ for(const [i,l] of tvLights292.entries()){const active=tvOn292&&gfx610.tvShadow>
 
 // 6.1: independent graphics controls, stored locally.
 const graphics610=document.createElement('details');graphics610.style.cssText='grid-column:1/-1;padding:10px;border:1px solid #ffffff30;border-radius:10px';graphics610.innerHTML='<summary style="padding:8px;cursor:pointer">Графика — расширенные настройки</summary>';set335.append(graphics610);
-const gfxDefaults610={giAtlas:100,probePairDelay:750,giGrid:100,giAlbedoSize:64,giSamples:1,giBounces:5,wetScale:50,depthScale:50,volumeDepth:true,textureDetail:1,geometryDetail:1,textureFilter:2,mirrorMSAA:2,sunShadows:true,lampShadows:true,moonShadows:true,moonShadowSize:1024,giFullRefresh:30,giIdle:true,dustRate:30,probeSize:64,probeIdle:true,fastTransparency:true,reflectionShadows:false,scale:90,fov:camera.fov,sun:1536,lamp:512,adaptive:true,hud:true,probe:1,lod:10,volume:12,wet:1,aniso:4,tvShadow:512,giRefresh:12,probeRefresh:15,fpsLimit:60,stats:false,ceilingMirror:true,tvMirror:true,mirrorSize:1024,relief:100,exposure:100};let gfx610={...gfxDefaults610};try{Object.assign(gfx610,JSON.parse(localStorage.getItem('room.graphics610')||'{}'));}catch{}
+const gfxDefaults610={lampAtlas:100,giAtlas:100,probePairDelay:750,giGrid:100,giAlbedoSize:64,giSamples:1,giBounces:5,wetScale:50,depthScale:50,volumeDepth:true,textureDetail:1,geometryDetail:1,textureFilter:2,mirrorMSAA:2,sunShadows:true,lampShadows:true,moonShadows:true,moonShadowSize:1024,giFullRefresh:30,giIdle:true,dustRate:30,probeSize:64,probeIdle:true,fastTransparency:true,reflectionShadows:false,scale:90,fov:camera.fov,sun:1536,lamp:512,adaptive:true,hud:true,probe:1,lod:10,volume:12,wet:1,aniso:4,tvShadow:512,giRefresh:12,probeRefresh:15,fpsLimit:60,stats:false,ceilingMirror:true,tvMirror:true,mirrorSize:1024,relief:100,exposure:100};let gfx610={...gfxDefaults610};try{Object.assign(gfx610,JSON.parse(localStorage.getItem('room.graphics610')||'{}'));}catch{}
 const gfxInputs610={};
 function gfxSave610(){try{localStorage.setItem('room.graphics610',JSON.stringify(gfx610));}catch{}}
 function gfxShadow610(l,n){n=Math.min(n,r.capabilities.maxTextureSize);if(l.shadow.mapSize.x!==n){l.shadow.mapSize.set(n,n);l.shadow.map?.dispose();l.shadow.map=null;}r.shadowMap.needsUpdate=true;}
@@ -1662,7 +1663,7 @@ function gfxApply610(){if(cube350){const n=Math.min(gfx610.probeSize,r.capabilit
 function gfxControl610(key,label,values){const row=document.createElement('label'),name=document.createElement('span'),el=document.createElement(values?'select':'input');name.textContent=label;row.append(name,el);graphics610.append(row);gfxInputs610[key]=el;if(values){for(const v of values){const opt=document.createElement('option');opt.value=v;opt.textContent=v;el.append(opt);}el.value=String(gfx610[key]);}else{el.type='checkbox';el.checked=!!gfx610[key];}el.onchange=()=>{gfx610[key]=values?Number(el.value):el.checked;gfxApply610();};}
 gfxControl610('fastTransparency','Упрощённая прозрачность');gfxControl610('reflectionShadows','Обновлять тени в отражениях');gfxControl610('scale','Разрешение рендера (%)',[50,60,65,70,75,80,90,100,115,135,150]);gfxControl610('fov','Поле зрения',[50,55,60,65,70,75,80,85,90,100]);gfxControl610('sunShadows','Включить тени солнца');gfxControl610('lampShadows','Включить тени люстры');gfxControl610('moonShadows','Включить тени луны');gfxControl610('moonShadowSize','Разрешение теней луны',[256,512,1024,2048,4096]);gfxControl610('sun','Тени солнца',[256,512,1024,1536,2048,4096]);gfxControl610('lamp','Тени люстры',[256,512,1024,2048]);gfxControl610('adaptive','Динамическое разрешение');gfxControl610('hud','Счётчик FPS');
 gfxControl610('probe','Локальные отражения (0/1)',[0,1]);gfxControl610('probeSize','Разрешение кубических отражений',[32,64,128,256,512]);gfxControl610('probePairDelay','Задержка второго отражения (мс)',[0,100,250,500,750,1000]);gfxControl610('probeIdle','Обновлять отражения только в покое');gfxControl610('textureDetail','Разрешение процедурных текстур (после перезапуска)',[1,2,4]);gfxControl610('geometryDetail','Детализация геометрии (после перезапуска)',[1,2,3]);gfxControl610('lod','Порог упрощения геометрии (px, 0 — выкл.)',[0,5,10,15,20,30]);gfxControl610('volume','Объёмный свет (шаги, 0 — выкл.)',[0,8,12,16,24,32,48,64]);gfxControl610('wet','Динамические отражения мокрых стёкол (0/1)',[0,1]);
-gfxControl610('aniso','Анизотропная фильтрация',[1,2,4,8,16]);gfxControl610('textureFilter','Фильтрация текстур (0 — ближайшая, 1 — билинейная, 2 — трилинейная)',[0,1,2]);gfxControl610('mirrorMSAA','Сглаживание зеркал MSAA',[0,2,4,8]);gfxControl610('tvShadow','Тени ТВ (0 — выкл.)',[0,256,512,1024,2048]);gfxControl610('giSamples','Количество лучей GI (множитель)',[1,2,4]);gfxControl610('giBounces','Переотражения GI',[1,2,3,5,8]);gfxControl610('wetScale','Разрешение мокрых отражений (%)',[25,50,75,100]);gfxControl610('depthScale','Разрешение буфера глубины (%)',[25,50,75,100]);gfxControl610('volumeDepth','Точная глубина объёмного света');gfxControl610('giAtlas','Разрешение карты GI (после перезапуска, %)',[50,100,150,200]);gfxControl610('giGrid','Плотность сетки GI (%)',[50,75,100,125,150,200]);gfxControl610('giAlbedoSize','Разрешение текстур для GI',[32,64,128,256]);gfxControl610('giRefresh','Интервал частичного обновления GI (сек.)',[1,2,5,12,20,30,60]);gfxControl610('giFullRefresh','Интервал полного обновления GI (сек.)',[5,10,15,30,60,120]);gfxControl610('giIdle','Ожидать стабилизации сцены для GI');gfxControl610('dustRate','Частота обновления пыли (0 — каждый кадр)',[0,15,30,60]);gfxControl610('probeRefresh','Интервал обновления отражений (сек.)',[1,2,5,10,15,30,60]);
+gfxControl610('aniso','Анизотропная фильтрация',[1,2,4,8,16]);gfxControl610('textureFilter','Фильтрация текстур (0 — ближайшая, 1 — билинейная, 2 — трилинейная)',[0,1,2]);gfxControl610('mirrorMSAA','Сглаживание зеркал MSAA',[0,2,4,8]);gfxControl610('tvShadow','Тени ТВ (0 — выкл.)',[0,256,512,1024,2048]);gfxControl610('giSamples','Количество лучей GI (множитель)',[1,2,4]);gfxControl610('giBounces','Переотражения GI',[1,2,3,5,8]);gfxControl610('wetScale','Разрешение мокрых отражений (%)',[25,50,75,100]);gfxControl610('depthScale','Разрешение буфера глубины (%)',[25,50,75,100]);gfxControl610('volumeDepth','Точная глубина объёмного света');gfxControl610('lampAtlas','Карта GI ламп и ТВ (после перезапуска, %)',[50,100,150,200]);gfxControl610('giAtlas','Разрешение карты GI (после перезапуска, %)',[50,100,150,200]);gfxControl610('giGrid','Плотность сетки GI (%)',[50,75,100,125,150,200]);gfxControl610('giAlbedoSize','Разрешение текстур для GI',[32,64,128,256]);gfxControl610('giRefresh','Интервал частичного обновления GI (сек.)',[1,2,5,12,20,30,60]);gfxControl610('giFullRefresh','Интервал полного обновления GI (сек.)',[5,10,15,30,60,120]);gfxControl610('giIdle','Ожидать стабилизации сцены для GI');gfxControl610('dustRate','Частота обновления пыли (0 — каждый кадр)',[0,15,30,60]);gfxControl610('probeRefresh','Интервал обновления отражений (сек.)',[1,2,5,10,15,30,60]);
 gfxControl610('fpsLimit','Лимит FPS (0 — без лимита)',[0,30,45,60,90,120]);gfxControl610('stats','Расширенная статистика');gfxControl610('ceilingMirror','Отражение потолка');gfxControl610('tvMirror','Отражение экрана ТВ');
 gfxControl610('mirrorSize','Зеркала шкафа (0 — выкл.)',[0,256,512,768,1024,1536,2048]);gfxControl610('relief','Микрорельеф материалов (%)',[0,25,50,75,100,125,150]);gfxControl610('exposure','Экспозиция (%)',[60,75,90,100,110,125,150]);
 const gfxPresets610=[
@@ -1670,7 +1671,7 @@ const gfxPresets610=[
 ['Низкие',{scale:65,sun:512,lamp:256,probe:0,lod:20,volume:8,wet:0,aniso:2,tvShadow:256,mirrorSize:256,ceilingMirror:false,tvMirror:false,relief:50,fpsLimit:45}],
 ['Средние',{}],
 ['Высокие',{scale:115,sun:2048,lamp:1024,probe:1,lod:5,volume:24,wet:1,aniso:8,tvShadow:1024,mirrorSize:1024,fpsLimit:60}],
-['Ультра',{giAtlas:150,probePairDelay:0,giGrid:150,giAlbedoSize:256,giSamples:4,giBounces:8,wetScale:100,depthScale:100,textureDetail:4,geometryDetail:3,textureFilter:2,mirrorMSAA:8,moonShadowSize:4096,giFullRefresh:5,giRefresh:1,giIdle:false,dustRate:0,probeSize:256,probeIdle:false,probeRefresh:1,fastTransparency:false,reflectionShadows:true,scale:150,sun:4096,lamp:2048,probe:1,lod:0,volume:32,wet:1,aniso:16,tvShadow:2048,mirrorSize:2048,adaptive:false,fpsLimit:0}]];
+['Ультра',{lampAtlas:150,giAtlas:150,probePairDelay:0,giGrid:150,giAlbedoSize:256,giSamples:4,giBounces:8,wetScale:100,depthScale:100,textureDetail:4,geometryDetail:3,textureFilter:2,mirrorMSAA:8,moonShadowSize:4096,giFullRefresh:5,giRefresh:1,giIdle:false,dustRate:0,probeSize:256,probeIdle:false,probeRefresh:1,fastTransparency:false,reflectionShadows:true,scale:150,sun:4096,lamp:2048,probe:1,lod:0,volume:32,wet:1,aniso:16,tvShadow:2048,mirrorSize:2048,adaptive:false,fpsLimit:0}]];
 const gfxPreset610=document.createElement('select');gfxPreset610.setAttribute('aria-label','Графический пресет');for(const [name] of [...gfxPresets610,['Пользовательский']]){const opt=document.createElement('option');opt.textContent=name;gfxPreset610.append(opt);}gfxPreset610.selectedIndex=5;graphics610.insertBefore(gfxPreset610,graphics610.children[1]);
 function gfxSync610(){for(const [k,e] of Object.entries(gfxInputs610)){if(e.type==='checkbox')e.checked=gfx610[k];else e.value=String(gfx610[k]);}}
 gfxPreset610.onchange=()=>{const p=gfxPresets610[gfxPreset610.selectedIndex];if(!p)return;gfx610={...gfxDefaults610,...p[1],fov:gfx610.fov,hud:gfx610.hud,stats:gfx610.stats};gfxSync610();gfxApply610();};
