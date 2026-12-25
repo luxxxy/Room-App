@@ -568,6 +568,10 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
   if(m.metalnessMap)m.metalnessMap=null;
   m.emissive.setHex(0);m.emissiveIntensity=0;m.emissiveMap=null;
   m.envMapIntensity=p.env;roomMaterials278.set(m,p.env);
+  if(m.isMeshPhysicalMaterial&&p.metalness===0){
+   const f0={artwork:.035,textile:.022,upholstery:.022,linen:.025,pillow:.022,wallpaper:.024,plastic:.033,fanPlastic:.03,wood:.03,veneer:.035,lacqueredWood:.04,glass:.04,crystal:.04}[kind];
+   if(f0!==undefined){const root=Math.sqrt(f0);m.ior=(1+root)/(1-root);m.specularIntensity=1;}
+  }
   if(m.map){if(m.map.colorSpace!==T.SRGBColorSpace){m.map.colorSpace=T.SRGBColorSpace;m.map.needsUpdate=true;}m.map=canonicalTexture(m.map);}
   const shaderKey=String(m.customProgramCacheKey());
   if(shaderKey.includes('f0388:')){
