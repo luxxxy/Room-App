@@ -199,7 +199,8 @@ required("const dayEnergy=Math.max(0,skyPower)*.32,lampEnergy=lamp*.28","const d
 assert "floorBounce279.intensity*=.65;ceilingBounce279.intensity*=.55;" in s
 # Room 6.0: retain current source lighting coefficients.
 assert "diffuse303.intensity=.001+.22*d+.13*l+(tvOn292?.012:0);" in s
-required("windowFill266.intensity=.10*d;","windowFill266.intensity=.14*d*(.68+.32*(1-T.MathUtils.clamp((cloth.scale.x-.23)/.77,0,1)));")
+# Preserve current window fill.
+assert "windowFill266.intensity=.065*d;" in s
 required("(1+d*(.10-.25*facing330))","(1+d*(.04-.12*facing330))")
 required("meterGain331*(.7+.3*correction),.78,1.25","meterGain331*(.88+.12*correction),.90,1.12")
 scene.write_text(s,encoding="utf-8")
