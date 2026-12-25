@@ -1577,13 +1577,15 @@ lighting278=function(dt,initial=false){
  lightingBase303(dt,initial);
  const d=T.MathUtils.clamp((skyPower-.012)/1.538,0,1), l=lampLevel278;
  day.intensity=.70*d*sun361;day.color.copy(solarTint371);
- hemis.forEach((h,i)=>h.intensity=hemiBase[i]*(.003+.32*d));
+ // Rebalance daylight toward the window rather than uniform room fill.
+ const daylightBalance611=T.MathUtils.smoothstep(d,.15,.85);
+ hemis.forEach((h,i)=>h.intensity=hemiBase[i]*(.003+.32*d-.08*d*daylightBalance611));
  diffuse303.intensity=.001+.22*d+.13*l+(tvOn292?.012:0);
  diffuse303.color.copy(skyColor).lerp(warm306,(.12+.78*(1-d))*l);
  diffuse303.groundColor.setHex(0xb6a28e).lerp(warm306,l*.30);
  windowFill266.intensity=.065*d;
  windowFill266.distance=7;
- for(const w of windowDiffuse309){w.color.copy(skyColor).lerp(neutral306,.25);w.intensity=.18*d*(1+.25*cover363);}
+ for(const w of windowDiffuse309){w.color.copy(skyColor).lerp(neutral306,.25);w.intensity=.18*d*(1+.25*cover363+.35*daylightBalance611);}
  floorBounce279.intensity*=.65;ceilingBounce279.intensity*=.55;
  aoMat.opacity=.10+.22*Math.max(d,l,spatial281.tv.value*.35);
  spatial281.tv.value+=(Number(tvOn292)-spatial281.tv.value)*(initial?1:1-Math.exp(-dt*5));
