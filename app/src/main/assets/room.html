@@ -1611,6 +1611,17 @@ lighting278=function(dt,initial=false){
  r.toneMappingExposure=exposure330*(gfx610.exposure/100);
  for(const {o} of movingContacts278)o.material.opacity=aoMat.opacity;
  curtain.emissiveIntensity=0;
+ // 6.13: independent nocturnal diffuse balance, no change to daylight.
+ const night613=skyIndex===2?1-T.MathUtils.smoothstep(d,.04,.12):0;
+ if(night613>0){
+  diffuse303.intensity+=night613*(.032+.045*l);
+  diffuse303.color.lerp(neutral306,night613*(.62-.25*l));
+  diffuse303.groundColor.lerp(neutral306,night613*.72);
+  ceilingBounce279.intensity+=night613*(.012+.035*l);
+  aoMat.opacity*=1-.32*night613*(1-.5*l);
+  for(const {o} of movingContacts278)o.material.opacity=aoMat.opacity;
+  r.toneMappingExposure*=1+night613*(.12-.06*l);
+ }
 };
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.documentElement.style.userSelect='none';
