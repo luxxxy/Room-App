@@ -451,7 +451,7 @@ rounded(2.405,1.445,.02,.018,.022,1.14,black,scene,.004);
  const vent46=new T.MeshStandardMaterial({color:0x101112,roughness:.92});
  // Rear motor shell: concentric molded seam and radial recessed-looking slots.
  mesh(new T.TorusGeometry(.079,.0025,8,64),polymer46,0,1.24,-.091,fg);
- for(let i=0;i<12;i++){const a=i*Math.PI/6;const o=rounded(Math.cos(a)*.045,1.24+Math.sin(a)*.045,-.133,.023,.004,.004,vent46,fg,.0015);o.rotation.z=a;}
+ const fanRearVents551=[];for(let i=0;i<12;i++){const a=i*Math.PI/6;const o=rounded(Math.cos(a)*.045,1.24+Math.sin(a)*.045,-.133,.023,.004,.004,vent46,fg,.0015);o.rotation.z=a;fanRearVents551.push(o);}const rearVentSource551=fanRearVents551[0],rearVentBatch551=new T.InstancedMesh(rearVentSource551.geometry,rearVentSource551.material,fanRearVents551.length);rearVentBatch551.castShadow=rearVentSource551.castShadow;rearVentBatch551.receiveShadow=rearVentSource551.receiveShadow;for(let i=0;i<fanRearVents551.length;i++){const o=fanRearVents551[i];o.updateMatrix();rearVentBatch551.setMatrixAt(i,o.matrix);fg.remove(o);}rearVentBatch551.computeBoundingSphere();fg.add(rearVentBatch551);
  // Pole locking collar and base rubber pads.
  mesh(new T.CylinderGeometry(.036,.036,.038,32),polymer46,0,.62,0,fg);
  for(let i=0;i<4;i++){const a=i*Math.PI/2;mesh(new T.CylinderGeometry(.025,.025,.008,20),rubber,.18*Math.cos(a),.008,.18*Math.sin(a),fg);}
