@@ -537,6 +537,8 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
   plastic:{roughness:.82,metalness:0,env:.10},
   fanPlastic:{roughness:.88,metalness:0,env:.04},
   wood:{roughness:.78,metalness:0,env:.22},
+  veneer:{roughness:.62,metalness:0,env:.26},
+  lacqueredWood:{roughness:.48,metalness:0,env:.32},
   brass:{roughness:.38,metalness:.85,env:.65},
   steel:{roughness:.42,metalness:.88,env:.65},
   agedBrass:{roughness:.48,metalness:.72,env:.48},
@@ -599,6 +601,8 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
     if(m.isMeshPhysicalMaterial){m.clearcoat=0;m.sheen=.22;m.sheenRoughness=.9;m.sheenColor.setHex(0x777777);}
     o.receiveShadow=true;
    }
+   else if(inheritedKey==='realWardrobe')apply(m,'lacqueredWood');
+   else if(typeof trim!=='undefined'&&m===trim)apply(m,'veneer');
    else if(inheritedKey==='wood'||m===wood||(typeof edgeWood!=='undefined'&&m===edgeWood))apply(m,'wood');
    else if(typeof ringMat!=='undefined'&&m===ringMat)apply(m,'agedBrass');
    else if(typeof chrome284!=='undefined'&&m===chrome284)apply(m,'chrome');
