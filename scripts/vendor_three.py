@@ -550,6 +550,7 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
   crystal:{roughness:.23,metalness:0,env:.22}
  });
  const registry=new Map();
+ const shaderAudit=new Map();
  const textureCache=new Map();
  function canonicalTexture(t){
   if(!t)return t;
@@ -564,6 +565,8 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
   m.emissive.setHex(0);m.emissiveIntensity=0;m.emissiveMap=null;
   m.envMapIntensity=p.env;roomMaterials278.set(m,p.env);
   if(m.map){if(m.map.colorSpace!==T.SRGBColorSpace){m.map.colorSpace=T.SRGBColorSpace;m.map.needsUpdate=true;}m.map=canonicalTexture(m.map);}
+  const shaderKey=String(m.customProgramCacheKey());
+  shaderAudit.set(m,{kind,legacyFresnel:shaderKey.includes('f0388:'),localFabric:shaderKey.includes('fabric-local-535'),customHook:m.onBeforeCompile!==T.Material.prototype.onBeforeCompile});
   m.userData.roomMaterialProfile=kind;registry.set(m,kind);m.needsUpdate=true;
  }
  const artKeys=new Set(['hats','dogs','landscape','art','lion']);
@@ -657,9 +660,10 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
  }
  updateQuality();
  setInterval(updateQuality,1000);
- return {profiles,registry,textureCache,apply,updateQuality,inspect:()=>Array.from(registry,([m,kind])=>({kind,key:m.userData.roomTextureKey,roughness:m.roughness,metalness:m.metalness}))};
+ return {profiles,registry,shaderAudit,textureCache,apply,updateQuality,inspect:()=>Array.from(registry,([m,kind])=>({kind,key:m.userData.roomTextureKey,roughness:m.roughness,metalness:m.metalness}))};
 })();
 window.roomMaterialSystem549=roomMaterialSystem549;
+window.roomShaderAudit549=()=>Array.from(roomMaterialSystem549.shaderAudit.values());
 window.roomMaterialReport549=()=>{
  const sys=roomMaterialSystem549;
  const counts={};const warnings=[];let meshes=0,registered=0,casters=0,receivers=0;
