@@ -574,19 +574,24 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
   for(const m of Array.isArray(o.material)?o.material:[o.material]){
    if(!m?.isMeshStandardMaterial||registry.has(m))continue;
    const key=m.userData.roomTextureKey;
+   if(!key&&m.map){
+    const original=[wood,wall,floral,blanket].find(base=>base.map&&base.map.source===m.map.source);
+    if(original?.userData.roomTextureKey)m.userData.roomTextureKey=original.userData.roomTextureKey;
+   }
+   const inheritedKey=m.userData.roomTextureKey;
    if(artKeys.has(key)){apply(m,'artwork');m.normalMap=null;m.roughnessMap=null;m.metalnessMap=null;m.bumpMap=canvasBump;m.bumpScale=.00012;m.needsUpdate=true;o.receiveShadow=true;}
-   else if(m===wall)apply(m,'wallpaper');
+   else if(inheritedKey==='wall'||m===wall)apply(m,'wallpaper');
    else if((typeof plate341!=='undefined'&&m===plate341)||(typeof rockerMat341!=='undefined'&&m===rockerMat341)||(typeof bladeMat536!=='undefined'&&m===bladeMat536)||(typeof hubMat548!=='undefined'&&m===hubMat548)){
     apply(m,'plastic');m.envMapIntensity=0;roomMaterials278.set(m,0);o.receiveShadow=true;
    }
-   else if(m.userData.roomFabricFix535||m.userData.roomFloralUpholstery||m===floral||m===blanket||['bedpillow','linen','blanket','floral'].includes(key)){
+   else if(m.userData.roomFabricFix535||m.userData.roomFloralUpholstery||m===floral||m===blanket||['bedpillow','linen','blanket','floral'].includes(inheritedKey)){
     apply(m,'textile');
     if(m.userData.roomFabricFix535){m.normalMap=null;m.bumpMap=null;m.roughnessMap=null;m.metalnessMap=null;m.needsUpdate=true;}
     if(m.bumpMap)m.bumpScale=Math.min(Math.abs(m.bumpScale),.0004);
     if(m.isMeshPhysicalMaterial){m.clearcoat=0;m.sheen=.22;m.sheenRoughness=.9;m.sheenColor.setHex(0x777777);}
     o.receiveShadow=true;
    }
-   else if(m===wood||(typeof edgeWood!=='undefined'&&m===edgeWood))apply(m,'wood');
+   else if(inheritedKey==='wood'||m===wood||(typeof edgeWood!=='undefined'&&m===edgeWood))apply(m,'wood');
    else if(m===brass)apply(m,'brass');
    else if(m===steel)apply(m,'steel');
    else if(m===glass){apply(m,'glass');if(m.isMeshPhysicalMaterial)m.ior=1.5;}
