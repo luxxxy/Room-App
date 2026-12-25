@@ -459,7 +459,7 @@ rounded(2.405,1.445,.02,.018,.022,1.14,black,scene,.004);
  for(const y of [1.451,2.109])rounded(2.404,y,.02,.008,.009,1.155,polymer46,scene,.002);
  for(const z of [-.556,.596])rounded(2.404,1.78,z,.008,.65,.009,polymer46,scene,.002);
  // Clock enclosure seam and rear ventilation, away from luminous face.
- for(let i=0;i<7;i++)rounded(.235+i*.021,.955,-.044,.013,.004,.003,vent46,dresser,.001);
+ const clockVents551=[];for(let i=0;i<7;i++)clockVents551.push(rounded(.235+i*.021,.955,-.044,.013,.004,.003,vent46,dresser,.001));const clockVentSource551=clockVents551[0],clockVentBatch551=new T.InstancedMesh(clockVentSource551.geometry,clockVentSource551.material,clockVents551.length);clockVentBatch551.castShadow=clockVentSource551.castShadow;clockVentBatch551.receiveShadow=clockVentSource551.receiveShadow;for(let i=0;i<clockVents551.length;i++){const o=clockVents551[i];o.updateMatrix();clockVentBatch551.setMatrixAt(i,o.matrix);dresser.remove(o);}clockVentBatch551.computeBoundingSphere();dresser.add(clockVentBatch551);
  for(const x of [.202,.398])for(const y of [.902,.974]){const screw=mesh(new T.CylinderGeometry(.003,.003,.002,12),steel,x,y,-.044,dresser);screw.rotation.x=Math.PI/2;}
 }
 // Fan hub: shallow stepped rings and center cap.
