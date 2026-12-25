@@ -113,6 +113,10 @@ rep('const textures=new Map();\n '+pack,'const packed91=await getTransportPacket
 rep('${rand317.toString()} ${boundReflectance831.toString()} ${cross320.toString()} ${dot320.toString()} ${ray320.toString()} ${trace317.toString()}',
     '${rand317.toString()} ${boundReflectance831.toString()} ${cross320.toString()} ${dot320.toString()} ${makePackedRay91.toString()} const ray320=makePackedRay91(bvh320,reflect345); ${trace317.toString()}',2)
 rep('bvh320:pack(bvh320),gfx610:', 'bvh320:packed91,gfx610:',2)
+# Workers have returned; release the large transport packet before building
+# the independent visibility-worker representation.
+rep('window.roomLightingProgress800.stage="visibility";window.roomLightingProgress800.done=0;',
+    'transportPacket91=null;window.roomLightingProgress800.stage="visibility";window.roomLightingProgress800.done=0;')
 rep('version:"9.1-dev",stage:6','version:"9.1-dev",stage:7')
 out.write_text(s)
 print('candidate',out,len(out.read_bytes()),hashlib.sha256(out.read_bytes()).hexdigest())
