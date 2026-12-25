@@ -1444,7 +1444,7 @@ function lighting278(dt,initial=false){
  updateBounce294(lampLevel278);
  const localEnv=lighting278.localProbe354===true;
  const env=localEnv?1:(.002+.285*daylight+.17*lampLevel278+(tvOn292?.018:0));
- if(Math.abs(env-envLevel278)>.012||initial){for(const [m,base] of roomMaterials278)m.envMapIntensity=base*env;envLevel278=env;}
+ if(Math.abs(env-envLevel278)>Math.max(.00001,Math.abs(env)*.001)||initial){for(const [m,base] of roomMaterials278)m.envMapIntensity=base*env;envLevel278=env;}
  // Exposure is controlled by the final lighting controller.
  aoMat.opacity=.08+.18*Math.max(daylight,lampLevel278);
  for(const {o} of movingContacts278)o.material.opacity=.08+.18*Math.max(daylight,lampLevel278);
