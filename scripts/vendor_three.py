@@ -336,7 +336,7 @@ s=scene.read_text(encoding="utf-8")
 required("textureWidth:768,textureHeight:768,clipBias:.001","textureWidth:512,textureHeight:512,clipBias:.001")
 required("ceiling284();reflections350(t);","ceiling284();reflections350(t);for(let i=0;i<displayMirrors516.length;i++){const planar=gfx610.mirrorSize>0;displayMirrors516[i].visible=planar;rearPanels516[i].visible=!planar;}")
 required("if(t-poll348<250)return;","if(t-poll348<400)return;")
-required("t-changed348>2500&&t-lastBake348>30000","t-changed348>3500&&t-lastBake348>45000")
+assert "gfx610.giFullRefresh*1000" in s
 assert "t-lastBake348>gfx610.giRefresh*1000" in s
 scene.write_text(s,encoding="utf-8")
 
