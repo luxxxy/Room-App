@@ -5,6 +5,7 @@ import android.app.AlertDialog;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -21,7 +22,8 @@ public class MainActivity extends Activity {
     private WebView web;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean firstReady, giReady, destroyed;
-    private int checks;
+    private int checks, postGI;
+    private long launchedAt;
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().getDecorView().setSystemUiVisibility(5894);
@@ -75,21 +77,26 @@ public class MainActivity extends Activity {
         });
         setContentView(web); launch();
     }
-    private void launch(){firstReady=false;giReady=false;checks=0;web.loadUrl(LOCAL);}
+    private void launch(){firstReady=false;giReady=false;checks=0;postGI=0;launchedAt=SystemClock.elapsedRealtime();web.loadUrl(LOCAL);}
     private final Runnable poll=new Runnable() {
         @Override public void run(){
-            if(destroyed||web==null||checks++>360)return;
-            web.evaluateJavascript("(function(){var h=window.roomGPUHealth42?window.roomGPUHealth42():null;var p=window.roomRenderPasses894;var g=window.roomGI870;var e=document.querySelector('#err');return JSON.stringify({ready:!!(h&&p&&p.totalCalls>0&&Array.from(document.querySelectorAll('canvas')).some(c=>c.style.visibility==='visible')),shaderErrors:h?h.shaderErrors:0,contextLost:h?h.contextLost:false,gi:!!(g&&g.daylightValid&&g.artificialValid),err:e?e.textContent:''});})()", value -> {
+            if(destroyed||web==null||checks++>850)return;
+            web.evaluateJavascript("(function(){var h=window.roomGPUHealth42?window.roomGPUHealth42():null;var p=window.roomRenderPasses894;var g=window.roomGI870;var e=document.querySelector('#err');var l=window.roomLightingProgress800||{};var f=window.roomPerformance31||{};var c=window.roomGIFast91||{};return JSON.stringify({stage:l.stage||'',giMs:l.elapsedMs||0,fps:f.fps||0,p95:f.frameP95||0,calls:p?p.totalCalls:0,cache:!!c.hit,ready:!!(h&&p&&p.totalCalls>0&&Array.from(document.querySelectorAll('canvas')).some(c=>c.style.visibility==='visible')),shaderErrors:h?h.shaderErrors:0,contextLost:h?h.contextLost:false,gi:!!(g&&g.daylightValid&&g.artificialValid),err:e?e.textContent:''});})()", value -> {
                 try{
                     Object parsed=new JSONTokener(value).nextValue();
                     if(parsed instanceof String){
                         JSONObject data=new JSONObject((String)parsed);
                         if(data.optInt("shaderErrors")>0||data.optBoolean("contextLost")||!data.optString("err").isEmpty())Log.e(TAG,"ROOM91_SMOKE_ERROR");
-                        if(data.optBoolean("ready")&&!data.optBoolean("contextLost")&&data.optInt("shaderErrors")==0&&data.optString("err").isEmpty()&&!firstReady){firstReady=true;Log.i(TAG,"ROOM91_SMOKE_READY");}
-                        if(firstReady&&data.optBoolean("gi")&&!giReady){giReady=true;Log.i(TAG,"ROOM91_GI_READY");}
+                        if(data.optBoolean("ready")&&!data.optBoolean("contextLost")&&data.optInt("shaderErrors")==0&&data.optString("err").isEmpty()&&!firstReady){firstReady=true;Log.i(TAG,"ROOM91_SMOKE_READY elapsedMs="+(SystemClock.elapsedRealtime()-launchedAt));}
+                        if("error".equals(data.optString("stage")))Log.e(TAG,"ROOM91_GI_ERROR");
+                        if(firstReady&&data.optBoolean("gi")&&!giReady){giReady=true;Log.i(TAG,"ROOM91_GI_READY elapsedMs="+(SystemClock.elapsedRealtime()-launchedAt)+" bakeMs="+data.optLong("giMs")+" fullCache="+data.optBoolean("cache"));}
+                        if(firstReady&&(checks%5==0||giReady)){
+                            Log.i(TAG,"ROOM91_PERF stage="+data.optString("stage")+" fps="+data.optDouble("fps")+" p95Ms="+data.optDouble("p95")+" calls="+data.optInt("calls")+" gpuErrors="+data.optInt("shaderErrors"));
+                        }
+                        if(giReady)postGI++;
                     }
                 }catch(Exception e){Log.w(TAG,"Telemetry parse failed");}
-                if(!destroyed&&!giReady)handler.postDelayed(this,1000);
+                if(!destroyed&&(!giReady||postGI<5))handler.postDelayed(this,1000);
             });
         }
     };
