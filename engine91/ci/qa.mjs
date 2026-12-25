@@ -16,11 +16,11 @@ window.roomCI91={
   scene.traverse(o=>{if(o.isMesh){mesh++;casters+=Number(o.castShadow);receivers+=Number(o.receiveShadow);if(o.isInstancedMesh)instances+=o.count;}});
   let rackMeshes=0,rackCasters=0,rackReceivers=0;
   rack.traverse(o=>{if(o.isMesh){rackMeshes++;rackCasters+=Number(o.castShadow);rackReceivers+=Number(o.receiveShadow);}});
-  return {renderer,mesh,casters,receivers,instances,rackMeshes,rackCasters,rackReceivers,kernel:window.roomShadowKernel91??false,shadowDispatch:window.roomShadowDispatch91??null,perf:window.roomPerformance31??null,passes:window.roomRenderPasses894??null,gi:window.roomLightingProgress800??null,giValid:window.roomGI870??null,gpu:window.roomGPUHealth42?.()??null,geometryGI:window.roomGIGeometry91??null};
+  return {renderer,mesh,casters,receivers,instances,rackMeshes,rackCasters,rackReceivers,kernel:window.roomShadowKernel91??false,shadowDispatch:window.roomShadowDispatch91??null,perf:window.roomPerformance31??null,passes:window.roomRenderPasses894??null,gi:window.roomLightingProgress800??null,giValid:window.roomGI870??null,gpu:window.roomGPUHealth42?.()??null,geometryGI:window.roomGIGeometry91??null,fastCache:window.roomGIFast91??null,reflection:window.roomReflectionLOD91??null,build:window.roomEngineBuild??null};
  }
 };
 `;
-for(const version of ['baseline','stage03']){
+for(const version of ['baseline','candidate']){
  const p=path.join(root,version,'room.html'),s=await fs.readFile(p,'utf8');
  const anchor='start277().catch(e=>';
  if(s.split(anchor).length!==2)throw Error('Missing unique startup anchor: '+version);
@@ -38,7 +38,8 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.
 const browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
 function clean(s){return String(s).replace(/data:[^\s]+/g,'[data omitted]').slice(0,700);}
 const results=[];
-for(const version of ['baseline','stage03']){
+const candidateStage=(await fs.readFile(path.join(root,"candidate-stage.txt"),"utf8")).trim();
+for(const version of ['baseline','candidate']){
  const context=await browser.newContext({viewport:{width:720,height:480},deviceScaleFactor:1});
  const page=await context.newPage();const errors=[],warnings=[],pageErrors=[];
  page.on('pageerror',e=>{pageErrors.push(clean(e.message));errors.push(clean(e.message));});
@@ -62,13 +63,23 @@ for(const version of ['baseline','stage03']){
    report.bakeCompleted=true;
   }catch{report.bakeCompleted=false;}
   report.final=await page.evaluate(()=>window.roomCI91.status());
+  if(version==='candidate'&&Number(candidateStage.replace('stage',''))>=5&&report.bakeCompleted){
+   try{
+    await page.waitForFunction(()=>new Promise(resolve=>{const r=indexedDB.open('room-gi-88',1);r.onerror=()=>resolve(false);r.onsuccess=()=>{try{const db=r.result,tx=db.transaction('entries'),q=tx.objectStore('entries').getAllKeys();q.onerror=()=>{db.close();resolve(false);};q.onsuccess=()=>{const found=q.result.some(k=>String(k).startsWith('room.completeGI91.v1|'));db.close();resolve(found);};}catch{r.result.close();resolve(false);}};}),null,{timeout:15000});
+    const warm=performance.now();await page.reload({waitUntil:'domcontentloaded',timeout:60000});
+    await page.waitForFunction(()=>window.roomGI870?.daylightValid&&window.roomGI870?.artificialValid,null,{timeout:180000});
+    report.warm={elapsedIncludingLaunchMs:Math.round(performance.now()-warm),status:await page.evaluate(()=>window.roomCI91.status())};
+   }catch(e){report.warm={failure:clean(e.message)};}
+  }
+
   report.errText=clean(await page.locator('#err').textContent());
   report.ok=report.views.length===2&&!report.errText&&!pageErrors.length&&!(report.final.gpu?.shaderErrors>0)&&!report.final.gpu?.contextLost;
+  if(version==='candidate'&&Number(candidateStage.replace('stage',''))>=5&&report.bakeCompleted)report.warmCachePass=!!report.warm?.status?.fastCache?.hit;
  }catch(e){report.ok=false;report.failure=clean(e.message);try{report.errText=clean(await page.locator('#err').textContent({timeout:2000}));}catch{}}
  // Keep only non-sensitive diagnostics. Never upload screenshots or full scene.
  console.log(JSON.stringify({version,ok:report.ok,firstPaintMs:report.firstPaintMs,bakeCompleted:report.bakeCompleted,errors:errors.slice(0,12),shaderErrors:report.final?.gpu?.shaderErrors,roomMeshes:report.initial?.mesh,rackCasters:report.initial?.rackCasters,viewPerf:report.views.map(v=>[v.name,v.status.perf?.fps])}));
  results.push(report);await context.close();
 }
 await browser.close();await new Promise(r=>server.close(r));
-await fs.writeFile(path.join(root,'report.json'),JSON.stringify({scope:'Desktop Chromium software Vulkan/SwiftShader; reduced fixed QA settings, not physical Android FPS',results},null,2));
-if(results.some(r=>!r.ok))process.exitCode=1;
+await fs.writeFile(path.join(root,'report.json'),JSON.stringify({candidateStage,scope:'Desktop Chromium software Vulkan/SwiftShader; reduced fixed QA settings, not physical Android FPS',results},null,2));
+if(results.some(r=>!r.ok||!r.bakeCompleted)||(Number(candidateStage.replace("stage",""))>=5&&results.find(r=>r.version==="candidate")?.warmCachePass!==true))process.exitCode=1;
