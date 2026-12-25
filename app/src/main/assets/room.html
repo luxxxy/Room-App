@@ -1662,6 +1662,17 @@ gfxControl610('probe','Локальные отражения (0/1)',[0,1]);gfxCo
 gfxControl610('aniso','Анизотропная фильтрация',[1,2,4,8,16]);gfxControl610('tvShadow','Тени ТВ (0 — выкл.)',[0,256,512,1024,2048]);gfxControl610('giRefresh','Интервал частичного обновления GI (сек.)',[5,12,20,30,60]);gfxControl610('probeRefresh','Интервал обновления отражений (сек.)',[5,10,15,30,60]);
 gfxControl610('fpsLimit','Лимит FPS (0 — без лимита)',[0,30,45,60,90,120]);gfxControl610('stats','Расширенная статистика');gfxControl610('ceilingMirror','Отражение потолка');gfxControl610('tvMirror','Отражение экрана ТВ');
 gfxControl610('mirrorSize','Зеркала шкафа (0 — выкл.)',[0,256,512,768,1024,1536,2048]);gfxControl610('relief','Микрорельеф материалов (%)',[0,25,50,75,100,125,150]);gfxControl610('exposure','Экспозиция (%)',[60,75,90,100,110,125,150]);
+const gfxPresets610=[
+['Минимум',{scale:50,sun:256,lamp:256,probe:0,lod:30,volume:0,wet:0,aniso:1,tvShadow:0,mirrorSize:0,ceilingMirror:false,tvMirror:false,relief:0,fpsLimit:30}],
+['Низкие',{scale:65,sun:512,lamp:256,probe:0,lod:20,volume:8,wet:0,aniso:2,tvShadow:256,mirrorSize:256,ceilingMirror:false,tvMirror:false,relief:50,fpsLimit:45}],
+['Средние',{}],
+['Высокие',{scale:115,sun:2048,lamp:1024,probe:1,lod:5,volume:24,wet:1,aniso:8,tvShadow:1024,mirrorSize:1024,fpsLimit:60}],
+['Ультра',{scale:150,sun:4096,lamp:2048,probe:1,lod:0,volume:32,wet:1,aniso:16,tvShadow:2048,mirrorSize:2048,adaptive:false,fpsLimit:0}]];
+const gfxPreset610=document.createElement('select');gfxPreset610.setAttribute('aria-label','Графический пресет');for(const [name] of [...gfxPresets610,['Пользовательский']]){const opt=document.createElement('option');opt.textContent=name;gfxPreset610.append(opt);}gfxPreset610.selectedIndex=5;graphics610.insertBefore(gfxPreset610,graphics610.children[1]);
+function gfxSync610(){for(const [k,e] of Object.entries(gfxInputs610)){if(e.type==='checkbox')e.checked=gfx610[k];else e.value=String(gfx610[k]);}}
+gfxPreset610.onchange=()=>{const p=gfxPresets610[gfxPreset610.selectedIndex];if(!p)return;gfx610={...gfxDefaults610,...p[1],fov:gfx610.fov,hud:gfx610.hud,stats:gfx610.stats};gfxSync610();gfxApply610();};
+for(const el of Object.values(gfxInputs610))el.addEventListener('change',()=>{gfxPreset610.selectedIndex=5;});
+const gfxStyle610=document.createElement('style');gfxStyle610.textContent='#settings335 details label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #ffffff15;font-size:13px}#settings335 details select{max-width:45%;min-height:36px;background:#25282e;color:#fff;border:1px solid #ffffff30;border-radius:6px;padding:5px}#settings335 details input[type=checkbox]{width:22px;height:22px}';document.head.append(gfxStyle610);
 const gfxReset610=document.createElement('button');gfxReset610.textContent='Сброс графики';graphics610.append(gfxReset610);gfxReset610.onclick=()=>{gfx610={...gfxDefaults610};for(const [k,e] of Object.entries(gfxInputs610)){if(e.type==='checkbox')e.checked=gfx610[k];else e.value=String(gfx610[k]);}gfxApply610();};
 // Initial application deferred until scene construction completes.
 
