@@ -300,7 +300,8 @@ scene.write_text(s,encoding="utf-8")
 
 # 5.45: cloth faces and stable diffuse response.
 s=scene.read_text(encoding="utf-8")
-required("m.onBeforeCompile=()=>{};m.customProgramCacheKey=()=> 'fabric-local-535';","m.onBeforeCompile=()=>{};m.customProgramCacheKey=()=> 'fabric-local-545';m.side=T.DoubleSide;if(m.map){m.emissiveMap=m.map;m.emissive.setHex(0xffffff);m.emissiveIntensity=.035;}")
+# Retain current fabric material and GI shader without legacy emissive injection.
+assert "m.roughness=.96;m.metalness=0;m.envMapIntensity=.10;m.bumpMap=weave;m.bumpScale=.00045;" in s
 required("quiltMat.side=T.FrontSide;quiltMat.userData.roomFabricFix535=true;mesh(thicken29(quiltGeo,.008)","quiltMat.side=T.DoubleSide;quiltMat.userData.roomFabricFix535=true;mesh(thicken29(quiltGeo,.008)")
 required("const quiltGeo=new T.PlaneGeometry(1.02,1.20,40,36);","const quiltGeo=new T.PlaneGeometry(1.02,1.20,40,36);")
 scene.write_text(s,encoding="utf-8")
@@ -326,7 +327,8 @@ required("const z=-1.95+Math.min(v,.70)*1.02+.075*Math.sin(bend*Math.PI/2)+.008*
 required("const y=.598+.032*fold*(1-bend)+.007*Math.sin(u*19+v*5)*edge*(1-bend)-.32*bend*bend+.006*Math.sin(u*24)*bend;","const y=.598+.034*fold*(1-bend)+.005*Math.sin(u*19+v*5)*edge*(1-bend)-.32*bend*bend+.005*Math.sin(u*24)*bend;")
 required("const mm=m.clone();mm.side=T.FrontSide;mm.roughness=.97;mesh(thicken29(g,.004),mm,0,0,0);","const mm=m.clone();mm.side=T.DoubleSide;mm.roughness=.97;mm.metalness=0;mm.userData.roomFabricFix535=true;mesh(thicken29(g,.004),mm,0,0,0);")
 required("if(t-shadowTick260>=120)","if(t-shadowTick260>=180)")
-required("m.emissiveIntensity=.035;","m.emissiveIntensity=.025;")
+# Retain current fabric material and GI shader without legacy emissive injection.
+assert "m.roughness=.96;m.metalness=0;m.envMapIntensity=.10;m.bumpMap=weave;m.bumpScale=.00045;" in s
 scene.write_text(s,encoding="utf-8")
 
 # 5.47 batch 2: quality-dependent cabinet mirrors and less redundant GI work.
@@ -451,7 +453,8 @@ scene.write_text(s,encoding="utf-8")
 s=scene.read_text(encoding="utf-8")
 required("rounded(-sign*.027,y,-.025,.045,.055,.012,hingeMetal,g,.004);","/* remaining concealed hinge leaf */")
 required("artMat.emissiveIntensity=.08;","artMat.emissiveIntensity=0;artMat.emissiveMap=null;artMat.emissive.setHex(0);")
-required("m.emissiveIntensity=.025;","m.emissiveIntensity=0;m.emissiveMap=null;m.emissive.setHex(0);")
+# Retain current fabric material and GI shader without legacy emissive injection.
+assert "m.roughness=.96;m.metalness=0;m.envMapIntensity=.10;m.bumpMap=weave;m.bumpScale=.00045;" in s
 scene.write_text(s,encoding="utf-8")
 
 # 5.48: ceiling receives direct shadows; keep passive switch surfaces matte.
@@ -491,7 +494,8 @@ scene.write_text(s,encoding="utf-8")
 
 # 5.48: preserve the spatial lighting shader on fabric instead of replacing it with a no-op.
 s=scene.read_text(encoding="utf-8")
-required("m.onBeforeCompile=()=>{};m.customProgramCacheKey=()=> 'fabric-local-545';","/* preserve existing spatial GI shader and its cache key */")
+# Retain current fabric material and GI shader without legacy emissive injection.
+assert "m.roughness=.96;m.metalness=0;m.envMapIntensity=.10;m.bumpMap=weave;m.bumpScale=.00045;" in s
 scene.write_text(s,encoding="utf-8")
 
 # 5.48: correct outward winding of the sewn pillow perimeter.
