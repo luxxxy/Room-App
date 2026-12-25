@@ -533,6 +533,7 @@ required("ringMat=mat(0x9b8060,.35,.72);","ringMat=mat(0x9b8060,.35,.72);ringMat
 required("const crystal284=new T.MeshPhysicalMaterial(","chrome284.userData.roomChrome549=true;const crystal284=new T.MeshPhysicalMaterial(")
 required("let glow=new T.MeshStandardMaterial","crystal284.userData.roomCrystal549=true;let glow=new T.MeshStandardMaterial")
 required("window.roomShadowQuality293=mode;","window.roomShadowQuality293=mode;window.roomMaterialSystem549?.updateQuality();")
+required("lighting278.localProbe354=false;probeActive355.value=0;probeBlend356.value=0;pending356=null;key350='';return;","lighting278.localProbe354=false;probeActive355.value=0;probeBlend356.value=0;pending356=null;key350='';if(envLevel278===1){const env=.002+.285*T.MathUtils.clamp(skyPower/1.85,0,1)+.17*lampLevel278+(tvOn292?.018:0);for(const [m,base] of roomMaterials278)m.envMapIntensity=base*env;envLevel278=env;}return;")
 required("start277().catch(", """const roomMaterialSystem549=(()=>{
  const profiles=Object.freeze({
   artwork:{roughness:.92,metalness:0,env:.28},
