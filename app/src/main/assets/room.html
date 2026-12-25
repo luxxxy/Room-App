@@ -1462,7 +1462,7 @@ friezeWall287(0,-2.798,4.90,0);friezeWall287(0,2.798,4.90,Math.PI);friezeWall287
 
 // 2.85: neutral live planar reflection over a plain white ceiling.
 ceiling.material.roughness=.92;ceiling.material.envMapIntensity=0;roomMaterials278.delete(ceiling.material);
-const mirror284=new Reflector(new T.PlaneGeometry(4.98,5.68),{color:0x808080,textureWidth:512,textureHeight:512,clipBias:.003});
+const mirror284=new Reflector(new T.PlaneGeometry(4.98,5.68),{color:0x808080,textureWidth:512,textureHeight:512,clipBias:.003,multisample:2});
 mirror284.rotation.x=Math.PI/2;mirror284.position.set(0,2.648,0);mirror284.material.transparent=true;mirror284.material.depthWrite=false;
 mirror284.material.uniforms.reflectionMix284={value:.28};
 mirror284.material.fragmentShader=mirror284.material.fragmentShader.replace('uniform vec3 color;', 'uniform vec3 color; uniform float reflectionMix284;').replace('vec4( blendOverlay( base.rgb, color ), 1.0 )','vec4( blendOverlay( base.rgb, color ), reflectionMix284 )');
@@ -1492,7 +1492,7 @@ for(const [m,base] of roomMaterials278){if(m.transparent||m.metalness>.4)roomMat
 // 2.93: television front glass and distributed screen illumination.
 let tvOn292=false;
 screenMat.color.setHex(0x08070a);screenMat.roughness=.28;screenMat.metalness=0;screenMat.envMapIntensity=0;roomMaterials278.delete(screenMat);
-const tvReflect292=new Reflector(new T.PlaneGeometry(1.158,.665),{color:0x808080,textureWidth:384,textureHeight:224,clipBias:.003});
+const tvReflect292=new Reflector(new T.PlaneGeometry(1.158,.665),{color:0x808080,textureWidth:384,textureHeight:224,clipBias:.003,multisample:2});
 tvReflect292.rotation.y=-Math.PI/2;tvReflect292.position.set(2.406,1.78,.02);
 tvReflect292.material.transparent=true;tvReflect292.material.depthWrite=false;
 tvReflect292.material.fragmentShader=tvReflect292.material.fragmentShader.replace('vec4( blendOverlay( base.rgb, color ), 1.0 )','vec4( blendOverlay( base.rgb, color ), 0.13 )');
