@@ -230,7 +230,7 @@ scene.write_text(s,encoding="utf-8")
 s=scene.read_text(encoding="utf-8")
 required("box(0,2.73,0,5.12,.16,5.82,wall);","box(0,2.77,0,5.12,.16,5.82,new T.MeshStandardMaterial({color:0xffffff,roughness:.95}));")
 required("mirror284.position.set(0,2.648,0);","mirror284.position.set(0,2.643,0);")
-required("mirror284.visible=true;mirror284.material.uniforms.reflectionMix284","mirror284.visible=false;mirror284.material.uniforms.reflectionMix284")
+assert "mirror284.visible=gfx610.ceilingMirror;" in s
 required("tvReflect292.position.set(2.418,1.78,.02);","tvReflect292.position.set(2.421,1.78,.02);")
 required("rounded(2.404,1.78,z,.012,.68,.009,edge414","rounded(2.422,1.78,z,.004,.68,.009,edge414")
 required("rounded(2.404,y,.02,.012,.009,1.17,edge414","rounded(2.422,y,.02,.004,.009,1.17,edge414")
@@ -320,7 +320,7 @@ scene.write_text(s,encoding="utf-8")
 
 # 5.47 batch: mobile reflection budget, fabric folds and stable materials.
 s=scene.read_text(encoding="utf-8")
-required("tvReflect292.visible=!tvOn292&&(skyIndex!==2||lampLevel278>.08);","tvReflect292.visible=!tvOn292&&(window.roomShadowQuality293??1)===2&&(skyIndex!==2||lampLevel278>.08);")
+assert "tvReflect292.visible=gfx610.tvMirror" in s
 required("tvReflect292.visible=!tvOn292;","tvReflect292.visible=!tvOn292&&(window.roomShadowQuality293??1)===2;")
 required("const quiltGeo=new T.PlaneGeometry(1.02,1.20,40,36);","const quiltGeo=new T.PlaneGeometry(1.02,1.20,40,36);")
 required("const z=-1.95+Math.min(v,.70)*1.02+.075*Math.sin(bend*Math.PI/2)+.008*bend*Math.sin(u*11);","const z=-1.95+Math.min(v,.70)*1.02+.075*Math.sin(bend*Math.PI/2)+.012*bend*bend;")
@@ -334,10 +334,10 @@ scene.write_text(s,encoding="utf-8")
 # 5.47 batch 2: quality-dependent cabinet mirrors and less redundant GI work.
 s=scene.read_text(encoding="utf-8")
 required("textureWidth:768,textureHeight:768,clipBias:.001","textureWidth:512,textureHeight:512,clipBias:.001")
-required("ceiling284();reflections350(t);","ceiling284();reflections350(t);for(let i=0;i<displayMirrors516.length;i++){const planar=(window.roomShadowQuality293??1)===2;displayMirrors516[i].visible=planar;rearPanels516[i].visible=!planar;}")
+required("ceiling284();reflections350(t);","ceiling284();reflections350(t);for(let i=0;i<displayMirrors516.length;i++){const planar=gfx610.mirrorSize>0;displayMirrors516[i].visible=planar;rearPanels516[i].visible=!planar;}")
 required("if(t-poll348<250)return;","if(t-poll348<400)return;")
 required("t-changed348>2500&&t-lastBake348>30000","t-changed348>3500&&t-lastBake348>45000")
-required("t-changed348>1100&&t-lastBake348>12000","t-changed348>1800&&t-lastBake348>18000")
+assert "t-lastBake348>gfx610.giRefresh*1000" in s
 scene.write_text(s,encoding="utf-8")
 
 # 5.47 batch 3: robust picking and collision substeps.
@@ -356,7 +356,7 @@ scene.write_text(s,encoding="utf-8")
 
 # 5.47 batch 5: avoid hidden-tab rendering and nested reflections in depth prepass.
 s=scene.read_text(encoding="utf-8")
-required("function loop(t){window.roomMeter247?.(t);","function loop(t){if(document.hidden){prev=t;velX340=velZ340=0;requestAnimationFrame(loop);return;}window.roomMeter247?.(t);")
+required("function loop(t){const interval=", "function loop(t){if(document.hidden){prev=t;velX340=velZ340=0;requestAnimationFrame(loop);return;}const interval=")
 required("if(!o.isMesh||(Array.isArray(m)?m.some(v=>v&&(v.transparent||v.depthWrite===false||v.alphaTest>0)):m&&(m.transparent||m.depthWrite===false||m.alphaTest>0)))","if(!o.isMesh||o===mirror284||o===tvReflect292||displayMirrors516.includes(o)||(Array.isArray(m)?m.some(v=>v&&(v.transparent||v.depthWrite===false||v.alphaTest>0)):m&&(m.transparent||m.depthWrite===false||m.alphaTest>0)))")
 scene.write_text(s,encoding="utf-8")
 
@@ -383,8 +383,8 @@ scene.write_text(s,encoding="utf-8")
 # 5.47 batch 9: adaptive geometry detail by quality tier.
 s=scene.read_text(encoding="utf-8")
 # Already integrated in Room 6.0.
-assert "function beginLOD389(){if((window.roomShadowQuality293??1)===2){window.roomLOD389={eligible:lod389.length,active:0,trianglesSaved:0};return;}scene.updateMatrixWorld(true);" in s
-required("const limit=(window.roomShadowQuality293??1)===2?0:10;","const limit=(window.roomShadowQuality293??1)===0?18:12;")
+assert "function beginLOD389(){if(!gfx610.lod)" in s
+assert "const limit=gfx610.lod;" in s
 scene.write_text(s,encoding="utf-8")
 
 # 5.47 batch 10: skip zero-displacement collision queries and clamp frame time.
