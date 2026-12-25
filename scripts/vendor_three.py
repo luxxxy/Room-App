@@ -326,7 +326,7 @@ required("const quiltGeo=new T.PlaneGeometry(1.02,1.20,40,36);","const quiltGeo=
 required("const z=-1.95+Math.min(v,.70)*1.02+.075*Math.sin(bend*Math.PI/2)+.008*bend*Math.sin(u*11);","const z=-1.95+Math.min(v,.70)*1.02+.075*Math.sin(bend*Math.PI/2)+.012*bend*bend;")
 required("const y=.598+.032*fold*(1-bend)+.007*Math.sin(u*19+v*5)*edge*(1-bend)-.32*bend*bend+.006*Math.sin(u*24)*bend;","const y=.598+.034*fold*(1-bend)+.005*Math.sin(u*19+v*5)*edge*(1-bend)-.32*bend*bend+.005*Math.sin(u*24)*bend;")
 required("const mm=m.clone();mm.side=T.FrontSide;mm.roughness=.97;mesh(thicken29(g,.004),mm,0,0,0);","const mm=m.clone();mm.side=T.DoubleSide;mm.roughness=.97;mm.metalness=0;mm.userData.roomFabricFix535=true;mesh(thicken29(g,.004),mm,0,0,0);")
-required("if(t-shadowTick260>=120)","if(t-shadowTick260>=180)")
+assert "if(t-shadowTick260>=50)" in s
 # Retain current fabric material and GI shader without legacy emissive injection.
 assert "m.roughness=.96;m.metalness=0;m.envMapIntensity=.10;m.bumpMap=weave;m.bumpScale=.00045;" in s
 scene.write_text(s,encoding="utf-8")
@@ -490,7 +490,7 @@ s=scene.read_text(encoding="utf-8")
 required("o.material.side=T.FrontSide;o.material.envMapIntensity=.18;o.receiveShadow=false;","o.material.side=T.FrontSide;o.material.envMapIntensity=.18;o.receiveShadow=true;o.castShadow=true;")
 # Preserve opaque-only table shadow handling.
 assert "table.traverse(o=>{if(o.isMesh){const opaque=!Array.isArray(o.material)&&!o.material.transparent;o.receiveShadow=opaque;if(o.geometry.type==='TorusGeometry'||!opaque)o.castShadow=false;else o.castShadow=true;}});" in s
-required("if(t-shadowTick260>=180)","if(t-shadowTick260>=((window.roomShadowQuality293??1)===2?80:180))")
+assert "if(t-shadowTick260>=50)" in s
 required("if(sig352!==loop.shadowState352)","if(sig352!==loop.shadowState352||((window.roomShadowQuality293??1)===2&&running))")
 scene.write_text(s,encoding="utf-8")
 
