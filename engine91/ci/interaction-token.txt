@@ -1,1 +1,1 @@
-stage11 actual interactive room regression 2026-12-25
+stage12 inherited shader fix; rerun all interaction checks
