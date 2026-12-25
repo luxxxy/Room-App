@@ -532,6 +532,7 @@ s=scene.read_text(encoding="utf-8")
 required("ringMat=mat(0x9b8060,.35,.72);","ringMat=mat(0x9b8060,.35,.72);ringMat.userData.roomAgedBrass549=true;")
 required("const crystal284=new T.MeshPhysicalMaterial(","chrome284.userData.roomChrome549=true;const crystal284=new T.MeshPhysicalMaterial(")
 required("let glow=new T.MeshStandardMaterial","crystal284.userData.roomCrystal549=true;let glow=new T.MeshStandardMaterial")
+required("window.roomShadowQuality293=mode;","window.roomShadowQuality293=mode;window.roomMaterialSystem549?.updateQuality();")
 required("start277().catch(", """const roomMaterialSystem549=(()=>{
  const profiles=Object.freeze({
   artwork:{roughness:.92,metalness:0,env:.28},
@@ -686,7 +687,7 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
   }
  }
  updateQuality();
- setInterval(updateQuality,1000);
+ // Quality changes are applied synchronously by the quality selector.
  return {profiles,registry,shaderAudit,textureCache,apply,updateQuality,inspect:()=>Array.from(registry,([m,kind])=>({kind,key:m.userData.roomTextureKey,roughness:m.roughness,metalness:m.metalness}))};
 })();
 window.roomMaterialSystem549=roomMaterialSystem549;
