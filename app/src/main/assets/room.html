@@ -1749,8 +1749,9 @@ const wetMat369=new T.ShaderMaterial({uniforms:wetU369,transparent:true,depthWri
 #include <colorspace_fragment>
 }`});
 const wetOverlays369=panes364.flatMap(p=>p.children.filter(o=>o.material===dropMat364));
+const wetFrustum551=new T.Frustum(),wetProjection551=new T.Matrix4();
 function captureWet369(){
- const active=wet364>.025&&(window.roomShadowQuality293??1)===2&&wetOverlays369.some(o=>o.visible&&o.parent?.visible);
+ let active=false;if(wet364>.025&&(window.roomShadowQuality293??1)===2){camera.updateMatrixWorld(true);wetFrustum551.setFromProjectionMatrix(wetProjection551.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));active=wetOverlays369.some(o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;o.updateWorldMatrix(true,false);return wetFrustum551.intersectsObject(o);});}
  for(const o of wetOverlays369)o.material=dropMat364;
  if(!active)return;
  const size=r.getDrawingBufferSize(drawSize368),w=Math.max(1,Math.ceil(size.x/2)),h=Math.max(1,Math.ceil(size.y/2));
