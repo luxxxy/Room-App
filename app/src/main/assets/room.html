@@ -1592,9 +1592,9 @@ lighting278=function(dt,initial=false){
  diffuse303.groundColor.setHex(0xb6a28e).lerp(warm306,l*.30);
  windowFill266.intensity=.065*d*(1-.35*daylightBalance611);
  windowFill266.distance=7;
- for(const w of windowDiffuse309){w.color.copy(skyColor).lerp(neutral306,.25);w.intensity=.18*d*(1+.25*cover363+.55*daylightBalance611);w.distance=7+1.5*daylightBalance611;w.target.position.y=.85+.25*daylightBalance611;w.target.position.z=.7+.65*daylightBalance611;}
+ for(const w of windowDiffuse309){w.color.copy(skyColor).lerp(neutral306,.25);w.intensity=.18*d*(1+.25*cover363+.75*daylightBalance611);w.distance=7+2.5*daylightBalance611;w.target.position.y=.85+.40*daylightBalance611;w.target.position.z=.7+1.15*daylightBalance611;}
  // Preserve daytime floor bounce while limiting artificial ceiling fill.
- floorBounce279.intensity*=.65+.32*daylightBalance611;ceilingBounce279.intensity*=.55-.06*daylightBalance611;
+ floorBounce279.intensity*=.65+.45*daylightBalance611;ceilingBounce279.intensity*=.55+.10*daylightBalance611;
  aoMat.opacity=.10+.22*Math.max(d,l,spatial281.tv.value*.35);
  spatial281.tv.value+=(Number(tvOn292)-spatial281.tv.value)*(initial?1:1-Math.exp(-dt*5));
  camera.getWorldDirection(exposureDir330);
