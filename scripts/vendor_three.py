@@ -535,6 +535,7 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
   textile:{roughness:.94,metalness:0,env:.22},
   wallpaper:{roughness:.96,metalness:0,env:.08},
   plastic:{roughness:.82,metalness:0,env:.10},
+  fanPlastic:{roughness:.88,metalness:0,env:.04},
   wood:{roughness:.78,metalness:0,env:.22},
   brass:{roughness:.38,metalness:.85,env:.65},
   steel:{roughness:.42,metalness:.88,env:.65},
@@ -582,7 +583,11 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
    if(artKeys.has(key)){apply(m,'artwork');m.normalMap=null;m.roughnessMap=null;m.metalnessMap=null;m.bumpMap=canvasBump;m.bumpScale=.00012;m.needsUpdate=true;o.receiveShadow=true;}
    else if(inheritedKey==='wall'||m===wall)apply(m,'wallpaper');
    else if((typeof plate341!=='undefined'&&m===plate341)||(typeof rockerMat341!=='undefined'&&m===rockerMat341)||(typeof bladeMat536!=='undefined'&&m===bladeMat536)||(typeof hubMat548!=='undefined'&&m===hubMat548)){
-    apply(m,'plastic');m.envMapIntensity=0;roomMaterials278.set(m,0);o.receiveShadow=true;
+    const fan=(typeof bladeMat536!=='undefined'&&m===bladeMat536)||(typeof hubMat548!=='undefined'&&m===hubMat548);
+    apply(m,fan?'fanPlastic':'plastic');
+    m.envMapIntensity=fan?.04:0;roomMaterials278.set(m,m.envMapIntensity);
+    if(m.isMeshPhysicalMaterial){m.clearcoat=0;m.specularIntensity=.45;}
+    m.normalMap=null;m.metalnessMap=null;m.roughnessMap=null;m.needsUpdate=true;o.receiveShadow=true;
    }
    else if(m.userData.roomFabricFix535||m.userData.roomFloralUpholstery||m===floral||m===blanket||['bedpillow','linen','blanket','floral'].includes(inheritedKey)){
     apply(m,'textile');
