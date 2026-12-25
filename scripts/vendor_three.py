@@ -202,7 +202,7 @@ assert "diffuse303.intensity=.001+.22*d-.055*d*daylightBalance611+.13*l+(tvOn292
 # Preserve current window fill.
 assert "windowFill266.intensity=.065*d*(1-.35*daylightBalance611);" in s
 # Preserve current exposure response.
-assert "(1+d*(.06-.18*facing330))" in s
+assert "const viewComp612=1+d*(.06-.18*facing330)*(1-daylightAnchor612);" in s
 required("meterGain331*(.7+.3*correction),.78,1.25","meterGain331*(.88+.12*correction),.90,1.12")
 scene.write_text(s,encoding="utf-8")
 
