@@ -11,6 +11,10 @@ import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.webkit.*;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import android.graphics.Bitmap;
+import android.content.pm.ApplicationInfo;
 import java.nio.charset.StandardCharsets;
 import org.json.JSONObject;
 import org.json.JSONTokener;
@@ -21,7 +25,7 @@ public class MainActivity extends Activity {
     private static final String LOCAL = "https://room.local/room.html";
     private WebView web;
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private boolean firstReady, giReady, destroyed;
+    private boolean firstReady, giReady, destroyed, reducedSmoke;
     private int checks, postGI;
     private long launchedAt;
     @Override public void onCreate(Bundle state) {
@@ -34,6 +38,8 @@ public class MainActivity extends Activity {
                 c.hide(WindowInsets.Type.systemBars());
             }
         }
+        reducedSmoke=(getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE)!=0 && getIntent().getBooleanExtra("room91ReducedSmoke",false);
+        Log.i(TAG,"ROOM91_ACTIVITY_CREATED reduced="+reducedSmoke);
         web = new WebView(this);
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -53,10 +59,25 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest req) {
                 android.net.Uri u=req.getUrl(); String p=u.getPath();
+                String scheme=u.getScheme();
+                // The scene embeds photographs as data: URLs and GI workers as
+                // local blob: URLs. These schemes never require network access.
+                if("data".equals(scheme)||"blob".equals(scheme)||"about".equals(scheme))return null;
                 boolean local="https".equals(u.getScheme())&&"room.local".equals(u.getHost())&&p!=null&&!p.contains("..");
                 if(local&&("/room.html".equals(p)||p.startsWith("/three/"))) {
                     try {
-                        return new WebResourceResponse(p.endsWith(".js")?"text/javascript":"text/html","UTF-8",getAssets().open(p.substring(1)));
+                        InputStream input=getAssets().open(p.substring(1));
+                        if(reducedSmoke&&"/room.html".equals(p)){
+                            // Explicit debug intent used only for the CI emulator;
+                            // the signed packaged HTML stays byte-identical.
+                            ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+                            try(InputStream in=input){byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1)bytes.write(b,0,n);}
+                            String html=bytes.toString("UTF-8");
+                            String settings="<script>localStorage.setItem('room.graphics610',JSON.stringify({scale:50,sun:512,lamp:256,mirrorSize:128,mirrorMSAA:0,volume:0,wet:0,probe:0,geometryDetail:1,textureDetail:1,giAtlas:50,giGrid:50,giSamples:.25,giBounces:2,lampAtlas:50,diagnostics:true,fpsLimit:30,adaptive:false,horizonAO:false,volumeDepth:false,giIdle:false}));</script>";
+                            html=html.replaceFirst("<html lang=\"ru\">","<html lang=\"ru\">"+settings);
+                            input=new ByteArrayInputStream(html.getBytes(StandardCharsets.UTF_8));
+                        }
+                        return new WebResourceResponse(p.endsWith(".js")?"text/javascript":"text/html","UTF-8",input);
                     } catch(Exception e) { Log.e(TAG,"ASSET_ERROR "+p); }
                 }
                 WebResourceResponse blocked=new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream("Unavailable".getBytes(StandardCharsets.UTF_8)));
@@ -65,8 +86,18 @@ public class MainActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest req) {
                 return !LOCAL.equals(req.getUrl().toString());
             }
+            @Override public void onPageStarted(WebView v,String url,Bitmap favicon) {
+                if(LOCAL.equals(url))Log.i(TAG,"ROOM91_PAGE_STARTED");
+            }
+            @Override public void onPageCommitVisible(WebView v,String url) {
+                if(LOCAL.equals(url))Log.i(TAG,"ROOM91_PAGE_COMMIT_VISIBLE");
+            }
             @Override public void onPageFinished(WebView v,String url) {
-                if(LOCAL.equals(url)) { checks=0;handler.removeCallbacks(poll);handler.postDelayed(poll,1000); }
+                if(LOCAL.equals(url))Log.i(TAG,"ROOM91_PAGE_FINISHED");
+            }
+            @Override public void onReceivedHttpError(WebView v,WebResourceRequest req,WebResourceResponse res){
+                android.net.Uri u=req.getUrl();String path=u.getPath();
+                if("room.local".equals(u.getHost())&&path!=null&&("/room.html".equals(path)||path.startsWith("/three/")))Log.e(TAG,"ASSET_ERROR status="+res.getStatusCode()+" path="+path);
             }
             @Override public void onReceivedError(WebView v,WebResourceRequest req,WebResourceError error) {
                 if(req.isForMainFrame())Log.e(TAG,"MAIN_ERROR "+error.getErrorCode());
@@ -77,17 +108,18 @@ public class MainActivity extends Activity {
         });
         setContentView(web); launch();
     }
-    private void launch(){firstReady=false;giReady=false;checks=0;postGI=0;launchedAt=SystemClock.elapsedRealtime();web.loadUrl(LOCAL);}
+    private void launch(){firstReady=false;giReady=false;checks=0;postGI=0;launchedAt=SystemClock.elapsedRealtime();handler.removeCallbacks(poll);web.loadUrl(LOCAL);handler.postDelayed(poll,1000);}
     private final Runnable poll=new Runnable() {
         @Override public void run(){
             if(destroyed||web==null||checks++>850)return;
-            web.evaluateJavascript("(function(){var h=window.roomGPUHealth42?window.roomGPUHealth42():null;var p=window.roomRenderPasses894;var g=window.roomGI870;var e=document.querySelector('#err');var l=window.roomLightingProgress800||{};var f=window.roomPerformance31||{};var c=window.roomGIFast91||{};return JSON.stringify({stage:l.stage||'',giMs:l.elapsedMs||0,fps:f.fps||0,p95:f.frameP95||0,calls:p?p.totalCalls:0,cache:!!c.hit,ready:!!(h&&p&&p.totalCalls>0&&Array.from(document.querySelectorAll('canvas')).some(c=>c.style.visibility==='visible')),shaderErrors:h?h.shaderErrors:0,contextLost:h?h.contextLost:false,gi:!!(g&&g.daylightValid&&g.artificialValid),err:e?e.textContent:''});})()", value -> {
+            web.evaluateJavascript("(function(){var h=window.roomGPUHealth42?window.roomGPUHealth42():null;var p=window.roomRenderPasses894;var g=window.roomGI870;var e=document.querySelector('#err');var l=window.roomLightingProgress800||{};var f=window.roomPerformance31||{};var c=window.roomGIFast91||{};return JSON.stringify({documentReady:document.readyState,canvasCount:document.querySelectorAll('canvas').length,hasGpu:!!h,stage:l.stage||'',giMs:l.elapsedMs||0,fps:f.fps||0,p95:f.frameP95||0,calls:p?p.totalCalls:0,cache:!!c.hit,ready:!!(h&&p&&p.totalCalls>0&&Array.from(document.querySelectorAll('canvas')).some(c=>c.style.visibility==='visible')),shaderErrors:h?h.shaderErrors:0,contextLost:h?h.contextLost:false,gi:!!(g&&g.daylightValid&&g.artificialValid),err:e?e.textContent:''});})()", value -> {
                 try{
                     Object parsed=new JSONTokener(value).nextValue();
                     if(parsed instanceof String){
                         JSONObject data=new JSONObject((String)parsed);
+                        if(checks%5==1&&!firstReady)Log.i(TAG,"ROOM91_LOADING state="+data.optString("documentReady")+" canvases="+data.optInt("canvasCount")+" gpu="+data.optBoolean("hasGpu")+" stage="+data.optString("stage")+" calls="+data.optInt("calls"));
                         if(data.optInt("shaderErrors")>0||data.optBoolean("contextLost")||!data.optString("err").isEmpty())Log.e(TAG,"ROOM91_SMOKE_ERROR");
-                        if(data.optBoolean("ready")&&!data.optBoolean("contextLost")&&data.optInt("shaderErrors")==0&&data.optString("err").isEmpty()&&!firstReady){firstReady=true;Log.i(TAG,"ROOM91_SMOKE_READY elapsedMs="+(SystemClock.elapsedRealtime()-launchedAt));}
+                        if(data.optBoolean("ready")&&!data.optBoolean("contextLost")&&data.optInt("shaderErrors")==0&&data.optString("err").isEmpty()&&!firstReady){firstReady=true;Log.i(TAG,"ROOM91_SMOKE_READY elapsedMs="+(SystemClock.elapsedRealtime()-launchedAt)+" reduced="+reducedSmoke);}
                         if("error".equals(data.optString("stage")))Log.e(TAG,"ROOM91_GI_ERROR");
                         if(firstReady&&data.optBoolean("gi")&&!giReady){giReady=true;Log.i(TAG,"ROOM91_GI_READY elapsedMs="+(SystemClock.elapsedRealtime()-launchedAt)+" bakeMs="+data.optLong("giMs")+" fullCache="+data.optBoolean("cache"));}
                         if(firstReady&&(checks%5==0||giReady)){
