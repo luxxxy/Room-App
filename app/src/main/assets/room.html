@@ -1764,12 +1764,14 @@ function captureWet369(){
 }
 
 const depthMat368=new T.MeshDepthMaterial();
+const volumeFrustum551=new T.Frustum(),volumeProjection551=new T.Matrix4();
+function volumeInView551(){camera.updateMatrixWorld(true);volume365.updateWorldMatrix(true,false);volumeFrustum551.setFromProjectionMatrix(volumeProjection551.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));return volumeFrustum551.intersectsObject(volume365);}
 const drawSize368=new T.Vector2();
 function render368(){
  beginLOD389();try{
  captureWet369();
  const u=volumeU365;u.depthOn368.value=0;volumeM365.depthTest=true;
- if(volume365.visible&&(window.roomShadowQuality293??1)===2&&r.capabilities.isWebGL2){
+ if(volume365.visible&&(window.roomShadowQuality293??1)===2&&r.capabilities.isWebGL2&&volumeInView551()){
   const size=r.getDrawingBufferSize(drawSize368),w=Math.max(1,Math.ceil(size.x/2)),h=Math.max(1,Math.ceil(size.y/2));
   if(!depthTarget368){depthTarget368=new T.WebGLRenderTarget(w,h,{minFilter:T.NearestFilter,magFilter:T.NearestFilter});depthTarget368.depthTexture=new T.DepthTexture(w,h,T.UnsignedIntType);}
   if(depthTarget368.width!==w||depthTarget368.height!==h)depthTarget368.setSize(w,h);
