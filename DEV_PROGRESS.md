@@ -21,3 +21,7 @@ This initial handoff is reconstructed from conversation context, not a fresh sou
 ## Latest checkpoint
 - `02ed67e`: reject empty exposure-meter samples; reduce daylight correction strength and bounds, retain existing night correction for valid samples.
 - Next: verify daylight exposure and window illumination on device; inspect meter sampling timing and CI. No build or FPS test performed.
+
+## Latest change
+- `b72851a`: daylight auto-exposure metering response reduced from 0.30 to 0.12 at full daylight; gain bounds narrowed to 0.88–1.12. Night response retained. Source committed; build and device validation pending.
+- Next: verify daylight appearance and exposure transitions, then review window light distribution and materials.
