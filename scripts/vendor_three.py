@@ -357,7 +357,7 @@ scene.write_text(s,encoding="utf-8")
 # 5.47 batch 5: avoid hidden-tab rendering and nested reflections in depth prepass.
 s=scene.read_text(encoding="utf-8")
 required("function loop(t){window.roomMeter247?.(t);","function loop(t){if(document.hidden){prev=t;velX340=velZ340=0;requestAnimationFrame(loop);return;}window.roomMeter247?.(t);")
-required("if(!o.isMesh||ms.some(m=>m&&(m.transparent||m.depthWrite===false||m.alphaTest>0)))","if(!o.isMesh||o===mirror284||o===tvReflect292||displayMirrors516.includes(o)||ms.some(m=>m&&(m.transparent||m.depthWrite===false||m.alphaTest>0)))")
+required("if(!o.isMesh||(Array.isArray(m)?m.some(v=>v&&(v.transparent||v.depthWrite===false||v.alphaTest>0)):m&&(m.transparent||m.depthWrite===false||m.alphaTest>0)))","if(!o.isMesh||o===mirror284||o===tvReflect292||displayMirrors516.includes(o)||(Array.isArray(m)?m.some(v=>v&&(v.transparent||v.depthWrite===false||v.alphaTest>0)):m&&(m.transparent||m.depthWrite===false||m.alphaTest>0)))")
 scene.write_text(s,encoding="utf-8")
 
 # 5.47 batch 6: reset input after focus loss.
