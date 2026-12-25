@@ -379,15 +379,18 @@ scene.write_text(s,encoding="utf-8")
 
 # 5.47 batch 9: adaptive geometry detail by quality tier.
 s=scene.read_text(encoding="utf-8")
-required("function beginLOD389(){scene.updateMatrixWorld(true);","function beginLOD389(){if((window.roomShadowQuality293??1)===2){window.roomLOD389={eligible:lod389.length,active:0,trianglesSaved:0};return;}scene.updateMatrixWorld(true);")
+# Already integrated in Room 6.0.
+assert "function beginLOD389(){if((window.roomShadowQuality293??1)===2){window.roomLOD389={eligible:lod389.length,active:0,trianglesSaved:0};return;}scene.updateMatrixWorld(true);" in s
 required("const limit=(window.roomShadowQuality293??1)===2?0:10;","const limit=(window.roomShadowQuality293??1)===0?18:12;")
 scene.write_text(s,encoding="utf-8")
 
 # 5.47 batch 10: skip zero-displacement collision queries and clamp frame time.
 s=scene.read_text(encoding="utf-8")
 required("let dt=Math.min(.15,(t-prev)/1000);","let dt=Math.max(0,Math.min(.15,(t-prev)/1000));")
-required("if(free(camera.position.x+dx,camera.position.z)&&movingFree247(camera.position.x+dx,camera.position.z))","if(dx!==0&&free(camera.position.x+dx,camera.position.z)&&movingFree247(camera.position.x+dx,camera.position.z))")
-required("if(free(camera.position.x,camera.position.z+dz)&&movingFree247(camera.position.x,camera.position.z+dz))","if(dz!==0&&free(camera.position.x,camera.position.z+dz)&&movingFree247(camera.position.x,camera.position.z+dz))")
+# Already integrated in Room 6.0.
+assert "if(dx!==0&&free(camera.position.x+dx,camera.position.z)&&movingFree247(camera.position.x+dx,camera.position.z))" in s
+# Already integrated in Room 6.0.
+assert "if(dz!==0&&free(camera.position.x,camera.position.z+dz)&&movingFree247(camera.position.x,camera.position.z+dz))" in s
 scene.write_text(s,encoding="utf-8")
 
 # 5.47 batch 11: prevent pillow shell self-intersection at gathered edges.
