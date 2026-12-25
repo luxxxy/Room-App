@@ -1599,7 +1599,11 @@ lighting278=function(dt,initial=false){
  camera.getWorldDirection(exposureDir330);
  exposureWindow330.set(0,1.64,-3.04).sub(camera.position).normalize();
  const facing330=T.MathUtils.smoothstep(exposureDir330.dot(exposureWindow330),.35,.95);
- const target330=(1.03+.10*d-.12*(1-d)*(1-l))*(1+d*(.06-.18*facing330))*T.MathUtils.lerp(1,meterGain331,Math.max(d,l));
+ // Keep daylight exposure anchored to the room, not camera orientation.
+ const daylightAnchor612=T.MathUtils.smoothstep(d,.15,.85);
+ const viewComp612=1+d*(.06-.18*facing330)*(1-.85*daylightAnchor612);
+ const meterWeight612=Math.max(d,l)*(1-.75*daylightAnchor612);
+ const target330=(1.03+.10*d-.12*(1-d)*(1-l))*viewComp612*T.MathUtils.lerp(1,meterGain331,meterWeight612);
  exposure330+=(target330-exposure330)*(initial?1:1-Math.exp(-dt*(target330<exposure330?2.8:1.15)));
  r.toneMappingExposure=exposure330*(gfx610.exposure/100);
  for(const {o} of movingContacts278)o.material.opacity=aoMat.opacity;
