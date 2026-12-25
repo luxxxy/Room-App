@@ -537,7 +537,8 @@ scene.write_text(s,encoding="utf-8")
 
 # 5.48: keep fabric reflection intensity consistent with the room dielectric cap.
 s=scene.read_text(encoding="utf-8")
-required("m.envMapIntensity=.22;roomMaterials278.set(m,.22);m.needsUpdate=true;","m.envMapIntensity=.12;roomMaterials278.set(m,.12);m.needsUpdate=true;")
+# Current material classification already caps cloth reflections.
+assert "const cap=kind==='cloth'||kind==='wall'?.12:.28;" in s
 scene.write_text(s,encoding="utf-8")
 
 # 5.48: explicitly preserve shadow participation of upholstered sofa geometry.
