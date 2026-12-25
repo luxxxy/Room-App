@@ -1444,7 +1444,7 @@ function lighting278(dt,initial=false){
  for(const {o} of movingContacts278)o.material.opacity=.08+.18*Math.max(daylight,lampLevel278);
  windowPane265.opacity=.045+.035*(1-daylight)*lampLevel278;
  if(lighting278.sky352!==skyIndex){lighting278.sky352=skyIndex;r.shadowMap.needsUpdate=true;}
- const dayShadow293=quality293>0&&skyPower>(quality293===2?(day.castShadow?.025:.045):(day.castShadow?.08:.12)), lampShadow293=quality293>0&&lampLevel278>(quality293===2?(light.castShadow?.005:.012):(light.castShadow?.015:.035));
+ const dayShadow293=quality293>0&&day.intensity>(quality293===2?(day.castShadow?.025:.045):(day.castShadow?.08:.12)), lampShadow293=quality293>0&&lampLevel278>(quality293===2?(light.castShadow?.005:.012):(light.castShadow?.015:.035));
  if(day.castShadow!==dayShadow293||light.castShadow!==lampShadow293){day.castShadow=dayShadow293;light.castShadow=lampShadow293;r.shadowMap.needsUpdate=true;}
 
  for(const {item,o,dx,dz} of movingContacts278){o.position.x=item.g.position.x+dx;o.position.z=item.g.position.z+dz;}
