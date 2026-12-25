@@ -583,7 +583,8 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
     prior.call(this,shader,renderer);
     shader.fragmentShader=shader.fragmentShader.replace(/material\\.specularColor \\*= [0-9.]+;/g,'');
    };
-   m.customProgramCacheKey=()=>shaderKey+'|material549-native-fresnel';
+   const normalizedKey=shaderKey.replace(/f0388:[0-9.]+/g,'f0388:neutral');
+   m.customProgramCacheKey=()=>normalizedKey+'|material549-native-fresnel';
   }
   shaderAudit.set(m,{kind,legacyFresnel:shaderKey.includes('f0388:'),localFabric:shaderKey.includes('fabric-local-535'),customHook:m.onBeforeCompile!==T.Material.prototype.onBeforeCompile});
   m.userData.roomMaterialProfile=kind;registry.set(m,kind);m.needsUpdate=true;
