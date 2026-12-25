@@ -1619,7 +1619,8 @@ lighting278=function(dt,initial=false){
   diffuse303.color.lerp(neutral306,night613*(.62-.25*l));
   diffuse303.groundColor.lerp(neutral306,night613*.72);
   ceilingBounce279.intensity+=night613*(.003+.020*l);
-  aoMat.opacity*=1-.32*night613*(1-.5*l);
+  // Preserve contact depth at night; local emitters must not wash out the whole room.
+  aoMat.opacity=T.MathUtils.lerp(aoMat.opacity,Math.max(aoMat.opacity,.18+.10*l),night613);
   for(const {o} of movingContacts278)o.material.opacity=aoMat.opacity;
   r.toneMappingExposure*=1-night613*.08*(1-l);
  }
