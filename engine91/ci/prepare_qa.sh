@@ -2,12 +2,22 @@
 set -euo pipefail
 ROOT="$(pwd)"
 QA="$ROOT/.room91qa"
-mkdir -p "$QA"/{baseline,stage01,stage02,stage03}
+mkdir -p "$QA/baseline"
 python3 engine91/ci/rehydrate.py app/src/main/assets/room.html engine91/source/room-9.0.template.html "$QA/baseline/room.html"
-python3 engine91/stage01/patch_stage01.py "$QA/baseline/room.html" "$QA/stage01/room.html"
-python3 engine91/stage02/patch_stage02.py "$QA/stage01/room.html" "$QA/stage02/room.html"
-python3 engine91/stage03/patch_stage03.py "$QA/stage02/room.html" "$QA/stage03/room.html"
-for d in baseline stage03; do
+previous="$QA/baseline/room.html"
+latest=baseline
+for patch in engine91/stage*/patch_stage*.py; do
+  stage="$(basename "$(dirname "$patch")")"
+  mkdir -p "$QA/$stage"
+  python3 "$patch" "$previous" "$QA/$stage/room.html"
+  previous="$QA/$stage/room.html"
+  latest="$stage"
+done
+test "$latest" != baseline
+mkdir -p "$QA/candidate"
+cp "$previous" "$QA/candidate/room.html"
+printf '%s\n' "$latest" > "$QA/candidate-stage.txt"
+for d in baseline candidate; do
   mkdir -p "$QA/$d/three/build" "$QA/$d/three/examples/jsm/geometries" "$QA/$d/three/examples/jsm/objects"
   cp "$QA/node_modules/three/build/three.module.js" "$QA/$d/three/build/"
   cp "$QA/node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js" "$QA/$d/three/examples/jsm/geometries/"
