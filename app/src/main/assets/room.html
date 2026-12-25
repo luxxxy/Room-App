@@ -1777,7 +1777,7 @@ function render368(){
   if(depthTarget368.width!==w||depthTarget368.height!==h)depthTarget368.setSize(w,h);
   const hidden=[],oldOverride=scene.overrideMaterial,oldTarget=r.getRenderTarget(),oldShadow=r.shadowMap.enabled,oldNeeds=r.shadowMap.needsUpdate;
   try{
-   scene.traverse(o=>{if(o.visible&&(o.isMesh||o.isPoints||o.isLine)){const m=o.material;if(!o.isMesh||(Array.isArray(m)?m.some(v=>v&&(v.transparent||v.depthWrite===false||v.alphaTest>0)):m&&(m.transparent||m.depthWrite===false||m.alphaTest>0))){hidden.push(o);o.visible=false;}}});
+   scene.traverseVisible(o=>{if(o.visible&&(o.isMesh||o.isPoints||o.isLine)){const m=o.material;if(!o.isMesh||(Array.isArray(m)?m.some(v=>v&&(v.transparent||v.depthWrite===false||v.alphaTest>0)):m&&(m.transparent||m.depthWrite===false||m.alphaTest>0))){hidden.push(o);o.visible=false;}}});
    scene.overrideMaterial=depthMat368;r.shadowMap.enabled=false;r.setRenderTarget(depthTarget368);const reflectors551=[mirror284,tvReflect292,...displayMirrors516];const callbacks551=reflectors551.map(o=>o.onBeforeRender);try{for(const o of reflectors551)o.onBeforeRender=()=>{};r.render(scene,camera);}finally{reflectors551.forEach((o,i)=>{o.onBeforeRender=callbacks551[i];});}
    u.depth368.value=depthTarget368.depthTexture;u.screen368.value.copy(size);camera.getWorldDirection(u.forward368.value);u.depthOn368.value=1;volumeM365.depthTest=false;
   }catch(e){u.depthOn368.value=0;volumeM365.depthTest=true;console.warn('Volume depth fallback',e);}
