@@ -1750,16 +1750,16 @@ const wetMat369=new T.ShaderMaterial({uniforms:wetU369,transparent:true,depthWri
 }`});
 const wetOverlays369=panes364.flatMap(p=>p.children.filter(o=>o.material===dropMat364));
 function captureWet369(){
- const active=wet364>.025&&(window.roomShadowQuality293??1)===2;
+ const active=wet364>.025&&(window.roomShadowQuality293??1)===2&&wetOverlays369.some(o=>o.visible&&o.parent?.visible);
  for(const o of wetOverlays369)o.material=dropMat364;
  if(!active)return;
  const size=r.getDrawingBufferSize(drawSize368),w=Math.max(1,Math.ceil(size.x/2)),h=Math.max(1,Math.ceil(size.y/2));
  if(!wetTarget369)wetTarget369=new T.WebGLRenderTarget(w,h,{type:T.UnsignedByteType});
  if(wetTarget369.width!==w||wetTarget369.height!==h)wetTarget369.setSize(w,h);
- const old=r.getRenderTarget(),shadow=r.shadowMap.enabled,needs=r.shadowMap.needsUpdate,vis=volume365.visible;
+ const old=r.getRenderTarget(),shadow=r.shadowMap.enabled,needs=r.shadowMap.needsUpdate,vis=volume365.visible,wetVisibility551=wetOverlays369.map(o=>o.visible);
  try{for(const o of wetOverlays369)o.visible=false;volume365.visible=false;r.shadowMap.enabled=false;r.setRenderTarget(wetTarget369);r.clear();r.render(scene,camera);wetU369.image369.value=wetTarget369.texture;wetU369.size369.value.copy(size);wetU369.wet369.value=wet364;for(const o of wetOverlays369)o.material=wetMat369;}
  catch(e){console.warn('Wet glass fallback',e);}
- finally{for(const o of wetOverlays369)o.visible=true;volume365.visible=vis;r.setRenderTarget(old);r.shadowMap.enabled=shadow;r.shadowMap.needsUpdate=needs;}
+ finally{wetOverlays369.forEach((o,i)=>{o.visible=wetVisibility551[i];});volume365.visible=vis;r.setRenderTarget(old);r.shadowMap.enabled=shadow;r.shadowMap.needsUpdate=needs;}
 }
 
 const depthMat368=new T.MeshDepthMaterial();
