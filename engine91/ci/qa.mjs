@@ -110,7 +110,8 @@ const browser=await chromium.launch({headless:true,args:['--no-sandbox','--disab
 function clean(s){return String(s).replace(/data:[^\s]+/g,'[data omitted]').slice(0,700);}
 const results=[];
 const candidateStage=(await fs.readFile(path.join(root,"candidate-stage.txt"),"utf8")).trim();
-for(const version of ['baseline','candidate']){
+const versions=process.env.ROOM91_QA_CANDIDATE_ONLY==='1'?['candidate']:['baseline','candidate'];
+for(const version of versions){
  const context=await browser.newContext({viewport:{width:720,height:480},deviceScaleFactor:1});
  const page=await context.newPage();const errors=[],warnings=[],pageErrors=[];
  page.on('pageerror',e=>{pageErrors.push(clean(e.message));errors.push(clean(e.message));});
@@ -156,15 +157,15 @@ for(const version of ['baseline','candidate']){
   }
 
   report.errText=clean(await page.locator('#err').textContent());
-  report.materialAuditPass=report.bakeCompleted&&report.materialAudit?.pixels>100&&report.materialAudit?.profileCount>0&&report.materialAudit?.albedo?.mean>0&&Number.isFinite(report.materialAudit?.indirect?.mean);
+  report.materialAuditPass=report.bakeCompleted&&report.materialAudit?.pixels>100&&report.materialAudit?.profileCount>0&&report.materialAudit?.albedo?.mean>.05&&report.materialAudit?.lit?.mean>.02&&report.materialAudit?.lit?.nearBlack<.05&&Number.isFinite(report.materialAudit?.indirect?.mean);
   report.rackShadowEvidence=report.rackShadowAudit?.darkerPixels>0&&report.rackShadowAudit?.peakShadow>0.008;
-  report.ok=report.materialAuditPass&&report.views.length===2&&!report.errText&&!pageErrors.length&&!(report.final.gpu?.shaderErrors>0)&&!report.final.gpu?.contextLost;
-  if(version==='candidate'&&Number(candidateStage.replace('stage',''))>=5&&report.bakeCompleted)report.warmCachePass=!!report.warm?.status?.fastCache?.hit;
+  report.ok=report.materialAuditPass&&report.rackShadowEvidence&&report.views.length===2&&!report.errText&&!pageErrors.length&&!(report.final.gpu?.shaderErrors>0)&&!report.final.gpu?.contextLost;
+  if(version==='candidate'&&Number(candidateStage.replace('stage',''))>=5&&report.bakeCompleted)report.warmCachePass=!!report.warm?.status?.fastCache?.hit&&!report.warm?.status?.gpu?.contextLost&&report.warm?.status?.gpu?.shaderErrors===0;
  }catch(e){report.ok=false;report.failure=clean(e.message);try{report.errText=clean(await page.locator('#err').textContent({timeout:2000}));}catch{}}
  // Keep only non-sensitive diagnostics. Never upload screenshots or full scene.
  console.log(JSON.stringify({version,ok:report.ok,firstPaintMs:report.firstPaintMs,bakeCompleted:report.bakeCompleted,errors:errors.slice(0,12),shaderErrors:report.final?.gpu?.shaderErrors,roomMeshes:report.initial?.mesh,rackCasters:report.initial?.rackCasters,viewPerf:report.views.map(v=>[v.name,v.status.perf?.fps])}));
  results.push(report);await context.close();
 }
 await browser.close();await new Promise(r=>server.close(r));
-await fs.writeFile(path.join(root,'report.json'),JSON.stringify({candidateStage,scope:'Desktop Chromium software Vulkan/SwiftShader; reduced fixed QA settings, not physical Android FPS',results},null,2));
+await fs.writeFile(path.join(root,'report.json'),JSON.stringify({candidateStage,versions,scope:'Desktop Chromium software Vulkan/SwiftShader; reduced fixed QA settings, not physical Android FPS',results},null,2));
 if(results.some(r=>!r.ok||!r.bakeCompleted)||(Number(candidateStage.replace("stage",""))>=5&&results.find(r=>r.version==="candidate")?.warmCachePass!==true))process.exitCode=1;
