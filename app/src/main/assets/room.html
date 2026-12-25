@@ -1438,7 +1438,7 @@ function lighting278(dt,initial=false){
  const localEnv=lighting278.localProbe354===true;
  const env=localEnv?1:(.002+.285*daylight+.17*lampLevel278+(tvOn292?.018:0));
  if(Math.abs(env-envLevel278)>.012||initial){for(const [m,base] of roomMaterials278)m.envMapIntensity=base*env;envLevel278=env;}
- r.toneMappingExposure=1.03-.13*(1-daylight)*(1-lampLevel278);
+ // Exposure is controlled by the final lighting controller.
  aoMat.opacity=.08+.18*Math.max(daylight,lampLevel278);
  for(const {o} of movingContacts278)o.material.opacity=.08+.18*Math.max(daylight,lampLevel278);
  windowPane265.opacity=.045+.035*(1-daylight)*lampLevel278;
@@ -1545,12 +1545,12 @@ const neutral306=new T.Color(0xf0f4ff),warm306=new T.Color(0xffe6ce);
 const windowDiffuse309=[];
 for(const x of [0]){const l=new T.SpotLight(0xe8efff,0,7,Math.PI*.42,1,2);l.position.set(x,1.85,-2.48);l.target.position.set(x,.85,.7);l.castShadow=false;scene.add(l,l.target);windowDiffuse309.push(l);}
 const exposureDir330=new T.Vector3(), exposureWindow330=new T.Vector3();
-let exposure330=1.35;
+let exposure330=1.03;
 const meter331=document.createElement('canvas');meter331.width=24;meter331.height=16;
 const meterCtx331=meter331.getContext('2d',{willReadFrequently:true});
 let meterTime331=-2000,meterGain331=1,meterFailed331=false;
 function measure331(t){
- if(meterFailed331||!meterCtx331||t-meterTime331<2200)return;
+ if(meterFailed331||!meterCtx331||t-meterTime331<6000)return;
  meterTime331=t;
  try{
  meterCtx331.drawImage(r.domElement,0,0,24,16);
