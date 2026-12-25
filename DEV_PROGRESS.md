@@ -31,3 +31,6 @@ This initial handoff is reconstructed from conversation context, not a fresh sou
 
 ## 2026-12-25 — exposure stabilization
 Commit `626f23b`: daylight view compensation reduced by up to 85%, meter weighting reduced by up to 75%, smooth adaptation and night formula retained. Source edit committed; no device test or separate build launched. Next: verify daylight and materials, then rendering performance.
+
+## Daylight update — 11608fc
+Reduced uniform daylight fill, increased window diffuse contribution and reduced daytime exposure dependence on camera and meter. Night endpoint unchanged. Device rendering and FPS not tested. Build status pending verification.
