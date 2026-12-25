@@ -532,7 +532,7 @@ s=scene.read_text(encoding="utf-8")
 required("start277().catch(", """const roomMaterialSystem549=(()=>{
  const profiles=Object.freeze({
   artwork:{roughness:.92,metalness:0,env:.28},
-  textile:{roughness:.94,metalness:0,env:.10},
+  textile:{roughness:.94,metalness:0,env:.22},
   wallpaper:{roughness:.96,metalness:0,env:.08},
   plastic:{roughness:.82,metalness:0,env:.10},
   wood:{roughness:.78,metalness:0,env:.22},
@@ -579,8 +579,9 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
    else if((typeof plate341!=='undefined'&&m===plate341)||(typeof rockerMat341!=='undefined'&&m===rockerMat341)||(typeof bladeMat536!=='undefined'&&m===bladeMat536)||(typeof hubMat548!=='undefined'&&m===hubMat548)){
     apply(m,'plastic');m.envMapIntensity=0;roomMaterials278.set(m,0);o.receiveShadow=true;
    }
-   else if(m.userData.roomFloralUpholstery||m===floral||m===blanket){
+   else if(m.userData.roomFloralUpholstery||m===floral||m===blanket||['bedpillow','linen','blanket','floral'].includes(key)){
     apply(m,'textile');
+    if(m.bumpMap)m.bumpScale=Math.min(Math.abs(m.bumpScale),.0004);
     if(m.isMeshPhysicalMaterial){m.clearcoat=0;m.sheen=.22;m.sheenRoughness=.9;m.sheenColor.setHex(0x777777);}
     o.receiveShadow=true;
    }
