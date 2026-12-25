@@ -63,7 +63,7 @@ const radiator377=group(0,0,-2.67);
 // 4.22: pressed radiator sections, tapered shoulders and recessed flanks.
 const section422=new T.Shape();section422.moveTo(-.035,-.275);section422.quadraticCurveTo(-.054,-.27,-.054,-.23);section422.lineTo(-.054,.21);section422.quadraticCurveTo(-.054,.275,-.028,.275);section422.lineTo(.028,.275);section422.quadraticCurveTo(.054,.275,.054,.21);section422.lineTo(.054,-.23);section422.quadraticCurveTo(.054,-.275,.035,-.275);section422.closePath();
 const rg422=new T.ExtrudeGeometry(section422,{depth:.10,bevelEnabled:true,bevelSize:.009,bevelThickness:.009,bevelSegments:3,curveSegments:8});rg422.translate(0,0,-.05);const rp422=rg422.attributes.position;for(let i=0;i<rp422.count;i++){let x=rp422.getX(i),y=rp422.getY(i),z=rp422.getZ(i);let waist=Math.exp(-Math.pow(y/.19,4));rp422.setXYZ(i,x*(1-.18*waist),y,z*(1-.12*waist));}rg422.computeVertexNormals();
-for(let i=0;i<16;i++){const x=-1.1+i*.145;mesh(rg422,white,x,.42,0,radiator377);for(const z of [-.052,.052])rounded(x,.42,z,.029,.39,.018,white,radiator377,.007);}
+const radiatorBatch551=new T.InstancedMesh(rg422,white,16),radiatorDummy551=new T.Object3D();for(let i=0;i<16;i++){const x=-1.1+i*.145;radiatorDummy551.position.set(x,.42,0);radiatorDummy551.updateMatrix();radiatorBatch551.setMatrixAt(i,radiatorDummy551.matrix);for(const z of [-.052,.052])rounded(x,.42,z,.029,.39,.018,white,radiator377,.007);}radiatorBatch551.castShadow=true;radiatorBatch551.receiveShadow=true;radiatorBatch551.computeBoundingSphere();radiator377.add(radiatorBatch551);
 
 for(const y of [.19,.65])rod([-1.18,y,0],[1.18,y,0],.025,white,radiator377);
 for(const x of [-1.18,1.18]){rod([x,.19,0],[x,.65,0],.025,white,radiator377);rod([x,.19,0],[x,.19,-.12],.018,white,radiator377);}
