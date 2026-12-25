@@ -2035,7 +2035,7 @@ scene.traverse(o=>{
  if(!o.isMesh)return;
  for(const m of Array.isArray(o.material)?o.material:[o.material]){
   if(!m?.isMeshStandardMaterial||!artKeys303.has(m.userData.roomTextureKey))continue;
-  m.normalMap=null;m.bumpMap=null;m.roughnessMap=null;m.bumpScale=0;
+  m.normalMap=null;m.bumpMap=null;m.roughnessMap=null;m.bumpScale=0;m.metalnessMap=null;m.emissiveMap=null;m.aoMap=null;m.color.setHex(0xffffff);
   m.roughness=1;m.metalness=0;m.emissive.setHex(0);m.emissiveIntensity=0;
   m.envMapIntensity=0;roomMaterials278.set(m,0);m.needsUpdate=true;
  }
