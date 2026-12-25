@@ -1532,7 +1532,7 @@ const artSpecs302=[[-2.43,1.63,1.04,.34,.43,'hats',Math.PI/2,0xb7b5ae,.018],[-2.
 for(const g of [...scene.children]){if(g.isGroup&&artSpecs302.some(a=>Math.abs(g.position.x-a[0])<.001&&Math.abs(g.position.z-a[2])<.03&&g.position.y>1.5&&g.children.some(o=>o.material?.userData?.roomTextureKey&&['lion','upperart','newart','hats','dogs','landscape','art'].includes(o.material.userData.roomTextureKey))))scene.remove(g);}
 for(const [x,y,z,w,h,key,rot,c,f] of artSpecs302){const g=group(x,y,z,rot);const frame=mat(c,.48,.12);const inner=mat(key==='lion'?0xf0e3c9:key==='upperart'?0xc29a51:c,.45,.15);const back=box(0,0,0,w+2*f,h+2*f,.022,frame,g);const art=mesh(new T.PlaneGeometry(w,h),mat(0xffffff,.94,0,key),0,0,.019,g);art.castShadow=false;for(const q of [-1,1]){rounded(q*(w+f)/2,0,.021,f,h+2*f,.025,frame,g,.003);rounded(0,q*(h+f)/2,.021,w,.025>f?f:f,.025,frame,g,.003);box(q*(w/2+.003),0,.035,.006,h,.006,inner,g);box(0,q*(h/2+.003),.035,w,.006,.006,inner,g);}g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true;}});}
 // Remove self-shadow acne on the small tabletop and tiny overlapping accessories.
-table.traverse(o=>{if(o.isMesh){o.receiveShadow=false;if(o.geometry.type==='TorusGeometry'||o.position.y>.59)o.castShadow=false;}});
+table.traverse(o=>{if(o.isMesh){const opaque=!Array.isArray(o.material)&&!o.material.transparent;o.receiveShadow=opaque;if(o.geometry.type==='TorusGeometry'||!opaque)o.castShadow=false;else o.castShadow=true;}});
 light.shadow.normalBias=.012;day.shadow.normalBias=.009;
 r.shadowMap.needsUpdate=true;
 
