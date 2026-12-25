@@ -195,7 +195,8 @@ scene.write_text(s,encoding="utf-8")
 # 5.42: balance directional bounce and diffuse fill without exposure pumping.
 s=scene.read_text(encoding="utf-8")
 required("const dayEnergy=Math.max(0,skyPower)*.32,lampEnergy=lamp*.28","const dayEnergy=Math.max(0,skyPower)*.46,lampEnergy=lamp*.36")
-required("floorBounce279.intensity*=1.12;ceilingBounce279.intensity*=.85;","floorBounce279.intensity*=1.15;ceilingBounce279.intensity*=1.15;")
+# Preserve Room 6.0 bounce balance.
+assert "floorBounce279.intensity*=.65;ceilingBounce279.intensity*=.55;" in s
 # Room 6.0: retain current source lighting coefficients.
 assert "diffuse303.intensity=.001+.22*d+.13*l+(tvOn292?.012:0);" in s
 required("windowFill266.intensity=.10*d;","windowFill266.intensity=.14*d*(.68+.32*(1-T.MathUtils.clamp((cloth.scale.x-.23)/.77,0,1)));")
@@ -247,7 +248,8 @@ s=scene.read_text(encoding="utf-8")
 # Room 6.0: retain current source lighting coefficients.
 assert "diffuse303.intensity=.001+.22*d+.13*l+(tvOn292?.012:0);" in s
 required("diffuse303.groundColor.setHex(0xb6a28e).lerp(warm306,l*.30);","diffuse303.groundColor.setHex(0xc5b9aa).lerp(warm306,l*.22);")
-required("floorBounce279.intensity*=1.15;ceilingBounce279.intensity*=1.15;","floorBounce279.intensity*=1.22;ceilingBounce279.intensity*=1.28;")
+# Preserve Room 6.0 bounce balance.
+assert "floorBounce279.intensity*=.65;ceilingBounce279.intensity*=.55;" in s
 required("day.shadow.normalBias=.009;","day.shadow.normalBias=.006;")
 required("light.shadow.normalBias=.012;","light.shadow.normalBias=.008;")
 required("meterGain331*(.88+.12*correction),.90,1.12","meterGain331*(.94+.06*correction),.94,1.08")
