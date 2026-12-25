@@ -530,6 +530,8 @@ scene.write_text(s,encoding="utf-8")
 # Material registry pilot: artwork and passive surfaces, applied after legacy overrides.
 s=scene.read_text(encoding="utf-8")
 required("ringMat=mat(0x9b8060,.35,.72);","ringMat=mat(0x9b8060,.35,.72);ringMat.userData.roomAgedBrass549=true;")
+required("const crystal284=new T.MeshPhysicalMaterial(","chrome284.userData.roomChrome549=true;const crystal284=new T.MeshPhysicalMaterial(")
+required("let glow=new T.MeshStandardMaterial","crystal284.userData.roomCrystal549=true;let glow=new T.MeshStandardMaterial")
 required("start277().catch(", """const roomMaterialSystem549=(()=>{
  const profiles=Object.freeze({
   artwork:{roughness:.92,metalness:0,env:.28},
@@ -633,10 +635,10 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
    else if(typeof trim!=='undefined'&&m===trim)apply(m,'veneer');
    else if(inheritedKey==='wood'||m===wood||(typeof edgeWood!=='undefined'&&m===edgeWood))apply(m,'wood');
    else if(m.userData.roomAgedBrass549||(typeof ringMat!=='undefined'&&m===ringMat))apply(m,'agedBrass');
-   else if(typeof chrome284!=='undefined'&&m===chrome284)apply(m,'chrome');
+   else if(m.userData.roomChrome549||(typeof chrome284!=='undefined'&&m===chrome284))apply(m,'chrome');
    else if(m===brass)apply(m,'brass');
    else if(m===steel)apply(m,'steel');
-   else if(typeof crystal284!=='undefined'&&m===crystal284){
+   else if(m.userData.roomCrystal549||(typeof crystal284!=='undefined'&&m===crystal284)){
     apply(m,'crystal');m.clearcoat=.12;m.clearcoatRoughness=.35;m.ior=1.5;m.specularIntensity=.65;
    }
    else if(m===glass){apply(m,'glass');if(m.isMeshPhysicalMaterial){m.ior=1.5;m.clearcoat=0;m.specularIntensity=.75;}}
