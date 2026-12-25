@@ -539,7 +539,8 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
   wood:{roughness:.78,metalness:0,env:.22},
   brass:{roughness:.38,metalness:.85,env:.65},
   steel:{roughness:.42,metalness:.88,env:.65},
-  glass:{roughness:.12,metalness:0,env:.35}
+  glass:{roughness:.12,metalness:0,env:.35},
+  crystal:{roughness:.23,metalness:0,env:.22}
  });
  const registry=new Map();
  const textureCache=new Map();
@@ -599,7 +600,10 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
    else if(inheritedKey==='wood'||m===wood||(typeof edgeWood!=='undefined'&&m===edgeWood))apply(m,'wood');
    else if(m===brass)apply(m,'brass');
    else if(m===steel)apply(m,'steel');
-   else if(m===glass){apply(m,'glass');if(m.isMeshPhysicalMaterial)m.ior=1.5;}
+   else if(typeof crystal284!=='undefined'&&m===crystal284){
+    apply(m,'crystal');m.clearcoat=.12;m.clearcoatRoughness=.35;m.ior=1.5;m.specularIntensity=.65;
+   }
+   else if(m===glass){apply(m,'glass');if(m.isMeshPhysicalMaterial){m.ior=1.5;m.clearcoat=0;m.specularIntensity=.75;}}
   }
  });
  const shadowMeshes=[];
