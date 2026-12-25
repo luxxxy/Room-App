@@ -1584,7 +1584,7 @@ lighting278=function(dt,initial=false){
  camera.getWorldDirection(exposureDir330);
  exposureWindow330.set(0,1.64,-3.04).sub(camera.position).normalize();
  const facing330=T.MathUtils.smoothstep(exposureDir330.dot(exposureWindow330),.35,.95);
- const target330=(1.03+.23*d-.26*(1-d)*(1-l))*(1+d*(.10-.25*facing330))*T.MathUtils.lerp(Math.min(1,meterGain331),meterGain331,Math.max(d,l));
+ const target330=(1.03+.10*d-.26*(1-d)*(1-l))*(1+d*(.06-.18*facing330))*T.MathUtils.lerp(Math.min(1,meterGain331),meterGain331,Math.max(d,l));
  exposure330+=(target330-exposure330)*(initial?1:1-Math.exp(-dt*(target330<exposure330?2.8:1.15)));
  r.toneMappingExposure=exposure330;
  for(const {o} of movingContacts278)o.material.opacity=aoMat.opacity;
