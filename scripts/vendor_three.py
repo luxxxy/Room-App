@@ -294,7 +294,8 @@ required("for(const y of [1.445,2.115])rounded(2.420,y,.02,.004,.009,1.17,edge41
 required("const lcd544=box(2.420,1.78,.02,.004,.654,1.144,screenMat);","const lcd544=box(2.422,1.78,.02,.002,.654,1.144,screenMat);")
 required("tvReflect292.position.set(2.417,1.78,.02);","tvReflect292.position.set(2.4205,1.78,.02);")
 required("let hx=(i===2?-.1: .1);ball(hx,1.10,.055,.025,.025,.012,ringMat,g);let ring=mesh(new T.TorusGeometry(.025,.004,12,40),ringMat,hx,1.074,.071,g);ring.scale.y=1.25;","/* obsolete static handles removed; moving doors carry their own hardware */")
-required("table.traverse(o=>{if(o.isMesh){o.receiveShadow=false;if(o.geometry.type==='TorusGeometry'||o.position.y>.59)o.castShadow=false;}});","table.traverse(o=>{if(o.isMesh){o.receiveShadow=true;if(o.geometry.type==='TorusGeometry'||o.position.y>.59)o.castShadow=false;}});")
+# Preserve opaque-only table shadow handling.
+assert "table.traverse(o=>{if(o.isMesh){const opaque=!Array.isArray(o.material)&&!o.material.transparent;o.receiveShadow=opaque;if(o.geometry.type==='TorusGeometry'||!opaque)o.castShadow=false;else o.castShadow=true;}});" in s
 scene.write_text(s,encoding="utf-8")
 
 # 5.45: cloth faces and stable diffuse response.
@@ -477,7 +478,8 @@ scene.write_text(s,encoding="utf-8")
 # 5.48: restore shadow reception on pillows and casting on solid table parts.
 s=scene.read_text(encoding="utf-8")
 required("o.material.side=T.FrontSide;o.material.envMapIntensity=.18;o.receiveShadow=false;","o.material.side=T.FrontSide;o.material.envMapIntensity=.18;o.receiveShadow=true;o.castShadow=true;")
-required("table.traverse(o=>{if(o.isMesh){o.receiveShadow=true;if(o.geometry.type==='TorusGeometry'||o.position.y>.59)o.castShadow=false;}});","table.traverse(o=>{if(o.isMesh){o.receiveShadow=true;o.castShadow=!o.material.transparent;}});")
+# Preserve opaque-only table shadow handling.
+assert "table.traverse(o=>{if(o.isMesh){const opaque=!Array.isArray(o.material)&&!o.material.transparent;o.receiveShadow=opaque;if(o.geometry.type==='TorusGeometry'||!opaque)o.castShadow=false;else o.castShadow=true;}});" in s
 required("if(t-shadowTick260>=180)","if(t-shadowTick260>=((window.roomShadowQuality293??1)===2?80:180))")
 required("if(sig352!==loop.shadowState352)","if(sig352!==loop.shadowState352||((window.roomShadowQuality293??1)===2&&running))")
 scene.write_text(s,encoding="utf-8")
