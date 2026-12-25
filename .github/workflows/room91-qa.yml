@@ -28,7 +28,11 @@ jobs:
       - name: Rehydrate and verify exact baseline and candidate
         run: bash engine91/ci/prepare_qa.sh
       - name: Run actual startup, shader checks and fixed views
-        run: node engine91/ci/qa.mjs
+        run: |
+          if grep -q '^candidate-only' engine91/ci/run-token.txt; then
+            export ROOM91_QA_CANDIDATE_ONLY=1
+          fi
+          node engine91/ci/qa.mjs
       - name: Save diagnostic JSON only
         if: always()
         uses: actions/upload-artifact@v4
