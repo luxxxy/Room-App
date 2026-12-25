@@ -811,7 +811,7 @@ for(let i=0;i<3;i++){const oldY=.16+i*.25,y=.084+(i+.5)*.25;const old=dresser.ch
  }
  // Fan guard clips and motor ventilation slots, low segment geometry.
  for(let i=0;i<4;i++){const a=i*Math.PI/2;const o=box(Math.cos(a)*.245,1.24+Math.sin(a)*.245,.015,.014,.010,.030,white,fg);o.rotation.z=a;}
- for(let i=0;i<8;i++){const a=i*Math.PI/4;const o=box(Math.cos(a)*.057,1.24+Math.sin(a)*.057,-.137,.023,.005,.006,rubber,fg);o.rotation.z=a;}
+ const ventBatch551=new T.InstancedMesh(new T.BoxGeometry(.023,.005,.006),rubber,8),ventDummy551=new T.Object3D();for(let i=0;i<8;i++){const a=i*Math.PI/4;ventDummy551.position.set(Math.cos(a)*.057,1.24+Math.sin(a)*.057,-.137);ventDummy551.rotation.z=a;ventDummy551.updateMatrix();ventBatch551.setMatrixAt(i,ventDummy551.matrix);}ventBatch551.castShadow=true;ventBatch551.receiveShadow=true;ventBatch551.computeBoundingSphere();fg.add(ventBatch551);
  // TV rear casing, kept inside the wall clearance.
  rounded(2.478,1.78,.02,.018,.43,.70,black,scene,.006);
  // Clock rubber feet and rear connector.
