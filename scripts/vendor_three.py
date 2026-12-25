@@ -531,7 +531,7 @@ scene.write_text(s,encoding="utf-8")
 s=scene.read_text(encoding="utf-8")
 required("start277().catch(", """const roomMaterialSystem549=(()=>{
  const profiles=Object.freeze({
-  artwork:{roughness:.88,metalness:0,env:.12},
+  artwork:{roughness:.92,metalness:0,env:.28},
   textile:{roughness:.94,metalness:0,env:.10},
   wallpaper:{roughness:.96,metalness:0,env:.08},
   plastic:{roughness:.82,metalness:0,env:.10},
@@ -574,7 +574,7 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
   for(const m of Array.isArray(o.material)?o.material:[o.material]){
    if(!m?.isMeshStandardMaterial||registry.has(m))continue;
    const key=m.userData.roomTextureKey;
-   if(artKeys.has(key)){apply(m,'artwork');m.bumpMap=canvasBump;m.bumpScale=.00025;m.needsUpdate=true;o.receiveShadow=true;}
+   if(artKeys.has(key)){apply(m,'artwork');m.normalMap=null;m.roughnessMap=null;m.metalnessMap=null;m.bumpMap=canvasBump;m.bumpScale=.00012;m.needsUpdate=true;o.receiveShadow=true;}
    else if(m===wall)apply(m,'wallpaper');
    else if((typeof plate341!=='undefined'&&m===plate341)||(typeof rockerMat341!=='undefined'&&m===rockerMat341)||(typeof bladeMat536!=='undefined'&&m===bladeMat536)||(typeof hubMat548!=='undefined'&&m===hubMat548)){
     apply(m,'plastic');m.envMapIntensity=0;roomMaterials278.set(m,0);o.receiveShadow=true;
