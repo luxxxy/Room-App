@@ -570,7 +570,7 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
   if(m.roughnessMap)m.roughnessMap=null;
   if(m.metalnessMap)m.metalnessMap=null;
   m.emissive.setHex(0);m.emissiveIntensity=0;m.emissiveMap=null;
-  m.envMapIntensity=p.env;roomMaterials278.set(m,p.env);
+  m.envMapIntensity=p.env*(typeof envLevel278==='number'&&envLevel278>=0?envLevel278:1);roomMaterials278.set(m,p.env);
   if(m.isMeshPhysicalMaterial&&p.metalness===0){
    const f0={artwork:.035,textile:.022,upholstery:.022,linen:.025,pillow:.022,wallpaper:.024,plastic:.033,fanPlastic:.03,wood:.03,veneer:.035,lacqueredWood:.04,glass:.04,crystal:.04}[kind];
    if(f0!==undefined){const root=Math.sqrt(f0);m.ior=(1+root)/(1-root);m.specularIntensity=1;}
@@ -619,7 +619,7 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
    else if(m.userData.roomSwitchPlastic549||m.userData.roomFanPlastic549||(typeof plate341!=='undefined'&&m===plate341)||(typeof rockerMat341!=='undefined'&&m===rockerMat341)||(typeof bladeMat536!=='undefined'&&m===bladeMat536)||(typeof hubMat548!=='undefined'&&m===hubMat548)){
     const fan=m.userData.roomFanPlastic549||(typeof bladeMat536!=='undefined'&&m===bladeMat536)||(typeof hubMat548!=='undefined'&&m===hubMat548);
     apply(m,fan?'fanPlastic':'plastic');
-    m.envMapIntensity=fan?.04:0;roomMaterials278.set(m,m.envMapIntensity);
+    const baseEnv=fan?.04:0;roomMaterials278.set(m,baseEnv);m.envMapIntensity=baseEnv*(typeof envLevel278==='number'&&envLevel278>=0?envLevel278:1);
     if(m.isMeshPhysicalMaterial){m.clearcoat=0;m.specularIntensity=.45;}
     m.normalMap=null;m.metalnessMap=null;m.roughnessMap=null;m.needsUpdate=true;o.receiveShadow=true;
    }
@@ -663,7 +663,7 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
   const q=window.roomShadowQuality293??1;
   if(q===lastQuality)return;lastQuality=q;
   for(const [o,original] of shadowMeshes)o.castShadow=q===2||original;
-  if(typeof renderer!=='undefined'&&renderer.shadowMap)renderer.shadowMap.needsUpdate=true;
+  if(typeof r!=='undefined'&&r.shadowMap)r.shadowMap.needsUpdate=true;
   for(const [m,kind] of registry){
    const fabric=fabricBumps.get(m);
    if(fabric){
@@ -726,7 +726,7 @@ window.roomMaterialReport549=()=>{
   if(!Number.isFinite(m.roughness)||m.roughness<0||m.roughness>1)warnings.push({kind,id:m.uuid,issue:'roughness'});
   if(m.map&&m.map.colorSpace!==T.SRGBColorSpace)warnings.push({kind,id:m.uuid,issue:'colorSpace'});
  }
- return {quality:window.roomShadowQuality293??1,counts,meshes,registered,casters,receivers,cachedTextureEntries:sys.textureCache.size,warnings,render:typeof renderer!=='undefined'&&renderer.info?{...renderer.info.render}:null};
+ return {quality:window.roomShadowQuality293??1,counts,meshes,registered,casters,receivers,cachedTextureEntries:sys.textureCache.size,warnings,render:typeof r!=='undefined'&&r.info?{...r.info.render}:null};
 };
 
 start277().catch(""")
