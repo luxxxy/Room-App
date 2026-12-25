@@ -472,7 +472,7 @@ scene.traverse(o=>{if(!o.isMesh||!o.material||Array.isArray(o.material))return;l
 const ac=document.createElement('canvas');ac.width=ac.height=128;const ax=ac.getContext('2d');const ag=ax.createRadialGradient(64,64,10,64,64,64);ag.addColorStop(0,'rgba(40,28,20,.58)');ag.addColorStop(.55,'rgba(40,28,20,.24)');ag.addColorStop(1,'rgba(40,28,20,0)');ax.fillStyle=ag;ax.fillRect(0,0,128,128);const aoTex=new T.CanvasTexture(ac);aoTex.colorSpace=T.SRGBColorSpace;const aoMat=new T.MeshBasicMaterial({map:aoTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});for(const [x,z,w,d] of obstacles){let a=new T.Mesh(new T.PlaneGeometry(w*2+.16,d*2+.16),aoMat);a.rotation.x=-Math.PI/2;a.position.set(x,.023,z);scene.add(a)}
 let lamp=group(0,2.53,0);
 const chrome284=new T.MeshStandardMaterial({color:0xc9c6c1,metalness:.94,roughness:.16});
-const crystal284=new T.MeshPhysicalMaterial({color:0xf4f3ef,metalness:0,roughness:.035,clearcoat:1,transparent:true,opacity:.32,depthWrite:false});
+const crystal284=new T.MeshPhysicalMaterial({color:0xf4f3ef,metalness:0,roughness:.14,clearcoat:.35,transparent:true,opacity:.26,depthWrite:false});
 let glow=new T.MeshStandardMaterial({color:0xfff0d7,emissive:0xffe1ad,emissiveIntensity:2});
 mesh(new T.CylinderGeometry(.365,.365,.055,64),chrome284,0,.09,0,lamp);
 const ring284=mesh(new T.TorusGeometry(.343,.019,10,64),chrome284,0,.055,0,lamp);ring284.rotation.x=Math.PI/2;
@@ -1433,7 +1433,7 @@ function lighting278(dt,initial=false){
  const daylight=T.MathUtils.clamp(skyPower/1.85,0,1),k=initial?1:1-Math.exp(-dt*7);
  lampLevel278+=((on?1:0)-lampLevel278)*k;
  spatial281.day.value=daylight;spatial281.lamp.value=lampLevel278;
- glow.color.setRGB(.22+.78*lampLevel278,.22+.72*lampLevel278,.22+.60*lampLevel278);light.intensity=10*lampLevel278;fill.intensity=.65*lampLevel278;glow.emissiveIntensity=1.65*lampLevel278;
+ glow.color.setRGB(.22+.78*lampLevel278,.22+.72*lampLevel278,.22+.60*lampLevel278);light.intensity=10*lampLevel278;fill.intensity=.65*lampLevel278;glow.emissiveIntensity=.85*lampLevel278;
  windowFill266.color.copy(skyColor);windowFill266.intensity=.55*daylight;
  updateBounce294(lampLevel278);
  const localEnv=lighting278.localProbe354===true;
