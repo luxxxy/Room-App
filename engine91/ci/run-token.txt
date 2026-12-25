@@ -1,2 +1,2 @@
-stage11 stable aperture cache + stage09 material and stage10 collector + actual material/rack QA
-2026-12-25T22:30Z
+candidate-only stage12 inherited shader fix; stage11 exact baseline already measured
+2026-12-25T22:39Z
