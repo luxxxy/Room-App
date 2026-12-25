@@ -1504,7 +1504,7 @@ const ceilRender292=mirror284.onBeforeRender;
 mirror284.onBeforeRender=function(...args){const visible=tvReflect292.visible;tvReflect292.visible=false;try{ceilRender292.apply(this,args);}finally{tvReflect292.visible=visible;}};
 for(const l of bounces)scene.remove(l);
 const tvLights292=[];
-for(const z of [-.36,.40]){const l=new T.SpotLight(0x80b5ff,0,4.8,Math.PI*.43,.85,2);l.position.set(2.37,1.78,z);l.target.position.set(.1,1.35,z);l.castShadow=true;l.shadow.mapSize.set(512,512);l.shadow.camera.near=.045;l.shadow.camera.far=4.8;l.shadow.bias=-.00015;l.shadow.normalBias=.008;l.shadow.radius=3;scene.add(l,l.target);tvLights292.push(l);}
+for(const z of [-.36,.40]){const l=new T.SpotLight(0x80b5ff,0,4.8,Math.PI*.43,.85,2);l.position.set(2.37,1.78,z);l.target.position.set(.1,1.35,z);l.castShadow=true;l.shadow.mapSize.set(512,512);l.shadow.camera.near=.045;l.shadow.camera.far=4.8;l.shadow.bias=-.00015;l.shadow.normalBias=.003;l.shadow.radius=3;scene.add(l,l.target);tvLights292.push(l);}
 function updateTV292(){screenMat.emissive.setHex(tvOn292?0x477cc9:0);screenMat.emissiveIntensity=tvOn292?1.8:0;for(const l of tvLights292){l.intensity=tvOn292?3.2:0;l.castShadow=tvOn292;}r.shadowMap.needsUpdate=true;tvReflect292.visible=!tvOn292;standby292.visible=!tvOn292;document.querySelector('#tv').setAttribute('aria-pressed',String(tvOn292));}
 document.querySelector('#tv').onclick=()=>{tvOn292=!tvOn292;updateTV292();};updateTV292();
 
