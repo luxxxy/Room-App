@@ -1568,7 +1568,10 @@ function measure331(t){
  values.sort((a,b)=>a-b);const mid=values.slice(22,-22);
  const lum=mid.reduce((a,b)=>a+b,0)/mid.length;
  const desired=skyIndex===2?(on?.29:.12):.39;
- const correction=T.MathUtils.clamp(Math.pow(desired/Math.max(.06,lum),.35),.86,1.16);
+ // Ignore invalid/empty framebuffer samples and reduce exposure pumping in daylight.
+ if(!Number.isFinite(lum)||lum<.015)return;
+ const daylightMeter=skyIndex!==2;
+ const correction=T.MathUtils.clamp(Math.pow(desired/Math.max(.06,lum),daylightMeter?.22:.35),daylightMeter?.92:.86,daylightMeter?1.08:1.16);
  meterGain331=T.MathUtils.clamp(meterGain331*(.7+.3*correction),.78,1.25);
  }catch(e){meterFailed331=true;meterGain331=1;console.warn('Exposure meter fallback',e);}
 }
