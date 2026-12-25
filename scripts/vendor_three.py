@@ -627,6 +627,11 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
   o.receiveShadow=true;
   shadowMeshes.push([o,o.castShadow]);
  });
+ const fabricBumps=new Map();
+ for(const [m,kind] of registry){
+  if(!['textile','upholstery','linen','pillow'].includes(kind)||!m.bumpMap)continue;
+  fabricBumps.set(m,{map:m.bumpMap,scale:Math.min(Math.abs(m.bumpScale),kind==='upholstery'?.00025:.0004)});
+ }
  let lastQuality=-1;
  function updateQuality(){
   const q=window.roomShadowQuality293??1;
@@ -634,6 +639,12 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
   for(const [o,original] of shadowMeshes)o.castShadow=q===2||original;
   if(typeof renderer!=='undefined'&&renderer.shadowMap)renderer.shadowMap.needsUpdate=true;
   for(const [m,kind] of registry){
+   const fabric=fabricBumps.get(m);
+   if(fabric){
+    const bump=q===0?null:fabric.map;
+    if(m.bumpMap!==bump){m.bumpMap=bump;m.needsUpdate=true;}
+    m.bumpScale=q===2?fabric.scale:fabric.scale*.6;
+   }
    if(kind==='artwork'){
     const bump=q===0?null:canvasBump;
     if(m.bumpMap!==bump){m.bumpMap=bump;m.needsUpdate=true;}
