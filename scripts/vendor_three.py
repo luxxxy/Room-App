@@ -201,7 +201,8 @@ assert "floorBounce279.intensity*=.65;ceilingBounce279.intensity*=.55;" in s
 assert "diffuse303.intensity=.001+.22*d+.13*l+(tvOn292?.012:0);" in s
 # Preserve current window fill.
 assert "windowFill266.intensity=.065*d;" in s
-required("(1+d*(.10-.25*facing330))","(1+d*(.04-.12*facing330))")
+# Preserve current exposure response.
+assert "(1+d*(.06-.18*facing330))" in s
 required("meterGain331*(.7+.3*correction),.78,1.25","meterGain331*(.88+.12*correction),.90,1.12")
 scene.write_text(s,encoding="utf-8")
 
