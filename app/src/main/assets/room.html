@@ -1595,7 +1595,8 @@ lighting278=function(dt,initial=false){
  for(const w of windowDiffuse309){w.color.copy(skyColor).lerp(neutral306,.25);w.intensity=.18*d*(1+.25*cover363+.75*daylightBalance611);w.distance=7+2.5*daylightBalance611;w.target.position.y=.85+.40*daylightBalance611;w.target.position.z=.7+1.15*daylightBalance611;}
  // Preserve daytime floor bounce while limiting artificial ceiling fill.
  floorBounce279.intensity*=.65+.45*daylightBalance611;ceilingBounce279.intensity*=.55+.10*daylightBalance611;
- aoMat.opacity=.10+.22*Math.max(d,l,spatial281.tv.value*.35);
+ // Daylight fills contact shadows; preserve the existing artificial-light response.
+ aoMat.opacity=.10+.22*Math.max(d*(1-.38*daylightBalance611),l,spatial281.tv.value*.35);
  spatial281.tv.value+=(Number(tvOn292)-spatial281.tv.value)*(initial?1:1-Math.exp(-dt*5));
  camera.getWorldDirection(exposureDir330);
  exposureWindow330.set(0,1.64,-3.04).sub(camera.position).normalize();
