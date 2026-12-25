@@ -1443,7 +1443,8 @@ function lighting278(dt,initial=false){
  windowFill266.color.copy(skyColor);windowFill266.intensity=.55*daylight;
  updateBounce294(lampLevel278);
  const localEnv=lighting278.localProbe354===true;
- const env=localEnv?1:(.002+.285*daylight+.17*lampLevel278+(tvOn292?.018:0));
+ const nightEnv614=skyIndex===2?1-T.MathUtils.smoothstep(daylight,.03,.10):0;
+ const env=(localEnv?1:(.002+.285*daylight+.17*lampLevel278+(tvOn292?.018:0)))*(1-nightEnv614*(localEnv?.72:.22)*(1-.55*lampLevel278));
  if(Math.abs(env-envLevel278)>Math.max(.00001,Math.abs(env)*.001)||initial){for(const [m,base] of roomMaterials278)m.envMapIntensity=materialEnv611(m,base)*env;envLevel278=env;}
  // Exposure is controlled by the final lighting controller.
  aoMat.opacity=.08+.18*Math.max(daylight,lampLevel278);
