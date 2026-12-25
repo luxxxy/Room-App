@@ -555,7 +555,7 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
  function canonicalTexture(t){
   if(!t)return t;
   const source=t.source?.uuid||t.uuid;
-  const key=[source,t.colorSpace,t.wrapS,t.wrapT,t.repeat.x,t.repeat.y,t.offset.x,t.offset.y,t.rotation,t.center.x,t.center.y,t.flipY,t.minFilter,t.magFilter,t.anisotropy,t.channel,t.mapping,t.generateMipmaps,t.premultiplyAlpha,t.unpackAlignment,t.format,t.type].join(':');
+  const key=[source,t.colorSpace,t.wrapS,t.wrapT,t.repeat.x,t.repeat.y,t.offset.x,t.offset.y,t.rotation,t.center.x,t.center.y,t.flipY,t.minFilter,t.magFilter,t.anisotropy,t.channel,t.mapping,t.generateMipmaps,t.premultiplyAlpha,t.unpackAlignment,t.format,t.type,t.internalFormat,t.compareFunction,t.matrixAutoUpdate,...t.matrix.elements].join(':');
   if(textureCache.has(key))return textureCache.get(key);
   textureCache.set(key,t);return t;
  }
@@ -573,6 +573,9 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
    if(f0!==undefined){const root=Math.sqrt(f0);m.ior=(1+root)/(1-root);m.specularIntensity=1;}
   }
   if(m.map){if(m.map.colorSpace!==T.SRGBColorSpace){m.map.colorSpace=T.SRGBColorSpace;m.map.needsUpdate=true;}m.map=canonicalTexture(m.map);}
+  for(const slot of ['normalMap','bumpMap','aoMap','lightMap','alphaMap']){
+   if(m[slot])m[slot]=canonicalTexture(m[slot]);
+  }
   const shaderKey=String(m.customProgramCacheKey());
   if(shaderKey.includes('f0388:')){
    const prior=m.onBeforeCompile;
