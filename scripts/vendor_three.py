@@ -607,7 +607,8 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
  scene.traverse(o=>{
   if(!o.isMesh)return;
   for(const m of Array.isArray(o.material)?o.material:[o.material]){
-   if(!m?.isMeshStandardMaterial||registry.has(m))continue;
+   if(!m?.isMeshStandardMaterial)continue;
+   if(registry.has(m)){if(['artwork','plastic','fanPlastic','textile','upholstery','linen','pillow'].includes(registry.get(m)))o.receiveShadow=true;continue;}
    let key=m.userData.roomTextureKey;
    if(!key&&m.map){
     const original=[wood,wall,floral,blanket].find(base=>base.map&&base.map.source===m.map.source);
@@ -619,7 +620,7 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
    else if(m.userData.roomSwitchPlastic549||m.userData.roomFanPlastic549||(typeof plate341!=='undefined'&&m===plate341)||(typeof rockerMat341!=='undefined'&&m===rockerMat341)||(typeof bladeMat536!=='undefined'&&m===bladeMat536)||(typeof hubMat548!=='undefined'&&m===hubMat548)){
     const fan=m.userData.roomFanPlastic549||(typeof bladeMat536!=='undefined'&&m===bladeMat536)||(typeof hubMat548!=='undefined'&&m===hubMat548);
     apply(m,fan?'fanPlastic':'plastic');
-    const baseEnv=fan?.04:0;roomMaterials278.set(m,baseEnv);m.envMapIntensity=baseEnv*(typeof envLevel278==='number'&&envLevel278>=0?envLevel278:1);
+    const baseEnv=fan ? .04 : 0;roomMaterials278.set(m,baseEnv);m.envMapIntensity=baseEnv*(typeof envLevel278==='number'&&envLevel278>=0?envLevel278:1);
     if(m.isMeshPhysicalMaterial){m.clearcoat=0;m.specularIntensity=.45;}
     m.normalMap=null;m.metalnessMap=null;m.roughnessMap=null;m.needsUpdate=true;o.receiveShadow=true;
    }
