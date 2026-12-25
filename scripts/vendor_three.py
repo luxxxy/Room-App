@@ -367,7 +367,8 @@ scene.write_text(s,encoding="utf-8")
 
 # 5.47 batch 7: suppress planar mirrors during cube probe capture.
 s=scene.read_text(encoding="utf-8")
-required("const shadowPending=r.shadowMap.needsUpdate;try{camera350.update(r,scene);next=env350.fromCubemap(cube350.texture);}finally{r.shadowMap.needsUpdate=shadowPending;}","const shadowPending=r.shadowMap.needsUpdate,mirrorStates547=displayMirrors516.map(o=>o.visible);displayMirrors516.forEach(o=>o.visible=false);try{camera350.update(r,scene);next=env350.fromCubemap(cube350.texture);}finally{displayMirrors516.forEach((o,i)=>o.visible=mirrorStates547[i]);r.shadowMap.needsUpdate=shadowPending;}")
+# Current reflection probe already saves and restores mirror visibility.
+assert "displayVisibility551=displayMirrors516.map(o=>o.visible)" in s and "for(const o of displayMirrors516)o.visible=false;" in s and "displayMirrors516.forEach((o,i)=>{o.visible=displayVisibility551[i];});" in s and "try{r.shadowMap.needsUpdate=false;camera350.update(r,scene);" in s
 required("for(const k of Object.keys(keys))keys[k]=false;joyStop335();","for(const k of Object.keys(keys))keys[k]=false;touch=null;joyStop335();")
 scene.write_text(s,encoding="utf-8")
 
