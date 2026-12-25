@@ -608,12 +608,12 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
   if(!o.isMesh)return;
   for(const m of Array.isArray(o.material)?o.material:[o.material]){
    if(!m?.isMeshStandardMaterial||registry.has(m))continue;
-   const key=m.userData.roomTextureKey;
+   let key=m.userData.roomTextureKey;
    if(!key&&m.map){
     const original=[wood,wall,floral,blanket].find(base=>base.map&&base.map.source===m.map.source);
     if(original?.userData.roomTextureKey)m.userData.roomTextureKey=original.userData.roomTextureKey;
    }
-   const inheritedKey=m.userData.roomTextureKey;
+   const inheritedKey=m.userData.roomTextureKey;key=inheritedKey;
    if(artKeys.has(key)){apply(m,'artwork');m.normalMap=null;m.roughnessMap=null;m.metalnessMap=null;m.bumpMap=canvasBump;m.bumpScale=.00012;m.needsUpdate=true;o.receiveShadow=true;}
    else if(inheritedKey==='wall'||m===wall)apply(m,'wallpaper');
    else if(m.userData.roomSwitchPlastic549||m.userData.roomFanPlastic549||(typeof plate341!=='undefined'&&m===plate341)||(typeof rockerMat341!=='undefined'&&m===rockerMat341)||(typeof bladeMat536!=='undefined'&&m===bladeMat536)||(typeof hubMat548!=='undefined'&&m===hubMat548)){
