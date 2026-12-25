@@ -28,3 +28,6 @@ This initial handoff is reconstructed from conversation context, not a fresh sou
 
 ## Latest change — 2026-12-25
 - `3296a17`: reduced daylight metering response from .12 to .06 and narrowed full-day gain range from .88–1.12 to .95–1.05. Night endpoint unchanged. Exact source replacements checked; runtime visuals, FPS and CI not verified. Next: verify daylight and transitions before further lighting changes.
+
+## 2026-12-25 — exposure stabilization
+Commit `626f23b`: daylight view compensation reduced by up to 85%, meter weighting reduced by up to 75%, smooth adaptation and night formula retained. Source edit committed; no device test or separate build launched. Next: verify daylight and materials, then rendering performance.
