@@ -445,7 +445,7 @@ scene.write_text(s,encoding="utf-8")
 # 5.48: ceiling receives direct shadows; keep passive switch surfaces matte.
 s=scene.read_text(encoding="utf-8")
 required("ceiling.castShadow=false;ceiling.receiveShadow=false;","ceiling.castShadow=false;ceiling.receiveShadow=true;")
-required("const plate341=mat(0xe9e5d9,.62),rockerMat341=mat(0xf4f0e5,.48);","const plate341=mat(0xc9c5ba,.88),rockerMat341=mat(0xd2cec3,.85);for(const m of [plate341,rockerMat341]){m.envMapIntensity=0;m.emissive.setHex(0);m.emissiveIntensity=0;}")
+required("const plate341=mat(0xe9e5d9,.62),rockerMat341=mat(0xf4f0e5,.48);","const plate341=mat(0xc9c5ba,.88),rockerMat341=mat(0xd2cec3,.85);for(const m of [plate341,rockerMat341]){m.userData.roomSwitchPlastic549=true;m.envMapIntensity=0;m.emissive.setHex(0);m.emissiveIntensity=0;}")
 scene.write_text(s,encoding="utf-8")
 
 # 5.48: prevent indirect lighting from washing out occluded surfaces.
@@ -529,6 +529,7 @@ scene.write_text(s,encoding="utf-8")
 
 # Material registry pilot: artwork and passive surfaces, applied after legacy overrides.
 s=scene.read_text(encoding="utf-8")
+required("ringMat=mat(0x9b8060,.35,.72);","ringMat=mat(0x9b8060,.35,.72);ringMat.userData.roomAgedBrass549=true;")
 required("start277().catch(", """const roomMaterialSystem549=(()=>{
  const profiles=Object.freeze({
   artwork:{roughness:.92,metalness:0,env:.28},
@@ -613,7 +614,7 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
    const inheritedKey=m.userData.roomTextureKey;
    if(artKeys.has(key)){apply(m,'artwork');m.normalMap=null;m.roughnessMap=null;m.metalnessMap=null;m.bumpMap=canvasBump;m.bumpScale=.00012;m.needsUpdate=true;o.receiveShadow=true;}
    else if(inheritedKey==='wall'||m===wall)apply(m,'wallpaper');
-   else if(m.userData.roomFanPlastic549||(typeof plate341!=='undefined'&&m===plate341)||(typeof rockerMat341!=='undefined'&&m===rockerMat341)||(typeof bladeMat536!=='undefined'&&m===bladeMat536)||(typeof hubMat548!=='undefined'&&m===hubMat548)){
+   else if(m.userData.roomSwitchPlastic549||m.userData.roomFanPlastic549||(typeof plate341!=='undefined'&&m===plate341)||(typeof rockerMat341!=='undefined'&&m===rockerMat341)||(typeof bladeMat536!=='undefined'&&m===bladeMat536)||(typeof hubMat548!=='undefined'&&m===hubMat548)){
     const fan=m.userData.roomFanPlastic549||(typeof bladeMat536!=='undefined'&&m===bladeMat536)||(typeof hubMat548!=='undefined'&&m===hubMat548);
     apply(m,fan?'fanPlastic':'plastic');
     m.envMapIntensity=fan?.04:0;roomMaterials278.set(m,m.envMapIntensity);
@@ -631,7 +632,7 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
    else if(inheritedKey==='realWardrobe')apply(m,'lacqueredWood');
    else if(typeof trim!=='undefined'&&m===trim)apply(m,'veneer');
    else if(inheritedKey==='wood'||m===wood||(typeof edgeWood!=='undefined'&&m===edgeWood))apply(m,'wood');
-   else if(typeof ringMat!=='undefined'&&m===ringMat)apply(m,'agedBrass');
+   else if(m.userData.roomAgedBrass549||(typeof ringMat!=='undefined'&&m===ringMat))apply(m,'agedBrass');
    else if(typeof chrome284!=='undefined'&&m===chrome284)apply(m,'chrome');
    else if(m===brass)apply(m,'brass');
    else if(m===steel)apply(m,'steel');
