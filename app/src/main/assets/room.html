@@ -1427,7 +1427,7 @@ function sampleAlbedo294(m,out){
 }
 function prepareBounce294(){let rug;scene.traverse(o=>{if(o.isMesh&&o.material?.userData?.roomTextureKey==='rug2')rug=o.material;});if(rug)sampleAlbedo294(rug,bounceAlbedo294.floor);sampleAlbedo294(wall,bounceAlbedo294.wall);}
 function updateBounce294(lamp){
- const dayEnergy=Math.max(0,skyPower)*.32,lampEnergy=lamp*.28,tvEnergy=tvOn292?.045:0;
+ const dayEnergy=Math.max(0,skyPower)*.32,lampEnergy=lamp*.28,tvEnergy=tvOn292?(skyIndex===2?.012:.045):0;
  const directBounce551=Math.max(0,day.intensity)*.16;bounceIncident294.copy(skyColor).multiplyScalar(dayEnergy);bounceIncident294.r+=solarTint371.r*directBounce551;bounceIncident294.g+=solarTint371.g*directBounce551;bounceIncident294.b+=solarTint371.b*directBounce551;bounceIncident294.r+=bounceLamp294.r*lampEnergy+bounceTV294.r*tvEnergy;bounceIncident294.g+=bounceLamp294.g*lampEnergy+bounceTV294.g*tvEnergy;bounceIncident294.b+=bounceLamp294.b*lampEnergy+bounceTV294.b*tvEnergy;
  for(const [l,albedo,gain] of [[floorBounce279,bounceAlbedo294.floor,.85],[ceilingBounce279,bounceAlbedo294.wall,.32]]){
  l.color.copy(bounceIncident294).multiply(albedo);const peak=Math.max(l.color.r,l.color.g,l.color.b);l.intensity=peak*gain;if(peak>1e-6)l.color.multiplyScalar(1/peak);
@@ -1615,13 +1615,13 @@ lighting278=function(dt,initial=false){
  // 6.13: independent nocturnal diffuse balance, no change to daylight.
  const night613=skyIndex===2?1-T.MathUtils.smoothstep(d,.04,.12):0;
  if(night613>0){
-  diffuse303.intensity+=night613*(.032+.045*l);
+  diffuse303.intensity+=night613*(.006+.025*l);
   diffuse303.color.lerp(neutral306,night613*(.62-.25*l));
   diffuse303.groundColor.lerp(neutral306,night613*.72);
-  ceilingBounce279.intensity+=night613*(.012+.035*l);
+  ceilingBounce279.intensity+=night613*(.003+.020*l);
   aoMat.opacity*=1-.32*night613*(1-.5*l);
   for(const {o} of movingContacts278)o.material.opacity=aoMat.opacity;
-  r.toneMappingExposure*=1+night613*(.12-.06*l);
+  r.toneMappingExposure*=1-night613*.08*(1-l);
  }
 };
 document.addEventListener('contextmenu',e=>e.preventDefault());
