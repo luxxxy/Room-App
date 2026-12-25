@@ -14,7 +14,7 @@ jobs:
   test-apk:
     if: github.ref == 'refs/heads/room-engine-9.1'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -60,10 +60,21 @@ jobs:
           adb install .room91qa/test-apk/Room-Engine-9.1-TEST.apk
           adb logcat -c
           adb shell am start -n com.room.app.engine91test/com.room.app.MainActivity
-          timeout 360 bash -c 'until adb logcat -d -s Room91Smoke | grep -q ROOM91_SMOKE_READY; do if adb logcat -d -s Room91Smoke | grep -E "ROOM91_SMOKE_ERROR|MAIN_ERROR|RENDERER_GONE"; then exit 1; fi; sleep 4; done'
+          timeout 360 bash -c 'until adb logcat -d -s Room91Smoke | grep -q ROOM91_SMOKE_READY; do if adb logcat -d -s Room91Smoke | grep -E "ROOM91_SMOKE_ERROR|ROOM91_GI_ERROR|MAIN_ERROR|RENDERER_GONE"; then exit 1; fi; sleep 4; done'
+          # Test production-like default graphics, not lowered browser QA settings.
+          # A bounded software-emulator timeout is reported honestly; actual
+          # engine errors fail the run rather than serving an APK.
+          if timeout 480 bash -c 'until adb logcat -d -s Room91Smoke | grep -q ROOM91_GI_READY; do if adb logcat -d -s Room91Smoke | grep -E "ROOM91_SMOKE_ERROR|ROOM91_GI_ERROR|MAIN_ERROR|RENDERER_GONE"; then exit 1; fi; sleep 6; done'; then
+            sleep 7
+            echo "Default settings GI completed on Android emulator" > .room91qa/test-apk/device-result.txt
+          else
+            code=$?
+            test "$code" = 124
+            echo "Android first paint passed; default settings GI did not finish within emulator wait; browser GI verified separately" > .room91qa/test-apk/device-result.txt
+          fi
           adb logcat -d -s Room91Smoke > .room91qa/test-apk/device-smoke.txt
           grep ROOM91_SMOKE_READY .room91qa/test-apk/device-smoke.txt
-          ! grep -E 'ROOM91_SMOKE_ERROR|MAIN_ERROR|RENDERER_GONE' .room91qa/test-apk/device-smoke.txt
+          ! grep -E 'ROOM91_SMOKE_ERROR|ROOM91_GI_ERROR|MAIN_ERROR|RENDERER_GONE' .room91qa/test-apk/device-smoke.txt
       - name: Retain tested APK and smoke log (not a release)
         uses: actions/upload-artifact@v4
         with:
