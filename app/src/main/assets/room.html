@@ -1978,7 +1978,7 @@ scene.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?
 {
  const cm=ceiling.material;
  cm.onBeforeCompile=()=>{};cm.customProgramCacheKey=()=> 'ceiling-local-535';
- cm.normalMap=null;cm.bumpMap=null;cm.roughnessMap=null;cm.roughness=.32;
+ cm.map=null;cm.normalMap=null;cm.bumpMap=null;cm.roughnessMap=null;cm.aoMap=null;cm.metalnessMap=null;cm.emissiveMap=null;cm.emissive.setHex(0);cm.emissiveIntensity=0;cm.color.setHex(0xffffff);
  cm.metalness=0;cm.envMapIntensity=0;ceiling.receiveShadow=true;cm.roughness=.85;cm.needsUpdate=true;
  scene.traverse(o=>{
   if(!o.isMesh||Array.isArray(o.material))return;
