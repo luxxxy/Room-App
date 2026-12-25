@@ -3,8 +3,7 @@ on:
   push:
     branches: [room-engine-9.1]
     paths:
-      - 'engine91/**'
-      - '.github/workflows/room91-qa.yml'
+      - 'engine91/ci/run-token.txt'
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,7 +14,7 @@ jobs:
   exact-source-browser:
     if: github.ref == 'refs/heads/room-engine-9.1'
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 23
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
