@@ -533,6 +533,9 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
  const profiles=Object.freeze({
   artwork:{roughness:.92,metalness:0,env:.28},
   textile:{roughness:.94,metalness:0,env:.22},
+  upholstery:{roughness:.96,metalness:0,env:.18},
+  linen:{roughness:.91,metalness:0,env:.24},
+  pillow:{roughness:.98,metalness:0,env:.22},
   wallpaper:{roughness:.96,metalness:0,env:.08},
   plastic:{roughness:.82,metalness:0,env:.10},
   fanPlastic:{roughness:.88,metalness:0,env:.04},
@@ -595,10 +598,11 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
     m.normalMap=null;m.metalnessMap=null;m.roughnessMap=null;m.needsUpdate=true;o.receiveShadow=true;
    }
    else if(m.userData.roomFabricFix535||m.userData.roomFloralUpholstery||m===floral||m===blanket||['bedpillow','linen','blanket','floral'].includes(inheritedKey)){
-    apply(m,'textile');
+    const fabricKind=m.userData.roomFabricFix535||inheritedKey==='bedpillow'?'pillow':m===floral||m.userData.roomFloralUpholstery||inheritedKey==='floral'?'upholstery':inheritedKey==='linen'?'linen':'textile';
+    apply(m,fabricKind);
     if(m.userData.roomFabricFix535){m.normalMap=null;m.bumpMap=null;m.roughnessMap=null;m.metalnessMap=null;m.needsUpdate=true;}
     if(m.bumpMap)m.bumpScale=Math.min(Math.abs(m.bumpScale),.0004);
-    if(m.isMeshPhysicalMaterial){m.clearcoat=0;m.sheen=.22;m.sheenRoughness=.9;m.sheenColor.setHex(0x777777);}
+    if(m.isMeshPhysicalMaterial){m.clearcoat=0;m.sheen=fabricKind==='upholstery'?.12:fabricKind==='pillow'?.15:.22;m.sheenRoughness=.9;m.sheenColor.setHex(0x777777);}
     o.receiveShadow=true;
    }
    else if(inheritedKey==='realWardrobe')apply(m,'lacqueredWood');
@@ -634,8 +638,8 @@ required("start277().catch(", """const roomMaterialSystem549=(()=>{
     const bump=q===0?null:canvasBump;
     if(m.bumpMap!==bump){m.bumpMap=bump;m.needsUpdate=true;}
    }
-   if(kind==='textile'&&m.isMeshPhysicalMaterial){
-    const sheen=q===0?0:.22;
+   if(['textile','upholstery','linen','pillow'].includes(kind)&&m.isMeshPhysicalMaterial){
+    const sheen=q===0?0:kind==='upholstery'?.12:kind==='pillow'?.15:.22;
     if(m.sheen!==sheen){const toggle=(m.sheen>0)!==(sheen>0);m.sheen=sheen;if(toggle)m.needsUpdate=true;}
    }
   }
