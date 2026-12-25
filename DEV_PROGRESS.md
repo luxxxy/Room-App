@@ -1,0 +1,19 @@
+# Room App — development handoff
+
+Updated: 2026-12-25
+
+## Workflow
+Read this file at the start of each new development chat, verify current main and recent commits, then continue unfinished work. Update this file after each meaningful change with commit references, remaining tasks and actual test results. Never mark untested changes as verified. Work directly via GitHub without Codex for now. Preserve working auto-updates.
+
+## Last reported state
+Previous chat reported commit `366cd2f` on main; visual results and FPS were not verified and no separate build was launched. Verify against GitHub before proceeding. User reported night lighting improved; daytime still needs rework. Version series 5.49 / 5.49.1 was discussed; verify current version in source.
+
+## Priorities
+- Continue lighting and materials overhaul: natural daylight, day/night exposure, realistic shadows and material response.
+- Verify TV emission and shadows, clock emission, chandelier and mirror artifacts, ceiling flicker, glass cabinet reflections.
+- Improve geometry, room placement and materials against supplied references; preserve interactions and mobile controls.
+- Optimize mobile rendering, especially reflections and shadows; measure FPS on device when possible.
+- Check CI/build and auto-update status before declaring a release ready.
+
+## Verification
+This initial handoff is reconstructed from conversation context, not a fresh source audit. Open issues above may already have been addressed; inspect current code and commits before changing them. No new build or device test was performed for this documentation change.
