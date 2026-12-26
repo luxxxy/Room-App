@@ -5,8 +5,19 @@ import {createRequire} from 'node:module';
 import {performance} from 'node:perf_hooks';
 const root=path.resolve('.room91qa'),require=createRequire(path.join(root,'package.json'));
 const {chromium}=require('playwright');
-const settings={scale:50,sun:512,lamp:256,mirrorSize:128,mirrorMSAA:0,volume:0,wet:0,probe:0,geometryDetail:1,textureDetail:1,giAtlas:50,giGrid:50,giSamples:.25,giBounces:2,lampAtlas:50,diagnostics:true,fpsLimit:30,adaptive:false,horizonAO:false,volumeDepth:false,giIdle:false};
+const settings={scale:50,sun:512,lamp:256,mirrorSize:128,mirrorMSAA:0,volume:0,wet:0,probe:0,geometryDetail:1,textureDetail:1,giAtlas:50,giGrid:50,giSamples:.25,giBounces:2,lampAtlas:50,diagnostics:true,fpsLimit:30,adaptive:false,horizonAO:true,volumeDepth:false,giIdle:false};
 const hook=`
+window.roomContactMotionCI108=()=>{
+ const before=window.roomContact108(),cameraSave=camera.position.clone(),oldYaw=yaw,oldPitch=pitch,scale=cloth.scale.clone(),pos=cloth.position.clone(),oldOpen=tulleOpen342;
+ const device=devices342.find(d=>d.roots.includes(cloth));
+ try{
+  camera.position.x+=.12;yaw+=.30;orient();updateContact108();
+  const pan=window.roomContact108();
+  device.get().run();animate342(.20);updateContact108();
+  const moved=window.roomContact108();
+  return {beforeValid:before.valid,beforeStrength:before.strength,panValid:pan.valid,panStrength:pan.strength,panSameKey:pan.key===before.key,movedValid:moved.valid,movedStrength:moved.strength,ok:before.valid&&before.strength>0&&pan.valid&&pan.key===before.key&&pan.strength===before.strength&&!moved.valid&&moved.strength===0};
+ }finally{camera.position.copy(cameraSave);yaw=oldYaw;pitch=oldPitch;orient();cloth.scale.copy(scale);cloth.position.copy(pos);tulleOpen342=oldOpen;updateContact108();}
+};
 window.roomInteractionCI91=()=>{
  const result={},aim=(p,t)=>{camera.position.fromArray(p);camera.lookAt(new T.Vector3(...t));yaw=camera.rotation.y;pitch=camera.rotation.x;camera.updateMatrixWorld(true);elapsed341=1;updateAction341(0);};
  const savedCam=camera.position.clone(),savedYaw=yaw,savedPitch=pitch,savedMenu=menu335.hidden;
@@ -49,9 +60,12 @@ await page.route('**/*',r=>r.request().url().startsWith(base)||r.request().url()
 try{
  const started=performance.now();await page.goto(base+'/candidate/interaction.html',{waitUntil:'domcontentloaded',timeout:60000});
  await page.waitForFunction(()=>window.roomInteractionCI91&&window.roomRenderPasses894&&[...document.querySelectorAll('canvas')].some(c=>c.style.visibility==='visible'),null,{timeout:180000});
- report.startupMs=Math.round(performance.now()-started);report.results=await page.evaluate(()=>window.roomInteractionCI91());report.gpu=await page.evaluate(()=>window.roomGPUHealth42?.());
+ report.startupMs=Math.round(performance.now()-started);
+ await page.waitForFunction(()=>window.roomGI870?.daylightValid&&window.roomContact108?.().valid&&window.roomContact108?.().strength>0,null,{timeout:240000});
+ report.contactMotion=await page.evaluate(()=>window.roomContactMotionCI108());
+ report.results=await page.evaluate(()=>window.roomInteractionCI91());report.gpu=await page.evaluate(()=>window.roomGPUHealth42?.());
  const r=report.results;
- report.ok=!report.errors.length&&!report.gpu?.contextLost&&!report.gpu?.shaderErrors&&['switchAction','curtain','window','rack','tv','fan','door'].every(k=>r[k]?.changed)&&['curtain','window','rack'].every(k=>r[k]?.geometryMoved)&&r.switchAction.enabled&&r.graphics.hasSettings;
+ report.ok=!report.errors.length&&!report.gpu?.contextLost&&!report.gpu?.shaderErrors&&['switchAction','curtain','window','rack','tv','fan','door'].every(k=>r[k]?.changed)&&['curtain','window','rack'].every(k=>r[k]?.geometryMoved)&&r.switchAction.enabled&&r.graphics.hasSettings&&report.contactMotion?.ok;
 }catch(e){report.ok=false;report.failure=clean(e.message);}
 await browser.close();await new Promise(r=>server.close(r));
 await fs.writeFile(path.join(root,'interaction-report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));if(!report.ok)process.exitCode=1;
