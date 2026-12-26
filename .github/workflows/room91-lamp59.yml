@@ -1,0 +1,63 @@
+name: Room Engine 9.1 stage59 actual lamp switch QA
+on:
+  push:
+    branches: [room-engine-9.1]
+    paths:
+      - '.github/workflows/room91-lamp59.yml'
+      - 'engine91/ci/lamp59.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  lamp:
+    if: github.ref == 'refs/heads/room-engine-9.1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned renderer and Chromium
+        run: |
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0
+          pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Reconstruct and verify exact production stage59
+        run: |
+          bash engine91/ci/prepare_qa.sh
+          echo '66e1a4dfd93e1a8c844e21084df781a4dd85e8c9f69a0c8c679fb63b84b79958  .room91qa/candidate/room.html' | sha256sum -c
+      - name: Retrieve exact tested APK and seed
+        id: apk
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: room91-tested-apk-ad37f3027d61ca73cb50715f6132c9be8dedf12d
+          run-id: 51967338861
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: .room91qa/tested-apk
+      - name: Actual physical room switch and isolated source radiance
+        run: |
+          set -o pipefail
+          mkdir -p .room91qa/lamp-report
+          if test -f .room91qa/tested-apk/Room-Engine-9.1-TEST-10.apk; then
+            export QA_APK=.room91qa/tested-apk/Room-Engine-9.1-TEST-10.apk
+          else
+            echo 'Exact tested APK required'; exit 1
+          fi
+          python -u engine91/ci/lamp59.py | tee .room91qa/lamp-report/run.log
+      - name: Retain numeric diagnostic JSON and log only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: room91-lamp59-${{ github.sha }}
+          path: |
+            .room91qa/lamp-report/report.json
+            .room91qa/lamp-report/run.log
+          include-hidden-files: true
+          retention-days: 7
