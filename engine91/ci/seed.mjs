@@ -45,7 +45,7 @@ try{
    r.onerror=()=>{db.close();reject(r.error);};r.onsuccess=()=>{const rows=r.result.filter(v=>v.id.startsWith('room.completeGI91.v1|'));db.close();if(rows.length!==1)reject(Error('Expected one exact complete cache, got '+rows.length));else resolve(rows[0].entry);};
   };
  }));
- if(!entry||typeof entry.signature!=='string'||!Number.isInteger(entry.checksum)||Object.keys(entry).length!==9)throw Error('Invalid seed schema');
+ if(!entry||typeof entry.signature!=='string'||!Number.isInteger(entry.checksum)||Object.keys(entry).length!==10)throw Error('Invalid seed schema');
  const seedBytes=Buffer.from(JSON.stringify(entry),'utf8');
  await cold.context.close();
  const warm=await setup(entry);report.seed={elapsedMs:warm.elapsedMs,...warm.state,bytes:seedBytes.length,sha256:sha(seedBytes)};
