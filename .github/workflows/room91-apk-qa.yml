@@ -82,19 +82,21 @@ jobs:
         run: |
           adb install .room91qa/test-apk/Room-Engine-9.1-TEST-8.apk
           adb logcat -c
-          adb shell am start -n com.room.app.engine91test8/com.room.app.MainActivity
+          adb shell am start -n com.room.app.engine91test8/com.room.app.MainActivity --ez room91MixedSmoke true
           wait_ready() {
             timeout "$1" bash -c 'until adb logcat -d -s Room91Smoke | grep -q ROOM91_SMOKE_READY; do if adb logcat -d -s Room91Smoke | grep -E "ROOM91_SMOKE_ERROR|ROOM91_GI_ERROR|ROOM91_DYNAMIC_ERROR|MAIN_ERROR|RENDERER_GONE|ASSET_ERROR"; then exit 1; fi; sleep 4; done'
           }
           wait_ready 360
           timeout 360 bash -c 'until adb logcat -d -s Room91Smoke | grep -q ROOM91_GI_READY; do if adb logcat -d -s Room91Smoke | grep -E "ROOM91_SMOKE_ERROR|ROOM91_GI_ERROR|ROOM91_DYNAMIC_ERROR|MAIN_ERROR|RENDERER_GONE|ASSET_ERROR"; then exit 1; fi; sleep 6; done'
           timeout 360 bash -c 'until adb logcat -d -s Room91Smoke | grep -q ROOM91_DYNAMIC_READY; do if adb logcat -d -s Room91Smoke | grep -E "ROOM91_SMOKE_ERROR|ROOM91_GI_ERROR|ROOM91_DYNAMIC_ERROR|MAIN_ERROR|RENDERER_GONE|ASSET_ERROR"; then exit 1; fi; sleep 6; done'
+          timeout 360 bash -c 'until adb logcat -d -s Room91Smoke | grep -q ROOM91_MIXED_READY; do if adb logcat -d -s Room91Smoke | grep -E "ROOM91_SMOKE_ERROR|ROOM91_GI_ERROR|ROOM91_DYNAMIC_ERROR|MAIN_ERROR|RENDERER_GONE|ASSET_ERROR"; then exit 1; fi; sleep 6; done'
           sleep 15
-          echo "Android first paint, exact shipped GI seed and dynamic-source setup completed; profile=default" > .room91qa/test-apk/device-result.txt
+          echo "Android first paint, exact shipped GI seed, dynamic-source setup and mixed day/lamp/TV shader validation completed; profile=default" > .room91qa/test-apk/device-result.txt
           adb logcat -d -s Room91Smoke > .room91qa/test-apk/device-smoke.txt
           grep ROOM91_SMOKE_READY .room91qa/test-apk/device-smoke.txt
           grep -E 'ROOM91_GI_READY .*fullCache=true shippedSeed=true worldContact=true shelter=true' .room91qa/test-apk/device-smoke.txt
           grep -E 'ROOM91_DYNAMIC_READY clock=true ddgi=true motion=true solarSupported=true solarWorker=true solarBytes=[1-9][0-9]* motionSupported=true motionWorker=true motionBytes=[1-9][0-9]*' .room91qa/test-apk/device-smoke.txt
+          grep 'ROOM91_MIXED_READY day=true lamp=true tv=true shaderErrors=0' .room91qa/test-apk/device-smoke.txt
           ! grep -E 'ROOM91_SMOKE_ERROR|ROOM91_GI_ERROR|ROOM91_DYNAMIC_ERROR|MAIN_ERROR|RENDERER_GONE|ASSET_ERROR' .room91qa/test-apk/device-smoke.txt
           if [ -f .room91qa/device-default.txt ]; then cp .room91qa/device-default.txt .room91qa/test-apk/device-default.txt; fi
       - name: Collect failure device diagnostics
