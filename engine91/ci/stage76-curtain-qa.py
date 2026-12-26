@@ -113,7 +113,7 @@ with sync_playwright() as pw:
    m=report['metrics'];report['effectPass']=m['open']>.03 and 0<m['closed']<m['open']*.6 and m['closedImmediate']<m['open']*.75 and .75<m['reopen']/m['open']<1.25
   else:
    report['metrics']={'open':mean('open-lamp-interior'),'closed':mean('closed-lamp-interior'),'openLampAtlas':fr['open-lamp-interior']['state']['atlas']['lamp'],'closedLampAtlas':fr['closed-lamp-interior']['state']['atlas']['lamp']}
-   m=report['metrics'];report['effectPass']=m['open']>.03 and .75<m['closed']/m['open']<1.25 and .85<m['closedLampAtlas']/m['openLampAtlas']<1.15
+   m=report['metrics'];report['metrics']['directRatio']=mean('closed-lamp-direct-interior')/mean('open-lamp-direct-interior');report['metrics']['indirectRatio']=mean('closed-lamp-indirect-interior')/mean('open-lamp-indirect-interior');report['effectPass']=m['open']>.03 and .75<m['closed']/m['open']<1.35 and .85<m['closedLampAtlas']/m['openLampAtlas']<1.15 and .90<m['directRatio']<1.10 and .80<m['indirectRatio']<1.20
   report['ok']=report['effectPass'] and len(report['frames'])==(6 if phase=='night' else 13) and not report['errors'] and report['maxSamplers']<=16 and all(x['linked'] for x in programs) and all(f['state']['gpu']['shaderErrors']==0 for f in report['frames'].values())
  except Exception as e:report['failure']=str(e);traceback.print_exc()
  finally:write();b.close()
