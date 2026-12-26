@@ -1,0 +1,1 @@
+candidate-only stage36 exact e79525c8e861b6146b8b3c388e05260e92e2fd837688fccf487c6c49811c46d0; full shader startup, lighting and world-contact regression, no APK/release.
