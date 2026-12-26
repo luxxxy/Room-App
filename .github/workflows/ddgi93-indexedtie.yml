@@ -1,0 +1,61 @@
+name: DDGI93 indexed full exact original tie-order
+on:
+  push:
+    branches: [qa/radiance-ddgi-priority93]
+    paths: [engine91/ci/ddgi93-indexedtie-run.txt]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/qa/radiance-ddgi-priority93'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rehydrate and check exact source (no seed)
+        run: |
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0 playwright@1.62.0
+          bash engine91/ci/prepare_qa.sh
+          echo '388ad62e10602f3a628639574e6a83d4d03f676815a0b27a56aa6e27d0437220  .room91qa/candidate/room.html' | sha256sum -c
+          python engine91/ci/ddgi93/patch_indexed_full_tie.py .room91qa/candidate/room.html .room91qa/candidate/indexedfulltie.html
+          echo '7c93820acbc4daf715dd559103adc30d22293339538ee3daf554817d7c52beba  .room91qa/candidate/indexedfulltie.html' | sha256sum -c
+          node --check engine91/ci/ddgi93-indexedtie.mjs
+      - name: Install Chromium
+        run: .room91qa/node_modules/.bin/playwright install --with-deps chromium
+      - name: Retrieve exact prior packed baseline numeric proof
+        uses: actions/download-artifact@v4
+        with:
+          name: ddgi93-indexedfull-numeric
+          run-id: 52026862566
+          github-token: ${{ github.token }}
+          path: .room91qa/prior
+      - name: Actual candidate fresh transport
+        if: always()
+        run: QA_VARIANT=candidate node engine91/ci/ddgi93-indexedtie.mjs
+      - name: Exact field equality and timing
+        if: always()
+        run: |
+          node - <<'JS'
+          const fs=require('fs'),assert=require('assert/strict');
+          const a=JSON.parse(fs.readFileSync('.room91qa/prior/ddgi93-indexedfull-base.json')),b=JSON.parse(fs.readFileSync('.room91qa/ddgi93-indexedtie-candidate.json'));
+          assert(a.ok&&b.ok);assert.equal(a.sha,'388ad62e10602f3a628639574e6a83d4d03f676815a0b27a56aa6e27d0437220');assert.equal(a.closed.sha.rawRGB,'860f0d5fd1d68d0c26e481aaffe179a4095fe96de756821397bcbf4ba05efbc3');assert.deepEqual(a.settings,b.settings);
+          const diffs={};
+          for(const k of ['closed','opened']){diffs[k]={};for(const field of Object.keys(a[k].values)){const x=a[k].values[field],y=b[k].values[field];assert.equal(x.length,y.length);let max=0,sq=0,changed=0,maxRel=0,iMax=-1;for(let i=0;i<x.length;i++){const v=Math.abs(x[i]-y[i]);if(v>max){max=v;iMax=i;}sq+=v*v;maxRel=Math.max(maxRel,v/Math.max(.000001,Math.abs(x[i]),Math.abs(y[i])));if(v)changed++;}diffs[k][field]={count:x.length,changed,max,rmse:Math.sqrt(sq/Math.max(1,x.length)),maxRel,iMax};}}
+          console.log('INDEXED_FIELD_DIFFS',JSON.stringify(diffs));
+          assert.deepEqual(a.closed.sha,b.closed.sha);
+          assert.deepEqual(a.opened.sha,b.opened.sha);
+          assert.deepEqual(a.phases.opened.keys,b.phases.opened.keys);
+          console.log('INDEXED_FULL_EQUAL',JSON.stringify({closed:b.closed.sha,opened:b.opened.sha,base:{closed:a.closed.timing,opened:a.opened.timing},candidate:{closed:b.closed.timing,opened:b.opened.timing,meter:b.opened.meter}}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ddgi93-indexedfull-numeric
+          path: .room91qa/ddgi93-indexedtie-*.json
+          include-hidden-files: true
+          retention-days: 7
