@@ -23,6 +23,7 @@ rep('contactSpec108.nz*8);contactData108.fill(255);','contactSpec108.nz*16);cont
 rep('contactData108,contactSpec108.nx*2,contactSpec108.ny*contactSpec108.nz','contactData108,contactSpec108.nx*4,contactSpec108.ny*contactSpec108.nz')
 rep('const contactStrength108={value:0};let contactKey108=null;','const contactStrength108={value:0},shelterReady111={value:0};let contactKey108=null;')
 rep('const goal=gfx610.horizonAO&&contactKey108===contactState108(geometry)?.68:0;\n contactStrength108.value=goal;', 'const valid=contactKey108===contactState108(geometry);\n const goal=gfx610.horizonAO&&valid?.68:0;\n contactStrength108.value=goal;shelterReady111.value=valid?1:0;')
+rep('contactData108.set(next);contactTex108.needsUpdate=true;contactKey108=key;','contactData108.set(next);contactTex108.needsUpdate=true;contactKey108=key;shelterReady111.value=key===contactState108()?1:0;')
 rep('strength:contactStrength108.value,bytes:contactData108.byteLength','strength:contactStrength108.value,shelterReady:shelterReady111.value,bytes:contactData108.byteLength')
 rep('const {nx,ny,nz,lo,hi,radius,quality}=spec,N=nx*ny*nz;','const {nx,ny,nz,lo,hi,radius,quality}=spec,N=nx*ny*nz,reach=Math.max(radius,spec.reach||.65);')
 rep('Math.min(px,qx,rx)-radius','Math.min(px,qx,rx)-reach');rep('Math.max(px,qx,rx)+radius','Math.max(px,qx,rx)+reach');rep('Math.min(py,qy,ry)-radius','Math.min(py,qy,ry)-reach');rep('Math.max(py,qy,ry)+radius','Math.max(py,qy,ry)+reach');rep('Math.min(pz,qz,rz)-radius','Math.min(pz,qz,rz)-reach');rep('Math.max(pz,qz,rz)+radius','Math.max(pz,qz,rz)+reach')
