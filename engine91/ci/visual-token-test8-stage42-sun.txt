@@ -1,0 +1,1 @@
+Stage42 exact aac10bda1b75610e25d7c77faf043a247066eb41070d29140e59c83705d715b0. Real directional sun bounce with independent angle, real geometry and actual indirect-only pixel contribution, night zero and no sky/full GI restart on time change.
