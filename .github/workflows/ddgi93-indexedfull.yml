@@ -1,0 +1,55 @@
+name: DDGI93 full exact indexed day/art transport
+on:
+  push:
+    branches: [qa/radiance-ddgi-priority93]
+    paths: [engine91/ci/ddgi93-indexedfull-run.txt]
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/qa/radiance-ddgi-priority93'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rehydrate and check exact source (no seed)
+        run: |
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0 playwright@1.62.0
+          bash engine91/ci/prepare_qa.sh
+          echo '388ad62e10602f3a628639574e6a83d4d03f676815a0b27a56aa6e27d0437220  .room91qa/candidate/room.html' | sha256sum -c
+          python engine91/ci/ddgi93/patch_indexed_full.py .room91qa/candidate/room.html .room91qa/candidate/indexedfull.html
+          echo '5b4a2aedc031f5b71635460ac2721964dba424668b7f9acf6839edcdcc1aad89  .room91qa/candidate/indexedfull.html' | sha256sum -c
+          node --check engine91/ci/ddgi93-indexedfull.mjs
+      - name: Install Chromium
+        run: .room91qa/node_modules/.bin/playwright install --with-deps chromium
+      - name: Actual baseline fresh transport
+        run: QA_VARIANT=base node engine91/ci/ddgi93-indexedfull.mjs
+      - name: Actual candidate fresh transport
+        if: always()
+        run: QA_VARIANT=candidate node engine91/ci/ddgi93-indexedfull.mjs
+      - name: Exact field equality and timing
+        if: always()
+        run: |
+          node - <<'JS'
+          const fs=require('fs'),assert=require('assert/strict');
+          const a=JSON.parse(fs.readFileSync('.room91qa/ddgi93-indexedfull-base.json')),b=JSON.parse(fs.readFileSync('.room91qa/ddgi93-indexedfull-candidate.json'));
+          assert(a.ok&&b.ok);
+          const diffs={};
+          for(const k of ['closed','opened']){diffs[k]={};for(const field of Object.keys(a[k].values)){const x=a[k].values[field],y=b[k].values[field];assert.equal(x.length,y.length);let max=0,sq=0,changed=0,maxRel=0,iMax=-1;for(let i=0;i<x.length;i++){const v=Math.abs(x[i]-y[i]);if(v>max){max=v;iMax=i;}sq+=v*v;maxRel=Math.max(maxRel,v/Math.max(.000001,Math.abs(x[i]),Math.abs(y[i])));if(v)changed++;}diffs[k][field]={count:x.length,changed,max,rmse:Math.sqrt(sq/Math.max(1,x.length)),maxRel,iMax};}}
+          console.log('INDEXED_FIELD_DIFFS',JSON.stringify(diffs));
+          assert.deepEqual(a.closed.sha,b.closed.sha);
+          assert.deepEqual(a.opened.sha,b.opened.sha);
+          assert.deepEqual(a.phases.opened.keys,b.phases.opened.keys);
+          console.log('INDEXED_FULL_EQUAL',JSON.stringify({closed:b.closed.sha,opened:b.opened.sha,base:{closed:a.closed.timing,opened:a.opened.timing},candidate:{closed:b.closed.timing,opened:b.opened.timing,meter:b.opened.meter}}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ddgi93-indexedfull-numeric
+          path: .room91qa/ddgi93-indexedfull-*.json
+          include-hidden-files: true
+          retention-days: 7
