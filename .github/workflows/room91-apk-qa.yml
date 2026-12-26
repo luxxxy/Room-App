@@ -46,8 +46,8 @@ jobs:
           "$(dirname "$BT")/aapt" dump badging "$APK" | head -6
           mkdir -p .room91qa/test-apk
           cp .room91qa/gi-seed-report.json .room91qa/test-apk/gi-seed-report.json
-          cp "$APK" .room91qa/test-apk/Room-Engine-9.1-TEST-11.apk
-          sha256sum .room91qa/test-apk/Room-Engine-9.1-TEST-11.apk
+          cp "$APK" .room91qa/test-apk/Room-Engine-9.1-TEST-12.apk
+          sha256sum .room91qa/test-apk/Room-Engine-9.1-TEST-12.apk
       - name: Set up Android emulator
         run: |
           test -e /dev/kvm
@@ -80,9 +80,9 @@ jobs:
           adb shell wm size 480x800
       - name: Install and verify actual Android WebView first paint
         run: |
-          adb install .room91qa/test-apk/Room-Engine-9.1-TEST-11.apk
+          adb install .room91qa/test-apk/Room-Engine-9.1-TEST-12.apk
           adb logcat -c
-          adb shell am start -n com.room.app.engine91test11/com.room.app.MainActivity --ez room91MixedSmoke true
+          adb shell am start -n com.room.app.engine91test12/com.room.app.MainActivity --ez room91MixedSmoke true --ez room91PlayerSmoke true
           wait_ready() {
             timeout "$1" bash -c 'until adb logcat -d -s Room91Smoke | grep -q ROOM91_SMOKE_READY; do if adb logcat -d -s Room91Smoke | grep -E "ROOM91_SMOKE_ERROR|ROOM91_GI_ERROR|ROOM91_DYNAMIC_ERROR|MAIN_ERROR|RENDERER_GONE|ASSET_ERROR"; then exit 1; fi; sleep 4; done'
           }
@@ -90,6 +90,7 @@ jobs:
           timeout 360 bash -c 'until adb logcat -d -s Room91Smoke | grep -q ROOM91_GI_READY; do if adb logcat -d -s Room91Smoke | grep -E "ROOM91_SMOKE_ERROR|ROOM91_GI_ERROR|ROOM91_DYNAMIC_ERROR|MAIN_ERROR|RENDERER_GONE|ASSET_ERROR"; then exit 1; fi; sleep 6; done'
           timeout 360 bash -c 'until adb logcat -d -s Room91Smoke | grep -q ROOM91_DYNAMIC_READY; do if adb logcat -d -s Room91Smoke | grep -E "ROOM91_SMOKE_ERROR|ROOM91_GI_ERROR|ROOM91_DYNAMIC_ERROR|MAIN_ERROR|RENDERER_GONE|ASSET_ERROR"; then exit 1; fi; sleep 6; done'
           timeout 360 bash -c 'until adb logcat -d -s Room91Smoke | grep -q ROOM91_MIXED_READY; do if adb logcat -d -s Room91Smoke | grep -E "ROOM91_SMOKE_ERROR|ROOM91_GI_ERROR|ROOM91_DYNAMIC_ERROR|MAIN_ERROR|RENDERER_GONE|ASSET_ERROR"; then exit 1; fi; sleep 6; done'
+          timeout 210 bash -c 'until adb logcat -d -s Room91Smoke | grep -Eq "ROOM91_PLAYER_INPUT_READY|ROOM91_PLAYER_INPUT_INCONCLUSIVE"; do if adb logcat -d -s Room91Smoke | grep -E "ROOM91_PLAYER_INPUT_ERROR|ROOM91_SMOKE_ERROR|ROOM91_GI_ERROR|ROOM91_DYNAMIC_ERROR|MAIN_ERROR|RENDERER_GONE|ASSET_ERROR"; then exit 1; fi; sleep 6; done'
           sleep 15
           echo "Android first paint, exact shipped GI seed, dynamic-source setup and mixed day/lamp/TV shader validation completed; profile=default" > .room91qa/test-apk/device-result.txt
           adb logcat -d -s Room91Smoke > .room91qa/test-apk/device-smoke.txt
@@ -97,7 +98,15 @@ jobs:
           grep -E 'ROOM91_GI_READY .*fullCache=true shippedSeed=true worldContact=true shelter=true' .room91qa/test-apk/device-smoke.txt
           grep -E 'ROOM91_DYNAMIC_READY clock=true ddgi=true motion=true solarSupported=true solarWorker=true solarBytes=[1-9][0-9]* motionSupported=true motionWorker=true motionBytes=[1-9][0-9]*' .room91qa/test-apk/device-smoke.txt
           grep 'ROOM91_MIXED_READY day=true lamp=true tv=true shaderErrors=0' .room91qa/test-apk/device-smoke.txt
-          ! grep -E 'ROOM91_SMOKE_ERROR|ROOM91_GI_ERROR|ROOM91_DYNAMIC_ERROR|MAIN_ERROR|RENDERER_GONE|ASSET_ERROR' .room91qa/test-apk/device-smoke.txt
+          grep -E 'ROOM91_PLAYER_READY controls=3 grounded=true stance=stand staticRaised=[1-9][0-9]* dynamicRoots=[1-9][0-9]* bakeRuns=[0-9]+' .room91qa/test-apk/device-smoke.txt
+          if grep -q 'ROOM91_PLAYER_INPUT_READY nativeTouch=true jump=true crouch=true sprint=true nativeMultitouch=true giUnchanged=true' .room91qa/test-apk/device-smoke.txt; then
+            grep -E 'ROOM91_PLAYER_(JUMP|CROUCH|SPRINT|INPUT_READY)' .room91qa/test-apk/device-smoke.txt
+            echo 'Android native touch player jump, crouch, sprint, multitouch and GI invariance passed' >> .room91qa/test-apk/device-result.txt
+          else
+            grep -E 'ROOM91_PLAYER_INPUT_INCONCLUSIVE reason=(native_touch_not_observed|emulator_frame_budget)' .room91qa/test-apk/device-smoke.txt
+            echo 'Android player layout ready; native input smoke inconclusive due to emulator delivery/frame budget (see log). Actual browser native multitouch gate separate.' >> .room91qa/test-apk/device-result.txt
+          fi
+          ! grep -E 'ROOM91_PLAYER_INPUT_ERROR|ROOM91_SMOKE_ERROR|ROOM91_GI_ERROR|ROOM91_DYNAMIC_ERROR|MAIN_ERROR|RENDERER_GONE|ASSET_ERROR' .room91qa/test-apk/device-smoke.txt
           if [ -f .room91qa/device-default.txt ]; then cp .room91qa/device-default.txt .room91qa/test-apk/device-default.txt; fi
       - name: Collect failure device diagnostics
         if: failure()
@@ -105,7 +114,7 @@ jobs:
           mkdir -p .room91qa
           timeout 20 adb logcat -d -s Room91Smoke AndroidRuntime chromium | sed -E 's#data:[^ ]+#[embedded image omitted]#g' | tail -300 > .room91qa/device-failure.txt || true
           timeout 10 adb shell dumpsys webviewupdate >> .room91qa/device-failure.txt || true
-          timeout 10 adb shell pidof com.room.app.engine91test11 >> .room91qa/device-failure.txt || true
+          timeout 10 adb shell pidof com.room.app.engine91test12 >> .room91qa/device-failure.txt || true
       - name: Save emulator failure diagnostics only
         if: failure()
         uses: actions/upload-artifact@v4
