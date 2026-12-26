@@ -34,7 +34,7 @@ window.roomDeviceQA136=async()=>{
   const forward=camera.getWorldDirection(new T.Vector3());forward.y=0;forward.normalize();let movedCamera=false;
   for(let i=0;i<12;i++){const p=camera.position.clone().addScaledVector(forward,-.025);refreshPlayerCollision132();if(!valid(p))break;aim(p,p.clone().add(forward),false);animate259(1/30);movedCamera=true;}
   for(let i=0;i<50;i++)animate259(1/30);
-  const delta=m.g.position.distanceTo(before),bounds=m.ob.slice(),outside=allowed259(m,3.8,3.8),stripDelta=devices135.strip.getWorldPosition(new T.Vector3()).distanceTo(strip);
+  const delta=m.g.position.distanceTo(before),bounds=m.ob.slice(),outside=allowed259(m,3.8,3.8),stripDelta=devices135.strip.getWorldPosition(new T.Vector3()).distanceTo(strip);capture(m.g===rack?'dryer-repositioned':'fan-base-repositioned');
   action341.click();const released=!held259;
   m.g.position.copy(before);syncMoverBounds135(m);m.g.updateWorldMatrix(true,true);
   return {key,movedCamera,delta,bounds,outsideRejected:!outside,released,stripDelta};
@@ -46,7 +46,7 @@ window.roomDeviceQA136=async()=>{
   try{
    requireAction('clock-keys',[clockKeyBatch551],1,'Выключить');
    capture('clock-on');action341.click();const level=clockLevel342,digits=cm.color.r;
-   const off=await settleClock();capture('clock-off');report.clock={level,digits,energy:off,flux:clockFlux91.value.length(),ok:level===0&&digits===0&&off<=.001&&clockFlux91.value.length()<=.002};
+   const off=await settleClock();capture('clock-off');report.clock={level,digits,energy:off,flux:Math.hypot(clockFlux91.value.r,clockFlux91.value.g,clockFlux91.value.b),ok:level===0&&digits===0&&off<=.001&&Math.hypot(clockFlux91.value.r,clockFlux91.value.g,clockFlux91.value.b)<=.002};
    requireAction('clock-keys',[clockKeyBatch551],1,'Включить');action341.click();
   }catch(e){report.failures.push('clock '+String(e));}
   try{
@@ -77,7 +77,7 @@ window.roomDeviceQA136=async()=>{
   }catch(e){report.failures.push('move '+String(e));held259=null;}
   for(const key of ['sofa','bed','chair']){
    try{
-    const before=state348(),pose=requireAction('sit-'+key,seats136[key]);action341.click();
+    const before=state348(),pose=requireAction('sit-'+key,key==='chair'?[...seats136.chair,seats136.garment]:seats136[key]);action341.click();
     const seated=!!player132.seat,height=camera.position.y;capture('seat-'+key);
     const stand=select341()?.key==='stand-seat';action341.click();const exited=!player132.seat,stable=state348()===before;
     report.seat.push({key,seated,height,stand,exited,stable,ok:seated&&height>.9&&height<1.6&&stand&&exited&&stable});
