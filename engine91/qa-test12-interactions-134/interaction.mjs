@@ -158,7 +158,7 @@ const browser=await chromium.launch({headless:true,args:['--no-sandbox','--disab
 const page=await browser.newPage({viewport:{width:720,height:480},deviceScaleFactor:1});
 const report={scope:'actual browser candidate interaction handlers and contextual switch UI; no screenshots or scene data exported',errors:[]};
 const clean=s=>String(s).replace(/data:[^\s]+/g,'[data omitted]').slice(0,500);
-let startupReject;const startupFailure=new Promise((_,reject)=>{startupReject=reject;});let startupWaiting=true;
+let startupReject;const startupFailure=new Promise((_,reject)=>{startupReject=reject;});startupFailure.catch(()=>{});let startupWaiting=true;
 page.on('pageerror',e=>{report.errors.push(clean(e.message));if(startupWaiting)startupReject(new Error('Actual page startup error: '+clean(e.message)));});
 await page.addInitScript(s=>localStorage.setItem('room.graphics610',JSON.stringify(s)),settings);
 await page.route('**/*',r=>r.request().url().startsWith(base)||r.request().url().startsWith('data:')||r.request().url().startsWith('blob:')?r.continue():r.abort());
