@@ -40,3 +40,5 @@ jobs:
           path: .room91qa/reflection139-report.json
           include-hidden-files: true
           retention-days: 7
+
+# Retry exact candidate with corrected diagnostic control.
