@@ -1,1 +1,1 @@
-retry exact same candidate after QA-only anchor removal; no quality change
+corrected QA harness current commit17dd84 and exact source unchanged; actual selective reuse
