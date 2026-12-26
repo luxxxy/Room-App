@@ -1,0 +1,39 @@
+name: Stage78 combined render batches numeric
+on:
+  push:
+    branches: [qa/radiance-stage78-batches]
+    paths: [.github/workflows/stage78-batches.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/qa/radiance-stage78-batches'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rehydrate exact candidate
+        run: |
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0
+          bash engine91/ci/prepare_qa.sh
+          echo '388ad62e10602f3a628639574e6a83d4d03f676815a0b27a56aa6e27d0437220  .room91qa/candidate/room.html' | sha256sum -c
+      - name: Actual renderer, fresh GI and matched batching
+        run: |
+          pip install playwright==1.62.0 pillow
+          python -m playwright install --with-deps chromium
+          python -u engine91/ci/stage78-batches-qa.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage78-batches-numeric-${{ github.sha }}
+          path: .room91qa/main-batching-report.json
+          include-hidden-files: true
+          retention-days: 7
