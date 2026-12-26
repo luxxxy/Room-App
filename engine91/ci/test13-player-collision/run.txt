@@ -1,1 +1,1 @@
-stage75 exact collision verification
+exact collision verification v2, module yaw helper
