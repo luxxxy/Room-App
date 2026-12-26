@@ -1,1 +1,1 @@
-stage32 928580d54c6066678319bab4d93999cfd76cac43777c3eb2a5e6010dead7fc02; complete dresser collision, speaker driver, bed UVs, door apertures and sofa drape.
+stage34 exact 6419ab6b2591a6c869c938a6e52a2e5fd667c76700d48f494c09a09d89adaba4; actual collisions, bedlinen, knit texture, real grille, sofa construction.
