@@ -51,10 +51,10 @@ window.roomGeometryQA105={
      const p=polygon(doorPanels[i]);
      for(let j=0;j<ward.length;j++)if(j!==i){const overlap=penetration(p,polygon(doorPanels[j]));if(overlap>maxPenetration){maxPenetration=overlap;at=n/36;}}
     }
-    ward[i].g.rotation.y=original[i];scene.updateMatrixWorld(true);doorSweep.push({door:i+1,maxPenetration,at,ok:maxPenetration<=.012});
+    ward[i].g.rotation.y=original[i];scene.updateMatrixWorld(true);doorSweep.push({door:i+1,maxPenetration,at,ok:maxPenetration<=.003});
    }}finally{ward.forEach((f,i)=>f.g.rotation.y=original[i]);scene.updateMatrixWorld(true);}
   }
-  const geometryOk=drawer.length===4&&ward.length===3&&fronts.every(f=>f.handles===2)&&gaps.every(v=>v>0.001)&&arm.length===2&&pillow.length===2&&arm.every(x=>x.receive&&x.cast)&&pillow.every(x=>x.receive&&x.cast)&&duvet?.bounds?.min[1]<.20&&mattress&&duvet.bounds.max[0]>mattress.bounds.max[0]+.03&&pillow.every(x=>x.bounds.min[1]<mattress.bounds.max[1]+.045)&&extras.includes('Dresser loose charging cable')&&extras.includes('Dresser tapered printed laundry container')&&scene.children.filter(x=>x.name==='Wardrobe jointed crown').length===3&&motion.every(x=>x.ok)&&doorSweep.length===3&&doorSweep.every(x=>x.ok)&&state348()===snapshot;
+  const geometryOk=drawer.length===4&&ward.length===3&&fronts.every(f=>f.handles===2)&&gaps.every(v=>v>0.001)&&arm.length===2&&pillow.length===1&&arm.every(x=>x.receive&&x.cast)&&pillow.every(x=>x.receive&&x.cast)&&duvet?.bounds?.min[1]<.20&&mattress&&duvet.bounds.max[0]>mattress.bounds.max[0]+.03&&pillow.every(x=>x.bounds.min[1]<mattress.bounds.max[1]+.045)&&extras.includes('Dresser loose charging cable')&&extras.includes('Dresser tapered printed laundry container')&&scene.children.filter(x=>x.name==='Wardrobe jointed crown').length===3&&motion.every(x=>x.ok)&&doorSweep.length===3&&doorSweep.every(x=>x.ok)&&state348()===snapshot;
   return {drawerCount:drawer.length,wardrobeDoors:ward.length,fronts,gaps,bed:named,extras,motion,doorSweep,restored:state348()===snapshot,signature:daylightState832().split('|')[0],geometryOk:!!geometryOk};
  },
  neutralView(subject){
