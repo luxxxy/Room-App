@@ -253,6 +253,15 @@ for(const version of versions){
  console.log(JSON.stringify({version,ok:report.ok,sourceAuditPass:report.sourceAuditPass,plainAuditPass:report.plainAuditPass,wholeSceneShadowPass:report.wholeSceneShadowPass,sourceFailure:report.sourceAudit?.failure,firstPaintMs:report.firstPaintMs,bakeCompleted:report.bakeCompleted,errors:errors.slice(0,12),shaderErrors:report.final?.gpu?.shaderErrors,roomMeshes:report.initial?.mesh,rackCasters:report.initial?.rackCasters,viewPerf:report.views.map(v=>[v.name,v.status.perf?.fps])}));
  results.push(report);await context.close();
 }
+let mobilePost=null;
+if(Number(candidateStage.replace('stage',''))>=17){
+ const c=await browser.newContext({viewport:{width:720,height:480},deviceScaleFactor:2,isMobile:true,hasTouch:true});const page=await c.newPage(),errors=[];page.on('pageerror',e=>errors.push(clean(e.message)));page.on('console',m=>{if(m.type()==='error')errors.push(clean(m.text()));});
+ try{await page.addInitScript(s=>localStorage.setItem('room.graphics610',JSON.stringify(s)),settings);await page.route('**/*',r=>r.request().url().startsWith(base)||r.request().url().startsWith('data:')||r.request().url().startsWith('blob:')?r.continue():r.abort());await page.goto(base+'/candidate/qa.html',{waitUntil:'domcontentloaded',timeout:60000});
+  await page.waitForFunction(()=>window.roomRenderPasses894?.hdr&&window.roomRenderPasses894.outputRatio>window.roomRenderPasses894.ratio,null,{timeout:150000});
+  const st=await page.evaluate(()=>window.roomCI91.status());mobilePost={sceneRatio:st.passes?.ratio,outputRatio:st.passes?.outputRatio,hdr:st.passes?.hdr,gpu:st.gpu,errors,ok:st.passes?.hdr===true&&Math.abs(st.passes.ratio-.5)<.001&&Math.abs(st.passes.outputRatio-.75)<.001&&st.gpu?.shaderErrors===0&&!st.gpu?.contextLost&&!errors.length};
+ }catch(e){mobilePost={ok:false,failure:clean(e.message),errors};}finally{await c.close();}
+ console.log(JSON.stringify({mobilePost}));
+}
 await browser.close();await new Promise(r=>server.close(r));
-await fs.writeFile(path.join(root,'report.json'),JSON.stringify({candidateStage,baselineStage:Number(candidateStage.replace('stage',''))>=13?'stage12':'9.0',versions,scope:'Desktop Chromium software Vulkan/SwiftShader; reduced fixed QA settings, not physical Android FPS',results},null,2));
-if(results.some(r=>!r.ok||!r.bakeCompleted||(r.version==="candidate"&&Number(candidateStage.replace("stage",""))>=14&&(!r.sourceAuditPass||!r.plainAuditPass||(Number(candidateStage.replace("stage",""))>=16&&(!r.wholeSceneShadowPass||r.final?.pointKernel!==true)))))||(Number(candidateStage.replace("stage",""))>=5&&results.find(r=>r.version==="candidate")?.warmCachePass!==true))process.exitCode=1;
+await fs.writeFile(path.join(root,'report.json'),JSON.stringify({candidateStage,baselineStage:Number(candidateStage.replace('stage',''))>=13?'stage12':'9.0',versions,mobilePost,scope:'Desktop Chromium software Vulkan/SwiftShader; reduced fixed QA settings, not physical Android FPS',results},null,2));
+if((Number(candidateStage.replace("stage",""))>=17&&mobilePost?.ok!==true)||results.some(r=>!r.ok||!r.bakeCompleted||(r.version==="candidate"&&Number(candidateStage.replace("stage",""))>=14&&(!r.sourceAuditPass||!r.plainAuditPass||(Number(candidateStage.replace("stage",""))>=16&&(!r.wholeSceneShadowPass||r.final?.pointKernel!==true)))))||(Number(candidateStage.replace("stage",""))>=5&&results.find(r=>r.version==="candidate")?.warmCachePass!==true))process.exitCode=1;
