@@ -1,2 +1,2 @@
-candidate-only stage25 photo furniture geometry; repeat real source, shadow, mobile, GI, draw calls, exact instancing, projection and continuity gates; no release
-2026-12-26T08:18Z
+candidate-only stage27 exact 02a61562abd98ead7edd4b06b5697e706504db41a2883cd5615dd5773ded72b8; full lighting/engine regression for final geometry candidate, no release
+2026-12-26T08:35Z
