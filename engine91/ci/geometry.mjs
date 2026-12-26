@@ -1,4 +1,4 @@
-/** Compare real authored furniture geometry against exact TEST3 parent.
+/** Compare real authored furniture geometry against exact TEST5 parent.
  * Artifacts are isolated untextured neutral meshes, never a room photo or
  * textured scene. Actual application startup and interactive joints tested. */
 import fs from 'node:fs/promises';
@@ -54,15 +54,31 @@ window.roomGeometryQA105={
     ward[i].g.rotation.y=original[i];scene.updateMatrixWorld(true);doorSweep.push({door:i+1,maxPenetration,at,ok:maxPenetration<=.003});
    }}finally{ward.forEach((f,i)=>f.g.rotation.y=original[i]);scene.updateMatrixWorld(true);}
   }
-  const geometryOk=drawer.length===4&&ward.length===3&&fronts.every(f=>f.handles===2)&&gaps.every(v=>v>0.001)&&arm.length===2&&pillow.length===1&&arm.every(x=>x.receive&&x.cast)&&pillow.every(x=>x.receive&&x.cast)&&duvet?.bounds?.min[1]<.20&&mattress&&duvet.bounds.max[0]>mattress.bounds.max[0]+.03&&pillow.every(x=>x.bounds.min[1]<mattress.bounds.max[1]+.045)&&extras.includes('Dresser loose charging cable')&&extras.includes('Dresser tapered printed laundry container')&&scene.children.filter(x=>x.name==='Wardrobe jointed crown').length===3&&motion.every(x=>x.ok)&&doorSweep.length===3&&doorSweep.every(x=>x.ok)&&state348()===snapshot;
-  return {drawerCount:drawer.length,wardrobeDoors:ward.length,fronts,gaps,bed:named,extras,motion,doorSweep,restored:state348()===snapshot,signature:daylightState832().split('|')[0],geometryOk:!!geometryOk};
+  const all=[];scene.traverseVisible(o=>{if(o.isMesh&&o.name)all.push(o);});
+  const find=name=>all.find(o=>o.name===name),select=name=>all.filter(o=>o.name===name);
+  const actualSpeaker=find('Dresser rounded speaker cabinet'),actualDriver=find('Dresser round recessed speaker driver'),actualTote=find('Dresser curved printed laundry container'),actualToteBottom=find('Dresser laundry container bottom'),wrapped=select('Dresser small black wrapped item'),actualBedSheet=find('Bed floral upper sheet');
+  function overlap(a,b){if(!a||!b)return null;const p=box(a),q=box(b);const span=p.min.map((x,i)=>Math.min(p.max[i],q.max[i])-Math.max(x,q.min[i]));return Math.max(0,Math.min(...span));}
+  const collisionPairs=[];for(const w of wrapped)if(actualSpeaker)collisionPairs.push({a:w.name,b:actualSpeaker.name,penetration:overlap(w,actualSpeaker)});for(let i=0;i<wrapped.length;i++)for(let j=i+1;j<wrapped.length;j++)collisionPairs.push({a:wrapped[i].name,b:wrapped[j].name,penetration:overlap(wrapped[i],wrapped[j])});
+  const roundBounds=actualDriver?box(actualDriver):null,roundAspect=roundBounds?(roundBounds.max[0]-roundBounds.min[0])/(roundBounds.max[1]-roundBounds.min[1]):null;
+  const toteGap=actualTote&&actualSpeaker&&actualToteBottom?box(actualToteBottom).min[1]-box(actualSpeaker).max[1]:null;
+  const sheetMap=actualBedSheet?.material?.map,repeat=sheetMap?.repeat?.toArray(),texelAspect=repeat?(repeat[0]/repeat[1])*(440/135)/((.69*1.35)/(.68*1.10)):null;
+  const doorGlass=select('Entry door recessed frosted strip'),doorPanels109=select('Entry door horizontal wood panel'),doorKnobs=select('Entry door round chrome knob');
+  // In local coordinates, check the frosted strip apertures have no full
+  // thickness opaque slab behind: actual ray sees only thin glass thickness.
+  const aperture=[];if(doorGlass.length===5){const ray=new T.Raycaster();for(const o of doorGlass){const y=o.position.y;const origin=new T.Vector3(.425,y,.18).applyMatrix4(door.matrixWorld);const direction=new T.Vector3(0,0,-1).transformDirection(door.matrixWorld);ray.set(origin,direction);const h=ray.intersectObjects(door.children,true);aperture.push({y,first:h[0]?.object.name,localDepth:h.length?door.worldToLocal(h[0].point.clone()).z:null,opaque:h.filter(t=>t.object.name==='Entry door horizontal wood panel'||t.object.name==='Entry door vertical stile').length});}}
+  const sofaPillows=select('Big sofa upper-back decorative pillow'),sofaBack=find('Big sofa upholstered backrest'),sofaBlanket=find('Big sofa naturally folded blanket'),sofaCover=find('Big sofa continuous floral seat cover'),sofaBackCover=find('Big sofa draped floral back cover');
+  const pillowContacts=sofaBack?sofaPillows.map(p=>({p:box(p),back:box(sofaBack),bottomGap:box(p).min[1]-box(sofaBack).max[1]})):[];
+  const referenceChecks={collisionPairs,roundAspect,toteGap,texelAspect,aperture,doorPanels:doorPanels109.length,doorKnobs:doorKnobs.length,sofaPillows:sofaPillows.length,pillowContacts,sofaCover:!!sofaCover,sofaBackCover:!!sofaBackCover,sofaBlanket:!!sofaBlanket};
+  const referenceOk=wrapped.length===3&&roundAspect!==null&&Math.abs(roundAspect-1)<.01&&toteGap!==null&&Math.abs(toteGap)<.006&&collisionPairs.every(p=>p.penetration<.003)&&texelAspect!==null&&Math.abs(texelAspect-1)<.02&&doorGlass.length===5&&doorPanels109.length>=8&&doorKnobs.length===2&&aperture.every(a=>a.first==='Entry door recessed frosted strip'&&Math.abs(a.localDepth)<.007&&a.opaque===0)&&sofaPillows.length===2&&pillowContacts.every(p=>p.bottomGap<.015&&p.bottomGap>-.12)&&!!sofaCover&&!!sofaBackCover&&!!sofaBlanket;
+  const geometryOk=drawer.length===4&&ward.length===3&&fronts.every(f=>f.handles===2)&&gaps.every(v=>v>0.001)&&arm.length===2&&pillow.length===1&&arm.every(x=>x.receive&&x.cast)&&pillow.every(x=>x.receive&&x.cast)&&duvet?.bounds?.min[1]<.20&&mattress&&duvet.bounds.max[0]>mattress.bounds.max[0]+.03&&pillow.every(x=>x.bounds.min[1]<mattress.bounds.max[1]+.045)&&extras.includes('Dresser loose charging cable')&&extras.includes('Dresser curved printed laundry container')&&scene.children.filter(x=>x.name==='Wardrobe jointed crown').length===3&&motion.every(x=>x.ok)&&doorSweep.length===3&&doorSweep.every(x=>x.ok)&&state348()===snapshot;
+  return {drawerCount:drawer.length,wardrobeDoors:ward.length,fronts,gaps,bed:named,extras,motion,doorSweep,restored:state348()===snapshot,signature:daylightState832().split('|')[0],geometryOk:!!geometryOk,referenceChecks,referenceOk};
  },
  neutralView(subject){
   const scene2=new T.Scene();scene2.background=new T.Color(.48,.48,.48);
   const mats=new Map(),copy=[];
   scene.updateMatrixWorld(true);
   const ward=furniture34.filter(f=>f.label==='Шкаф').map(f=>f.g.parent);
-  const roots=subject==='bed'?scene.children.filter(o=>o.userData.referenceFurniture105==='bed'):subject==='dresser'?[dresser]:[...ward,...scene.children.filter(o=>o.name==='Wardrobe jointed crown')];
+  const roots=subject==='bed'?scene.children.filter(o=>o.userData.referenceFurniture105==='bed'):subject==='dresser'?[dresser]:subject==='door'?[door,jamb377]:subject==='sofa'?scene.children.filter(o=>o.userData.referenceFurniture105==='sofa'):[...ward,...scene.children.filter(o=>o.name==='Wardrobe jointed crown')];
   for(const root of roots)root.traverseVisible(o=>{
    if(!o.isMesh||o.isReflector||!o.material||!o.geometry?.attributes.position)return;
    const source=Array.isArray(o.material)?o.material[0]:o.material;
@@ -75,7 +91,7 @@ window.roomGeometryQA105={
   const lamp=new T.DirectionalLight(0xffffff,3.0);lamp.position.set(-2,4,3);scene2.add(lamp,new T.HemisphereLight(0xffffff,0x444444,1.8));
   const box=new T.Box3();scene2.updateMatrixWorld(true);for(const o of copy)box.expandByObject(o);
   const center=box.getCenter(new T.Vector3()),size=box.getSize(new T.Vector3()),d=Math.max(size.x,size.y,size.z);
-  const direction=subject==='bed'?new T.Vector3(1,.70,1):subject==='dresser'?new T.Vector3(.08,.14,-1):new T.Vector3(-1,.11,-1);
+  const direction=subject==='bed'?new T.Vector3(1,.70,1):subject==='dresser'?new T.Vector3(.08,.14,-1):subject==='door'?new T.Vector3(1,.01,0):subject==='sofa'?new T.Vector3(1,.36,.25):new T.Vector3(-1,.11,-1);
   const width=512,height=512,cam=new T.PerspectiveCamera(42,1,.04,35);cam.position.copy(center).addScaledVector(direction.normalize(),d*1.95);cam.lookAt(center);cam.updateMatrixWorld(true);
   const target=new T.WebGLRenderTarget(width,height,{minFilter:T.NearestFilter,magFilter:T.NearestFilter});
   target.texture.colorSpace=T.SRGBColorSpace;
@@ -93,14 +109,9 @@ window.roomGeometryQA105={
  }
 };
 `;
-await fs.copyFile(path.join(qa,'stage24','room.html'),path.join(qa,'baseline','room.html'));
+await fs.copyFile(path.join(qa,'stage28','room.html'),path.join(qa,'baseline','room.html'));
 for(const version of ['baseline','candidate']){
  const p=path.join(qa,version,'room.html');let s=await fs.readFile(p,'utf8');
- if(version==='baseline'){
-  const anchor=';for(const o of scene.children.slice(first)){o.position.x=o.position.x*1.35-0.18;';
-  if(s.split(anchor).length!==2)throw Error('Missing unique baseline bed hook');
-  s=s.replace(anchor,';for(const o of scene.children.slice(first)){o.userData.referenceFurniture105="bed";o.position.x=o.position.x*1.35-0.18;');
- }
  const anchor='start277().catch(e=>';
  if(s.split(anchor).length!==2)throw Error('Missing unique startup hook');
  await fs.writeFile(path.join(qa,version,'geometry-qa.html'),s.replace(anchor,hook+'\n'+anchor));
@@ -125,14 +136,14 @@ try{
    const started=performance.now();await page.goto(base+'/'+version+'/geometry-qa.html',{waitUntil:'domcontentloaded',timeout:60000});
    await page.waitForFunction(()=>window.roomGeometryQA105&&window.roomRenderPasses894&&[...document.querySelectorAll('canvas')].some(c=>c.style.visibility==='visible'),null,{timeout:180000});
    const inspection=await page.evaluate(()=>window.roomGeometryQA105.inspect()),views={};
-   for(const subject of ['bed','dresser','wardrobe']){
+   for(const subject of (version==='baseline'?['bed','dresser','wardrobe','door']:['bed','dresser','wardrobe','door','sofa'])){
     const v=await page.evaluate(s=>window.roomGeometryQA105.neutralView(s),subject);
     await fs.writeFile(path.join(dest,version+'-'+subject+'.png'),Buffer.from(v.png,'base64'));
     delete v.png;views[subject]=v;
    }
    const gpu=await page.evaluate(()=>window.roomGPUHealth42?.());
-   const row={version,elapsedMs:Math.round(performance.now()-started),inspection,views,gpu,errors,ok:!errors.length&&gpu?.shaderErrors===0&&Object.values(views).every(x=>x.coverage>1000&&x.meshes>0)&&(version==='baseline'||inspection.geometryOk)};
-   result.versions.push(row);console.log(JSON.stringify({version,ok:row.ok,drawers:inspection.drawerCount,handles:inspection.fronts.map(x=>x.handles),wardrobeDoors:inspection.wardrobeDoors,gaps:inspection.gaps,geometryOk:inspection.geometryOk,gpu,errors}));
+   const row={version,elapsedMs:Math.round(performance.now()-started),inspection,views,gpu,errors,ok:!errors.length&&gpu?.shaderErrors===0&&Object.values(views).every(x=>x.coverage>1000&&x.meshes>0)&&(version==='baseline'||(inspection.geometryOk&&inspection.referenceOk))};
+   result.versions.push(row);console.log(JSON.stringify({version,ok:row.ok,drawers:inspection.drawerCount,handles:inspection.fronts.map(x=>x.handles),wardrobeDoors:inspection.wardrobeDoors,gaps:inspection.gaps,geometryOk:inspection.geometryOk,referenceOk:inspection.referenceOk,referenceChecks:inspection.referenceChecks,gpu,errors}));
   }finally{await context.close();}
  }
  result.ok=result.versions.length===2&&result.versions.every(r=>r.ok);
