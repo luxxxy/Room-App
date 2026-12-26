@@ -1,7 +1,7 @@
 name: Room Engine TEST13 isolated physics extra props
 on:
   push:
-    branches: ['qa/test13-physics-props-145-v2']
+    branches: ['qa/test13-physics-props-145-drop']
     paths: ['.github/workflows/qa-test13-physics-props-145.yml','engine91/qa-test13-physics-props-145/**']
 permissions:
   contents: read
@@ -70,7 +70,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: room91-test13-physics-props-145-${{ github.sha }}
+          name: room91-test13-physics-props-145-drop-${{ github.sha }}
           path: |
             .room91qa/interaction-report.json
             .room91qa/interaction-export/*.cms
