@@ -1,2 +1,2 @@
-candidate-only stage21: keep verified stage18 source and interaction foundation; finish daylight-only thin bars, real depth reuse with motion invalidation, faster exact GI visibility transfer
-2026-12-26T06:50Z
+candidate-only stage22: three physical shadow-aware pane samples, rear receiver thin bars at oblique window light, depth miss counter race fixed
+2026-12-26T07:01Z
