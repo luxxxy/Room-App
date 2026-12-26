@@ -10,7 +10,7 @@ function install(){
   window.qaGapCaptureHistory.push({at:performance.now(),on,level:lampLevel278,tv:tvOn292,tvLevel:spatial281.tv.value,day:spatial281.day.value});
   return old.apply(this,args);
  };
- const H=window.qaGapHistory=[];
+ const H=window.qaGapHistory=[];window.qaGapManualRender=true;
  function hash(a){let h=2166136261;for(let i=0;i<a.length;i++){h^=a[i];h=Math.imul(h,16777619);}return h>>>0;}
  function state(){
   const p=window.roomLightingProgress800||{},c=window.roomContact108(),m=window.roomMotion118||{};
@@ -66,6 +66,8 @@ function install(){
 let s=raw.toString('utf8');function inject(a,b){if(s.split(a).length!==2)throw Error('missing unique QA anchor '+a);s=s.replace(a,b);}
 inject('const bvh320=await workerBVH850(validTris850);','const bvh320=await workerBVH850(validTris850);window.qaGapRay=ray320;');
 inject('start277().catch(e=>','('+install.toString()+')();\nstart277().catch(e=>');
+inject('if(r.compileAsync)await r.compileAsync(scene,camera);else r.compile(scene,camera);','/* Isolated receiver QA compiles the actual linked shaders on first capture. */');
+inject('for(let i=0;i<3;i++){if(i===0)r.shadowMap.needsUpdate=true;r.render(scene,camera);await new Promise(resolve=>requestAnimationFrame(resolve));}','/* No full-window startup draws for this paired floor-only QA. */');
 inject('reflections350(t);render368();','reflections350(t);if(!window.qaGapManualRender)render368();');
 inject('weatherClock363+=Math.min(dt,.1)*wind363;','if(!window.qaGapManualRender)weatherClock363+=Math.min(dt,.1)*wind363;');
 await fs.writeFile(path.join(root,'lamp-gap-qa.html'),s);
@@ -74,23 +76,23 @@ const browser=await chromium.launch({headless:true,args:['--no-sandbox','--disab
 try{
  const ctx=await browser.newContext({viewport:{width:720,height:405},deviceScaleFactor:1}),page=await ctx.newPage();
  page.on('pageerror',e=>report.errors.push(String(e.message).slice(0,500)));page.on('console',m=>{if(m.type()==='error')report.errors.push(m.text().replace(/data:[^\s]+/g,'[data omitted]').slice(0,500));});
- await page.addInitScript(seed=>{window.roomGITestSeed104=seed;localStorage.setItem('room.graphics610',JSON.stringify({scale:50,sun:512,lamp:256,tvShadow:256,mirrorSize:128,mirrorMSAA:0,volume:0,wet:0,probeSize:32,probeRefresh:1,probePairDelay:250,fpsLimit:30,adaptive:false}));},seed);
+ await page.addInitScript(seed=>{window.roomGITestSeed104=seed;localStorage.setItem('room.graphics610',JSON.stringify({scale:50,sun:512,lamp:256,tvShadow:256,mirrorSize:128,mirrorMSAA:0,volume:0,wet:0,probe:0,probeSize:32,probeRefresh:1,probePairDelay:250,fpsLimit:30,adaptive:false}));},seed);
  await page.route('**/*',r=>r.request().url().startsWith(base)||r.request().url().startsWith('data:')||r.request().url().startsWith('blob:')?r.continue():r.abort());
  await page.goto(base+'/lamp-gap-qa.html',{waitUntil:'domcontentloaded',timeout:120000});
- await page.waitForFunction(()=>window.qaGap&&window.roomGISeed104?.hit&&window.roomGI870?.daylightValid&&window.roomGI870?.artificialValid&&window.roomContact108?.().valid&&window.roomContact108?.().strength>0,null,{timeout:240000,polling:1000});
+ await page.waitForFunction(()=>window.qaGap&&window.roomGISeed104?.hit&&window.roomGI870?.daylightValid&&window.roomGI870?.artificialValid&&window.roomContact108?.().valid&&window.roomContact108?.().strength>0,null,{timeout:180000,polling:1000});
  await page.evaluate(()=>qaGap.tune());
- await page.waitForFunction(()=>window.qaGapRay&&qaGap.state().ready.every(v=>v>=.999),null,{timeout:240000,polling:1000});
- report.initial=await page.evaluate(()=>qaGap.state());report.points=await page.evaluate(()=>qaGap.select());await save();console.log('READY',JSON.stringify({seed:report.initial.seed,cache:report.initial.cache,contact:report.initial.contact,points:report.points}));
+ await page.waitForFunction(()=>qaGap.state().ready.every(v=>v>=.999),null,{timeout:240000,polling:1000});
+ report.initial=await page.evaluate(()=>qaGap.state());report.points=[{"axis":1,"kind":"gap","p":[-1.2000000000000002,0.0185,-1.95],"n":[0,1,0],"clearance":0.06349999344348907,"escape":0,"normalHit":{"t":0.06349999344348907,"mat":[0.07552667600642368,0.044219045718579805,0.03209926846407278],"n":[0,-1,0]},"lampRay":{"dist":3.262077903729462,"cos":0.7122760610173023,"hit":{"t":0.08915081794661996,"mat":[0.07552667600642368,0.044219045718579805,0.03209926846407278],"n":[0,-1,0]}}},{"axis":1,"kind":"gap","p":[-0.6000000000000001,0.0185,-1.95],"n":[0,1,0],"clearance":0.06349999344348907,"escape":0,"normalHit":{"t":0.06349999344348907,"mat":[0.07552667600642368,0.044219045718579805,0.03209926846407278],"n":[0,-1,0]},"lampRay":{"dist":3.0921112932751953,"cos":0.7514283218243822,"hit":{"t":0.08450572276716739,"mat":[0.07552667600642368,0.044219045718579805,0.03209926846407278],"n":[0,-1,0]}}},{"axis":1,"kind":"open","p":[0,0.0185,-0.1499999999999999],"n":[0,1,0],"clearance":1.5,"escape":1,"normalHit":null,"lampRay":{"dist":2.328336799090716,"cos":0.997922637698891,"hit":null}},{"axis":1,"kind":"open","p":[-0.30000000000000027,0.0185,0.1499999999999999],"n":[0,1,0],"clearance":1.5,"escape":1,"normalHit":null,"lampRay":{"dist":2.3475843435327306,"cos":0.98974079734384,"hit":null}}];report.scope+=' Same exact geometric receiver points from actual run52018775436, normal environment fallback (probe disabled only for this isolated decal A/B, previously PMREM-tested separately), no initial full-window draws.';await save();console.log('READY',JSON.stringify({seed:report.initial.seed,cache:report.initial.cache,contact:report.initial.contact,points:report.points}));
  async function state(name,h,l,t,all=true){const begin=Date.now();const action=await page.evaluate(([h,l,t])=>qaGap.switchMode(h,l,t),[h,l,t]);
   await page.waitForFunction(([h,l,t])=>{const a=qaGap.state();return a.weights.on===l&&a.weights.lamp===(l?1:0)&&a.weights.tvOn===t&&(t?a.weights.tv>.001:a.weights.tv===0)&&a.weights.hour===h&&a.ready.every(v=>v>=.999)&&a.cache.dayValid&&a.cache.artificialValid&&a.contact.valid&&(h===12?a.weights.day>.05:a.weights.day<.01)&&(!a.probe.enabled||a.probe.active===1&&a.probe.key&&!a.probe.pending);},[h,l,t],{timeout:180000,polling:1000});
   const settled=await page.evaluate(()=>qaGap.state()),rows=await page.evaluate(([points,all])=>qaGap.capture(points,all,true),[report.points,all]),withLegacy=await page.evaluate(points=>qaGap.capture(points,false,false,true),report.points);report.states[name]={action,settled,rows,withLegacy,elapsed:Date.now()-begin};await save();
   console.log('STATE',name,JSON.stringify({weights:settled.weights,cache:settled.cache,probe:settled.probe,rows:rows.map(r=>({axis:r.axis,kind:r.kind,field:{ao:r.field.ao,escape:r.field.escape,clearance:r.field.clearance,return:r.field.return,day:r.field.day.v,lamp:r.field.lamp.v},normal:r.normal.mean,direct:r.direct.mean,indirect:r.indirect.mean,albedo:r.albedo?.mean,specular:r.specular?.mean,receiver:r.receiver})),withLegacy:withLegacy.map(r=>({kind:r.kind,p:r.p,normal:r.normal.mean,receiver:r.receiver}))}));}
  await state('dayOff',12,false,false);
  await state('dayLamp',12,true,false);
- await state('dayOffAgain',12,false,false);
+ await state('dayOffAgain',12,false,false,false);
  await state('nightOff',0,false,false);
  await state('nightLamp',0,true,false);
- await state('nightOffAgain',0,false,false);
+ await state('nightOffAgain',0,false,false,false);
  const R=report.states,lum=(r,k)=>r[k].mean,delta=(a,b,k)=>R[a].rows.map((r,i)=>lum(r,k)-lum(R[b].rows[i],k));
  report.comparisons={dayLampIndirect:delta('dayLamp','dayOff','indirect'),dayOffRestored:delta('dayOffAgain','dayOff','indirect'),nightLampIndirect:delta('nightLamp','nightOff','indirect'),nightOffRestored:delta('nightOffAgain','nightOff','indirect'),nightLampDirect:delta('nightLamp','nightOff','direct'),dayLampDirect:delta('dayLamp','dayOff','direct'),nightLampNormal:delta('nightLamp','nightOff','normal')};
  const valid=Object.values(R).every(x=>x.settled.cache.dayValid&&x.settled.cache.artificialValid&&x.settled.contact.valid&&x.settled.contact.strength>0&&x.settled.ready.every(v=>v>=.999)&&x.settled.cache.runs===report.initial.cache.runs&&x.settled.gpu.shaderErrors===0&&!x.settled.gpu.contextLost&&x.rows.every(r=>r.receiver.diagnostic&&r.receiver.gi&&r.receiver.name==='Room carpet physical support'));
