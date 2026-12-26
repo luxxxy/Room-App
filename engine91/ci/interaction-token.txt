@@ -1,1 +1,1 @@
-stage30 candidate 019b28cf2a178d74740713235e7f363a1a4ba3c66ff9cf2a3197ab2860ed220d; real mobile controls, real door motion, lighting, room contact camera invariance and geometry invalidation.
+stage31 candidate 13298f57868c12c3ba2a0b59ec040da861cc83795c605c5c5e956338f00450af; real mobile controls, real door motion, lighting, room contact camera invariance and geometry invalidation.
