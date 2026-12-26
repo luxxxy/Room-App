@@ -13,9 +13,9 @@ source=raw.decode()
 hook=r'''
 window.qaFixedWeather129=true;
 window.qaStability129=(()=>{
- const W=480,H=270;let prior=null,baseline=null,region=null,exposure=null;
+ const W=320,H=180;let prior=null,baseline=null,region=null,exposure=null;
  const cam=new T.PerspectiveCamera(60,W/H,.035,30);cam.position.set(-.25,1.50,1.15);cam.lookAt(new T.Vector3(.9,.65,.3));cam.updateMatrixWorld(true);
- const rois={bed:[12,90,90,130],window:[0,65,0,40],carpet:[0,70,180,250],wall:[380,450,0,35],cabinet:[155,200,12,55]};
+ const rois={bed:[8,60,60,86],window:[0,43,0,26],carpet:[0,46,120,166],wall:[253,300,0,23],cabinet:[103,133,8,36]};
  function status(){const direction=day.getWorldPosition(new T.Vector3()).sub(day.target.getWorldPosition(new T.Vector3())).normalize(),key=state348()+'|'+curtain.opacity;
  return {hour:hour361,season:season362,auto:auto361,weather:weather363,weatherClock:weatherClock363,cover:cover363,cloud:cloud362,fog:fog364,sky:skyPower,skyColor:skyColor.toArray(),skyIndex,dayWeight:spatial281.day.value,sun:day.intensity,sunDirection:direction.toArray(),sunColor:day.color.toArray(),lamp:light.intensity,on,lampLevel:lampLevel278,lampWeight:spatial281.lampGI.value,tvWeight:spatial281.tvGI.value,clock:clockLight324.intensity,envLevel:envLevel278,indicator:document.querySelector('#lightProgress800')?.textContent,tv:tvOn292,moon:moonLight371.intensity,window:window.roomDayShadow89,solar:{worker:!!solar118.worker,pending:!!solar118.pending,match:solar118.readyKey===key,blend:!!solar118.blend,dir:solar118.dir?.toArray(),flux:solarFlux118.value.toArray(),field:window.roomSolar118},probe:{enabled:gfx610.probe,active:probeActive355.value,blend:probeBlend356.value,pending:!!pending356,keyMatch:key350.startsWith(signature348+'|'),id:scene.environment?.uuid,secondary:probeSecond356.value?.uuid,local:lighting278.localProbe354===true},exposure:r.toneMappingExposure,meterGain:meterGain331,dayReady:daylightReady832.value,lampReady:lampReady374.value,tvReady:tvReady840.value,blendTarget:!!blendTarget360,gi:window.roomGICacheAudit64(),contact:window.roomContact108(),progress:window.roomLightingProgress800,ddgi:window.roomDDGI115};}
  function ready(){const s=status();return s.hour===12&&s.season===172&&!s.auto&&s.gi.dayValid&&s.gi.artificialValid&&!s.gi.busy&&s.contact.valid&&s.dayReady>.999&&!s.blendTarget&&s.solar.worker&&s.solar.match&&!s.solar.pending&&!s.solar.blend&&s.solar.dir&&s.solar.flux.some(x=>x>0)&&s.probe.active===1&&s.probe.blend===1&&!s.probe.pending&&s.probe.keyMatch;}
@@ -37,7 +37,7 @@ window.qaStability129=(()=>{
  const pixels={};for(const [name,[x0,x1,y0,y1]] of Object.entries({all:[0,W,0,H],...rois})){let diff=0,n=0,a=0,b=0;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=4*(x+W*(H-1-y)),v=.2126*baseline[i]+.7152*baseline[i+1]+.0722*baseline[i+2],w=.2126*data.pixels[i]+.7152*data.pixels[i+1]+.0722*data.pixels[i+2];a+=v;b+=w;diff+=Math.abs(v-w);n++;}pixels[name]={before:a/n,after:b/n,relative:b/Math.max(a,1e-8),absDiff:diff/n};}
  return {status:now.status,split,pixels,lockedExposure:exposure,png:screen()};}
  function aimSwitch(){const old={p:camera.position.clone(),q:camera.quaternion.clone()};try{camera.position.set(-1.65,1.20,1.73);camera.lookAt(switch341.getWorldPosition(new T.Vector3()));camera.updateMatrixWorld(true);const a=select341();if(!a||!/свет/.test(a.label))throw Error('Wall switch not selected '+a?.label);updateAction341(1);action341.click();return {label:a.label,state:on,switchEvent:window.roomSourceSwitch870};}finally{camera.position.copy(old.p);camera.quaternion.copy(old.q);camera.updateMatrixWorld(true);}};
- function capture(){exposure=1;const a=linear(0),d=linear(1),i=linear(2),sp=linear(3),weight=spatial281.lampGI.value;let isolated;try{spatial281.lampGI.value=0;isolated=linear(2);}finally{spatial281.lampGI.value=weight;}return {status:status(),normal:a.stats,direct:d.stats,indirect:i.stats,specular:sp.stats,noLampGI:isolated.stats};}
+ function capture(){exposure=1;const a=linear(0),d=linear(1),i=linear(2),sp=linear(3),weight=spatial281.lampGI.value;let isolated;try{spatial281.lampGI.value=0;isolated=linear(2);}finally{spatial281.lampGI.value=weight;}return {status:status(),normal:a.stats,direct:d.stats,indirect:i.stats,specular:sp.stats,noLampGI:isolated.stats,probeCaptures:window.qaLampCapture59?.slice(-8)};}
  function setTime(hour){auto361=false;const e=document.getElementById('hour361');e.value=String(hour*60);e.dispatchEvent(new Event('input',{bubbles:true}));}
  function lampsettled(hour,onExpected){const s=status();return s.hour===hour&&s.on===onExpected&&s.lampLevel===Number(onExpected)&&s.dayReady>.999&&s.lampReady>.999&&s.gi.dayValid&&s.gi.artificialValid&&!s.gi.busy&&s.probe.active===1&&s.probe.blend===1&&!s.probe.pending&&s.probe.keyMatch&&((hour===0&&s.sky<.08)||(hour===12&&s.sky>.7));}
  return {status,ready,aimSwitch,capture,setTime,lampsettled};})();
@@ -50,7 +50,9 @@ replace('start277().catch(e=>',hook+'\nstart277().catch(e=>')
 replace('weatherClock363+=Math.min(dt,.1)*wind363;','if(!window.qaFixedWeather129)weatherClock363+=Math.min(dt,.1)*wind363;')
 replace('if(r.compileAsync)await r.compileAsync(scene,camera);else r.compile(scene,camera);','/* QA: actual first draws link used programs, skip unrelated whole-scene warmup */')
 
-report={'sha':sha,'errors':[],'diagnostic':'exact stage59 APK and seed, default summer noon graphics, QA-only fixed weather clock, actual GI/solar/probe, exposure locked only during measurement; production redraw retained'}
+replace('reflections350(t);render368();','reflections350(t);if(r.shadowMap.needsUpdate)render368();')
+replace('camera350.update(r,scene);next=env350.fromCubemap(cube350.texture);','(window.qaLampCapture59??=[]).push({hour:hour361,on,weight:spatial281.lampGI.value,level:lampLevel278,time:performance.now(),second:second356});camera350.update(r,scene);next=env350.fromCubemap(cube350.texture);')
+report={'sha':sha,'errors':[],'diagnostic':'exact stage59 APK and seed, default summer noon graphics, QA-only fixed weather clock, actual GI/solar/probe, exposure locked only during measurement; idle redraw suppressed only when no pending shadow refresh; actual PMREM capture telemetry'}
 print('sha',sha,flush=True)
 def write(): (out/'report.json').write_text(json.dumps(report,indent=2))
 with sync_playwright() as pw:
