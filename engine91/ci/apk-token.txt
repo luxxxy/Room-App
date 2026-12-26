@@ -1,2 +1,2 @@
-TEST3 isolated validation candidate stage24 753833e76a4ec6ef833cac412dd78de02a2f6ddeb5b929a8bb18d2389e53e0a7; stage23 verified actual exact batch equivalent and edge mask; generate physical GI seed and require default Android launch with exact seed. No release, no delivery until browser and interaction QA complete.
-2026-12-26T07:56Z
+Isolated TEST4 geometry candidate stage27 02a61562abd98ead7edd4b06b5697e706504db41a2883cd5615dd5773ded72b8; exact new geometry seed; verify clean install and actual Android default. Do not deliver before full lighting + geometry + interaction QA pass. No release.
+2026-12-26T08:35Z
