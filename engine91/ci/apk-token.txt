@@ -1,1 +1,1 @@
-Isolated TEST6 exact stage32 928580d54c6066678319bab4d93999cfd76cac43777c3eb2a5e6010dead7fc02; actual geometry and collision tests passed; run Android exact seed and smoke independently while browser/interaction checks finish. No production release or unverified delivery.
+Isolated TEST7 exact stage36 e79525c8e861b6146b8b3c388e05260e92e2fd837688fccf487c6c49811c46d0; textured visual review and geometry, shelter and interaction gates passed. Run signed Android QA and seed validation while full browser gate completes. No production release or delivery before all gates.
