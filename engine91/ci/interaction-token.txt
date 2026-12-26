@@ -1,2 +1,2 @@
-stage22 final three-pane daylight and depth telemetry check
-2026-12-26T07:01Z
+stage24 exact candidate; repeat all actual actions, light controls, geometry and graphics regressions; no publish
+2026-12-26T07:56Z
