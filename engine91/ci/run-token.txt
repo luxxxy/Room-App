@@ -1,2 +1,1 @@
-candidate-only stage28 exact 02a449126bd69ae58521f9b9fd38827ee43408469b595702a1cab9158973956c; actual geometry BVH world-space contact atlas, only indirect GI; test flat wall and actual contact, direct shadows unchanged, mobile, full regression. No APK/release.
-2026-12-26T08:53Z
+candidate-only stage29 exact 5a45d9cf61826c0a1ac56ddf668d378e163f0b484c9c688c290ccc85260940b2; full shader startup, lighting and world-contact regression, no APK/release.
