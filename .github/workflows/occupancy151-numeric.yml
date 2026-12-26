@@ -1,0 +1,39 @@
+name: Stage78 exact solid probe occupancy numeric QA
+on:
+  push:
+    branches: [qa/radiance-occupancy151]
+    paths: [engine91/ci/occupancy151-run.txt]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/qa/radiance-occupancy151'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rehydrate and guard exact stage78 and receiver candidate
+        run: |
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0 playwright@1.62.1
+          bash engine91/ci/prepare_qa.sh
+          echo '388ad62e10602f3a628639574e6a83d4d03f676815a0b27a56aa6e27d0437220  .room91qa/candidate/room.html' | sha256sum -c
+          mkdir -p .room91qa/occupancy-candidate
+          cp -a .room91qa/candidate/three .room91qa/occupancy-candidate/
+          python engine91/ci/occupancy151-patch.py .room91qa/candidate/room.html .room91qa/occupancy-candidate/room.html
+          echo '0bba1901927b99dbc3420b1d756748170d70537aa22d7e2643ead677c90c091c  .room91qa/occupancy-candidate/room.html' | sha256sum -c
+      - name: Actual real-BVH numerical receiver survey and WebGL numeric comparison
+        run: |
+          .room91qa/node_modules/.bin/playwright install --with-deps chromium
+          node engine91/ci/occupancy151-qa.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: occupancy151-numeric-${{ github.sha }}
+          path: .room91qa/receiver-report-occupancy.json
+          include-hidden-files: true
+          retention-days: 7
