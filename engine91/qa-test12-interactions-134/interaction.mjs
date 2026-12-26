@@ -62,7 +62,7 @@ window.roomInteractionCI134=()=>{
 
  try{
   menu335.hidden=true;
-  const before=state348();result.registered=interaction134.props.length;result.physical=interaction134.records.length;result.dynamicRoots=contactObjects114().length;result.propRoots=propRoots134().length;
+  const before=state348();result.registered=interaction134.props.length;result.hinges={axes:interaction134.stats.hingeAxes,closedMatrixError:interaction134.stats.closedMatrixError};result.physical=interaction134.records.length;result.dynamicRoots=contactObjects114().length;result.propRoots=propRoots134().length;
   result.giShape=state348().split(';').length===contactObjects114().length&&positions358().length===contactObjects114().length;
   for(const p of interaction134.props){const v=findProp(p);result.props.push({key:p.key,parts:p.parts,reachable:!!v});}
   result.cameraOnlyStable=state348()===before;
@@ -123,12 +123,12 @@ window.roomInteractionCI134=()=>{
    const f=c.f,o=f.g,old=f.slide?o.position.z:o.rotation.y;f.target=1;
    for(let j=0;j<90;j++)animateFurniture34(1/60);
    const v=f.slide?o.position.z:o.rotation.y;const ratio=Math.abs(v/(f.slide||f.angle));let blockDetail=null;if(ratio<.95){const base=motionTests134(c),goal=f.slide||f.angle,d=Math.sign(goal-v)*Math.min(Math.abs(goal-v),f.slide?.018:.025);if(f.slide)o.position.z=v+d;else o.rotation.y=v+d;const next=oriented134(c);blockDetail={player:playerDepth134(next),pairs:[],statics:[]};for(let j=0;j<base.rects.length;j++){const broad=depth134(next,base.rects[j]);if(broad<=.001)continue;if(j>=base.others.length){if(broad>Math.max(.003,base.depths[j]+.0001))blockDetail.statics.push({j,broad,old:base.depths[j]});}else{const other=partPolys134(base.others[j]),prior=pairDepths134(base.parts,other),after=pairDepths134(partPolys134(c),other);for(const [id,d] of after)if(d>Math.max(.0025,(prior.get(id)||0)+.0001)){const names=id.split('|').map(k=>{const mesh=scene.getObjectById(Number(k.split(':')[0]));return mesh?.name||mesh?.geometry?.type||'?';});blockDetail.pairs.push({names,d,old:prior.get(id)||0});}}}if(f.slide)o.position.z=v;else o.rotation.y=v;o.updateWorldMatrix(true,true);}
-   result.fronts.push({index:i,label:f.label,moved:Math.abs(v-old)>.005,ratio,blockDetail});
+   result.fronts.push({index:i,label:f.label,moved:Math.abs(v-old)>.005,ratio,blockDetail});if(i===2||i===10){aim(saved.cam,new T.Box3().setFromObject(o).getCenter(new T.Vector3()),false);capture(i===2?'05-display-center-open':'06-wardrobe-center-open');}
    const savedF=savedFronts[i];o.position.z=savedF.z;o.rotation.y=savedF.y;f.target=savedF.target;o.updateWorldMatrix(true,true);
   }
   doorOpen=true;for(let i=0;i<90;i++)animateFurniture34(1/60);
   result.door={moved:Math.abs(door.rotation.y-saved.doorY)>.05,angle:door.rotation.y,opens:door.rotation.y<.15};
-  result.ok=result.registered===9&&result.propRoots===9&&result.props.every(p=>p.reachable)&&result.giShape&&result.cameraOnlyStable&&result.occlusion&&result.staleTap&&result.prop.carried>.03&&result.prop.giChanged&&result.prop.contactRetained&&result.prop.dirty&&result.prop.placed&&result.prop.saved&&result.prop.pickAgain&&result.prop.walkBack&&result.prop.returned&&result.prop.clearedSave&&result.door.moved&&result.door.opens&&result.fronts.every(f=>f.moved);
+  result.ok=result.registered===9&&result.propRoots===9&&result.props.every(p=>p.reachable)&&result.giShape&&result.cameraOnlyStable&&result.occlusion&&result.staleTap&&result.prop.carried>.03&&result.prop.giChanged&&result.prop.contactRetained&&result.prop.dirty&&result.prop.placed&&result.prop.saved&&result.prop.pickAgain&&result.prop.walkBack&&result.prop.returned&&result.prop.clearedSave&&result.door.moved&&result.door.opens&&result.hinges.axes===6&&result.hinges.closedMatrixError<1e-7&&result.fronts.every(f=>f.moved&&f.ratio>.90);
   return result;
  }finally{
   interaction134.held=null;interaction134.placement=null;interaction134.lift=null;interaction134.propUI.hidden=true;interaction134.remoteUI.hidden=true;
