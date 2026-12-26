@@ -14,4 +14,7 @@ rep('grouped-geometry91-stage30-furniture-reference|','grouped-geometry91-stage3
 # laundry container 25.56mm and loose cloth 29.95mm overlap. Move the
 # complete supported figurine away from all three, keeping tabletop footprint.
 rep('fig.position.set(-.035,.879,.055);','fig.position.set(.035,.879,.100);')
+rep('tubeColors105,.245,.899,.091,dresser','tubeColors105,.260,.899,.091,dresser')
+rep('tubeCap105,.174,.899,.091,dresser','tubeCap105,.189,.899,.091,dresser')
+rep('tubeBand105,.189,.899,.091,dresser','tubeBand105,.204,.899,.091,dresser')
 out=Path(sys.argv[2]);out.write_text(s);print('candidate',out,len(out.read_bytes()),hashlib.sha256(out.read_bytes()).hexdigest())
