@@ -1,2 +1,1 @@
-TEST9 stage54 retained geometry validation 2026-12-26 14:14 UTC
-source SHA256 b31411fc5edc85ca318354a5a9dd835e8f1867ec0de1605893249bcee4cf9b7f
+TEST10 exact stage59 source sha256 66e1a4dfd93e1a8c844e21084df781a4dd85e8c9f69a0c8c679fb63b84b79958; isolated package only.
