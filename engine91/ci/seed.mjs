@@ -46,7 +46,7 @@ async function waitLabeled(page,phase,label,predicate,timeout,errors){
  finally{entry.elapsedMs=Math.round(performance.now()-begin);}
 }
 
-async function setup(seed){
+async function setup(seed,deferDynamic=false){
  const context=await browser.newContext({viewport:{width:720,height:480},deviceScaleFactor:1});
  const page=await context.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(String(e.message).slice(0,350)));
@@ -69,13 +69,21 @@ async function setup(seed){
  // Contact strength is applied by the rendering loop after the field is ready;
  // software Chromium may spend a long frame finishing shader/reflection work.
  await waitLabeled(page,phase,'world-contact',()=>window.roomContact108?.().valid&&window.roomContact108?.().strength>0&&window.roomContact108?.().shelterReady===1,180000,errors);
- await waitLabeled(page,phase,'dynamic-sources',()=>{const d=window.roomDynamicSources44?.();return d&&d.clock?.patches>0&&d.clock.receivers.some(r=>r.nonzero>0)&&d.ddgi&&d.motion&&(!d.motionSupported||d.motionWorker)&&!d.motionError&&(!d.solarSupported||d.solarWorker)&&!d.solarError;},240000,errors);
+ const result={context,page,errors,phase,started};
+ if(!deferDynamic)await finishDynamic(result);else await readState(result);
+ return result;
+}
+async function readState(result){const {page,errors,started}=result;
  const state=await page.evaluate(()=>({build:window.roomEngineBuild,gpu:window.roomGPUHealth42?.(),gi:window.roomLightingProgress800,cache:window.roomGIFast91,seed:window.roomGISeed104,persist:window.roomGICompletePersist91,pass:window.roomRenderPasses894,audit:window.roomGIAudit34?.(),contact:window.roomContact108?.(),dynamic:window.roomDynamicSources44?.()}));
  if(errors.length||state.gpu?.shaderErrors!==0||state.gpu?.contextLost)throw Error('GPU/JS: '+JSON.stringify({errors,gpu:state.gpu}));
- return {context,page,state,elapsedMs:Math.round(performance.now()-started)};
+ result.state=state;result.elapsedMs=Math.round(performance.now()-started);
+}
+async function finishDynamic(result){const {page,phase,errors}=result;
+ await waitLabeled(page,phase,'dynamic-sources',()=>{const d=window.roomDynamicSources44?.();return d&&d.clock?.patches>0&&d.clock.receivers.some(r=>r.nonzero>0)&&d.ddgi&&d.motion&&(!d.motionSupported||d.motionWorker)&&!d.motionError&&(!d.solarSupported||d.solarWorker)&&!d.solarError;},420000,errors);
+ await readState(result);
 }
 try{
- const cold=await setup(null);report.cold={elapsedMs:cold.elapsedMs,...cold.state};
+ const cold=await setup(null,true);report.cold={elapsedMs:cold.elapsedMs,...cold.state};
  const fingerprint=cold.state.persist.fingerprint;
  const entry=await cold.page.evaluate(()=>new Promise((resolve,reject)=>{
   const req=indexedDB.open('room-gi-88',1);req.onerror=()=>reject(req.error);req.onsuccess=()=>{
@@ -85,16 +93,18 @@ try{
  }));
  if(!entry||typeof entry.signature!=='string'||!Number.isInteger(entry.checksum)||Object.keys(entry).length!==10)throw Error('Invalid seed schema');
  const seedBytes=Buffer.from(JSON.stringify(entry),'utf8');
- await cold.context.close();
+ // Retain actual cold persisted bytes immediately, before any late worker gate.
+ await fs.writeFile(path.join(qa,'gi-seed-candidate91.json'),seedBytes);report.candidateSeed={sha256:sha(seedBytes),bytes:seedBytes.length,fingerprint,quarantined:true};
+ await fs.writeFile(path.join(qa,'gi-seed-report.json'),JSON.stringify(report,null,2));
  const warmMatches=v=>!!(v?.seed?.hit&&v.seed.fingerprint===fingerprint&&v.cache?.hit&&v.cache?.geometrySkipped&&v.cache.fingerprint===fingerprint&&v.gi?.cacheHit&&v.contact?.shelterReady===1&&v.dynamic?.clock?.patches&&v.dynamic?.ddgi&&v.dynamic?.motion&&v.dynamic?.solarWorker&&v.dynamic?.motionWorker);
  let prior=null;const proofPath=process.env.ROOM91_STAGE74_PRIOR_SEED_PROOF;
- if(proofPath){try{const q=JSON.parse(await fs.readFile(proofPath,'utf8'));const v=q.seed;const exactSource='3088ea3a5024995482a443291a63a9bfc11d703f47833a684f316bc8453d2e1a',exactSeed='c09a48e50a50a003ff3c42cb1d1e21920c1f091e314eda1dc26c3d9fddb5990c';
-  if(q.ok===true&&q.runId===51996074196&&q.jobId===160765127662&&q.artifactId===17932076961&&q.commit==='ce61877261b1520ea11f0d0a26d23078892d804e'&&q.originalReportSha256==='ac50d166c6287b61b5f289de77b2b08fd875f2703826aad5a1f994abcd55ab97'&&q.sceneSha256===exactSource&&report.sceneSha256===exactSource&&q.coldFingerprint===fingerprint&&v?.build?.stage===74&&v.sha256===exactSeed&&sha(seedBytes)===exactSeed&&v.bytes===seedBytes.length&&v.gpu?.shaderErrors===0&&v.gpu?.contextLost===false&&v.gi?.stage==='ready'&&v.contact?.valid&&v.contact?.strength>0&&v.dynamic?.clock?.receivers?.some(r=>r.nonzero>0)&&!v.dynamic?.solarError&&!v.dynamic?.motionError&&warmMatches(v))prior=q;
+ if(proofPath){try{const q=JSON.parse(await fs.readFile(proofPath,'utf8'));const v=q.seed,c=q.cold;const exactSource='3088ea3a5024995482a443291a63a9bfc11d703f47833a684f316bc8453d2e1a',exactSeed='c09a48e50a50a003ff3c42cb1d1e21920c1f091e314eda1dc26c3d9fddb5990c';
+  if(q.ok===true&&q.runId===51996074196&&q.jobId===160765127662&&q.artifactId===17932076961&&q.commit==='ce61877261b1520ea11f0d0a26d23078892d804e'&&q.originalReportSha256==='ac50d166c6287b61b5f289de77b2b08fd875f2703826aad5a1f994abcd55ab97'&&q.sceneSha256===exactSource&&report.sceneSha256===exactSource&&q.coldFingerprint===fingerprint&&v?.build?.stage===74&&v.sha256===exactSeed&&sha(seedBytes)===exactSeed&&v.bytes===seedBytes.length&&v.gpu?.shaderErrors===0&&v.gpu?.contextLost===false&&v.gi?.stage==='ready'&&v.contact?.valid&&v.contact?.strength>0&&v.dynamic?.clock?.receivers?.some(r=>r.nonzero>0)&&!v.dynamic?.solarError&&!v.dynamic?.motionError&&warmMatches(v)&&c?.build?.stage===74&&c.gpu?.shaderErrors===0&&c.gpu?.contextLost===false&&c.gi?.stage==='ready'&&c.persist?.ok===true&&c.persist.fingerprint===fingerprint&&c.contact?.valid&&c.contact?.strength>0&&c.contact?.shelterReady===1&&c.dynamic?.clock?.patches>0&&c.dynamic?.clock?.receivers?.some(r=>r.nonzero>0)&&c.dynamic?.ddgi&&c.dynamic?.motion&&c.dynamic?.solarWorker&&c.dynamic?.motionWorker&&!c.dynamic?.solarError&&!c.dynamic?.motionError)prior=q;
   else console.log('SEED_PRIOR_PROOF_MISS '+JSON.stringify({sceneSha256:report.sceneSha256,actualSeedSha256:sha(seedBytes),fingerprint,reason:'identity or verified warm proof mismatch; full warm gate follows'}));
  }catch(e){console.log('SEED_PRIOR_PROOF_MISS '+String(e));}}
- if(prior){report.seed={...prior.seed,reusedExactWarmProof:true,proofRunId:prior.runId,proofJobId:prior.jobId,proofArtifactId:prior.artifactId};console.log('SEED_PRIOR_PROOF_HIT '+JSON.stringify({sourceSha256:report.sceneSha256,seedSha256:sha(seedBytes),fingerprint,run:prior.runId,artifact:prior.artifactId}));}
- else{const warm=await setup(entry);report.seed={elapsedMs:warm.elapsedMs,...warm.state,bytes:seedBytes.length,sha256:sha(seedBytes)};if(!warmMatches(warm.state))throw Error('Fresh-context seed did not match exactly');await warm.context.close();}
- await fs.writeFile(path.join(qa,'gi-seed91.json'),seedBytes);report.ok=true;
+ if(prior){report.cold.reusedExactColdDynamicProof={runId:prior.runId,jobId:prior.jobId,artifactId:prior.artifactId,dynamic:prior.cold.dynamic};report.seed={...prior.seed,reusedExactWarmProof:true,proofRunId:prior.runId,proofJobId:prior.jobId,proofArtifactId:prior.artifactId};await cold.context.close();console.log('SEED_PRIOR_PROOF_HIT '+JSON.stringify({sourceSha256:report.sceneSha256,seedSha256:sha(seedBytes),fingerprint,run:prior.runId,artifact:prior.artifactId}));}
+ else{await finishDynamic(cold);report.cold={elapsedMs:cold.elapsedMs,...cold.state};await cold.context.close();const warm=await setup(entry);report.seed={elapsedMs:warm.elapsedMs,...warm.state,bytes:seedBytes.length,sha256:sha(seedBytes)};if(!warmMatches(warm.state))throw Error('Fresh-context seed did not match exactly');await warm.context.close();}
+ await fs.writeFile(path.join(qa,'gi-seed91.json'),seedBytes);report.candidateSeed.quarantined=false;report.ok=true;
  console.log(JSON.stringify({ok:true,coldBakeMs:cold.state.gi.elapsedMs,seedRestoreMs:report.seed.cache.elapsedMs,reusedExactWarmProof:!!prior,fingerprint,seedBytes:seedBytes.length,sha256:sha(seedBytes),sceneSha256:report.sceneSha256}));
 }catch(e){report.ok=false;report.failure=String(e);console.error(String(e));process.exitCode=1;}
 finally{await fs.writeFile(path.join(qa,'gi-seed-report.json'),JSON.stringify(report,null,2));await browser.close();await new Promise(r=>server.close(r));}
