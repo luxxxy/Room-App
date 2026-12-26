@@ -48,6 +48,18 @@ function wardFold125(parent,name,x,y,z,w,h,d,c,kind='towel',seed=1){
  return wardFinish125(mesh(g,W125.cloth,x,y,z,parent),name);
 }
 ''')
+# Lilac towel in the right-hand reference is a soft rounded roll, not a
+# rectangular slab. Retain the exact previous stack support and footprint.
+rep("wardFold125(g,'thick lilac bath towel',-.104,.073,z-.025,.184,.114,.270,0xb98aa6,'towel',22);","wardRolledTowel140(g,'thick lilac bath towel',-.104,.073,z-.025,.184,.114,.270,0xb98aa6,22);")
+anchor='function wardStack125(parent,name,x,y,z,w,d,items){'
+rep(anchor,r'''
+function wardRolledTowel140(parent,name,x,y,z,w,h,d,c,seed){
+ const N=32,R=16,P=[],I=[];for(let j=0;j<=R;j++){const u=2*j/R-1,t=1-.12*Math.pow(Math.abs(u),7);for(let i=0;i<N;i++){const a=i*Math.PI*2/N,v=Math.sin(a),q=Math.cos(a),r=1+.025*Math.sin(a*7+u*10+seed)+.015*Math.sin(a*13-u*17);P.push(w*.5*u+(w*.008*Math.sin(a*3+seed))*Math.pow(Math.abs(u),6),h*.5*Math.max(-.87,v*t*r)+.003*Math.sin(u*11+seed),d*.5*q*t*r);}}
+ for(let j=0;j<R;j++)for(let i=0;i<N;i++){let a=j*N+i,b=j*N+(i+1)%N,c=a+N,e=b+N;I.push(a,c,b,b,c,e);}let b=P.length/3;P.push(-w*.5,0,0);let t=P.length/3;P.push(w*.5,0,0);for(let i=0;i<N;i++){let j=(i+1)%N;I.push(b,j,i,t,R*N+i,R*N+j);}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);wardNormalize125(g,w,h,d);wardColor125(g,c,'towel',seed);return wardFinish125(mesh(g,W125.cloth,x,y,z,parent),'soft rolled bath towel');
+}
+'''+anchor)
+
 # Add real cardboard core, recessed within exact pickup roll geometry, never
 # enlarge or change the pickup root pose.
 rep("wardFinish125(mesh(g,W125.paper,0,0,0,a),'hollow paper roll');if(horizontal)",'''wardFinish125(mesh(g,W125.paper,0,0,0,a),'hollow paper roll');
@@ -81,12 +93,12 @@ function wardBag125(parent,name,x,y,z,w,h,d,m,seed=1,inside=null,zip=false){
  const a=wardObject125(parent,name,x,y,z);
  const style=zip?'zip':name.includes('magenta')?'red':name.includes('tied')?'tied':name.includes('bedding')||name.includes('grayish')?'pale':name.includes('wrapped')||name.includes('packed')||name.includes('bundle')?'packed':'soft';
  if(inside){
-  if(zip){const colors=[0x333d39,0x55544d,0x717467,0xa0a69a];let yy=h*.05;
+  if(zip){const colors=[0x242c28,0x30332e,0x40473f,0x545e54];let yy=h*.05;
    for(let j=0;j<4;j++){wardFold125(a,'visible folded textile inside clear zip bag',w*.035*Math.sin(j),yy,-d*.03,w*(.71-.03*j),h*.17,d*(.70-.025*j),colors[j],'towel',seed+j);yy+=h*.169;}
   }else{const inner=wardBagGeo125(w*.83,h*.84,d*.84,seed+3,style);wardColor125(inner,inside,'speckle',seed);wardFinish125(mesh(inner,W125.cloth,0,h*.035,0,a),name+' contents');}
  }
- const g=wardBagGeo125(w,h,d,seed,style),o=wardFinish125(mesh(g,m,0,0,0,a),name+' folded plastic');
- if(m.transparent){o.castShadow=false;o.renderOrder=5;}
+ const g=wardBagGeo125(w,h,d,seed,style),bagMaterial=zip?m.clone():m;if(zip)bagMaterial.opacity=.23;const o=wardFinish125(mesh(g,bagMaterial,0,0,0,a),name+' folded plastic');
+ if(bagMaterial.transparent){o.castShadow=false;o.renderOrder=5;}
  if(zip){
   const upper=[],lower=[],left=[],right=[];
   for(let i=2;i<=18;i++){upper.push([Math.round(13+3*Math.sin((i-2)/16*Math.PI)),i]);lower.push([1,i]);}
@@ -218,12 +230,12 @@ function wardGarment125(parent,name,x,z,y,w,h,c,kind,seed,jacket=false){
  if(jacket){
   for(const q of [-1,1]){
    const N=16,R=16,P=[],I=[];
-   for(let j=0;j<=R;j++){let t=j/R,cy=-h*(.06+.88*t),cx=q*w*(.42+.035*t)+q*.007*Math.sin(t*3),rx=.037-.012*t,rz=.015-.004*t;
-    for(let i=0;i<N;i++){const a=i*Math.PI*2/N,r=1+.08*Math.sin(a*5+t*18+seed);P.push(cx+rx*Math.cos(a)*r,cy+.003*Math.sin(a*3)*Math.sin(Math.PI*t),rz*Math.sin(a)*r+.002*Math.sin(t*14));}}
+   for(let j=0;j<=R;j++){let t=j/R,cy=-h*(.06+.88*t),cx=q*w*(.475+.026*t)+q*.006*Math.sin(t*3),rx=.037-.012*t,rz=.017-.004*t;
+    for(let i=0;i<N;i++){const a=i*Math.PI*2/N,r=1+.08*Math.sin(a*5+t*18+seed);P.push(cx+rx*Math.cos(a)*r,cy+.003*Math.sin(a*3)*Math.sin(Math.PI*t),rz*Math.sin(a)*r+.002*Math.sin(t*14)+(q<0?.009:.004));}}
    for(let j=0;j<R;j++)for(let i=0;i<N;i++){let a=j*N+i,b=j*N+(i+1)%N,c=a+N,d=b+N;I.push(a,c,b,b,c,d);}
    const sg=new T.BufferGeometry();sg.setAttribute('position',new T.Float32BufferAttribute(P,3));sg.setIndex(I);sg.computeVertexNormals();wardColor125(sg,c,'denim',seed);
    wardFinish125(mesh(sg,W125.cloth,0,0,0,a),'denim jacket shaped sleeve');
-   const cuff=[];for(let i=0;i<=12;i++){const t=i*Math.PI*2/12;cuff.push([q*w*.455+q*.007*Math.sin(3)+.025*Math.cos(t),-h*.94,.011*Math.sin(t)+.002*Math.sin(14)]);}
+   const cuff=[];for(let i=0;i<=12;i++){const t=i*Math.PI*2/12;cuff.push([q*w*.501+q*.006*Math.sin(3)+.025*Math.cos(t),-h*.94,.013*Math.sin(t)+.002*Math.sin(14)+(q<0?.009:.004)]);}
    wardTube125(a,'denim stitched cuff',cuff,.0016,mat(0x81796a,.90));
    // Folded collar points, genuine denim vertex color; depth stays in slot.
    const cg=new T.BufferGeometry();cg.setAttribute('position',new T.Float32BufferAttribute([q*.014,-.025,.011,q*.070,-.039,.014,q*.044,-.111,.020,q*.018,-.064,.020],3));cg.setIndex([0,1,2,0,2,3]);cg.computeVertexNormals();wardColor125(cg,c,'denim',seed);wardFinish125(mesh(cg,W125.cloth,0,0,0,a),'denim folded collar lapel');
@@ -240,7 +252,11 @@ function wardGarment125(parent,name,x,z,y,w,h,c,kind,seed,jacket=false){
 # Reference upper center garments dark cream/pattern and authentic metal vs
 # ivory hangers; widen front folded charcoal trousers while staying in shell.
 rep("const zs=[-.327,-.284,-.240,-.196,-.152,-.108,-.065];const ct=[0x243b2b,0x292321,0x201e21,0x433e31,0x354452,0x314453,0x343936];const ks=['floral','floral','dots','floral','denim','denim','speckle'];","const zs=[-.334,-.291,-.248,-.205,-.162,-.116,-.053];const ct=[0x243b2b,0x292321,0x201e21,0x433e31,0x354452,0x314453,0x343936];const ks=['darkfloral','darkfloral','dots','darkfloral','denim','denim','speckle'];")
-rep("wardTrousers125(contents,.045,zs[j],hy-.070,.22,.77);","wardTrousers125(contents,.039,zs[j],hy-.070,.258,.77);")
+rep("wardTrousers125(contents,.045,zs[j],hy-.070,.22,.77);","wardTrousers125(contents,.075,zs[j],hy-.070,.220,.77);")
+# Slightly offset patterned rear garments like the reference, so fabric
+# remains visible behind the larger denim and charcoal front pieces.
+rep(",-.016+(j%3)*.008,zs[j],hy-.072,.285",",j<4?-.043+(j%3)*.004:-.016+(j%3)*.008,zs[j],hy-.072,.285")
+
 # A recognizable bulk paper pack on center bottom: individual hollow rolls
 # behind folded transparent wrapper and bounded red printing, instead of cloth blob.
 rep("wardBag125(g,'wrapped light bulk paper pack',.085,0,-.216,.205,.295,.286,W125.film,7,0xe3e0c8);",'''wardBulkPaper140(g,.085,0,-.216,.205,.295,.286);''')
@@ -287,6 +303,17 @@ function wardRecordParts140(root,contents,w,dep,idx){
  wardPartAudit140.push({idx,level:shelf.level,shelf:[shelf.min,shelf.max],w,dep,items,overlap});
 }
 window.roomWardrobeDetail140=()=>wardPartAudit140;
+window.roomWardrobeHanging140=()=>{
+ const a=wardAudit125.find(q=>q.idx===1);if(!a)return null;const c=a.contents;c.updateWorldMatrix(true,true);const inv=c.matrixWorld.clone().invert(),items=[];
+ for(const o of c.children){
+  if(!/hanging garment|blue denim jacket|folded charcoal trousers on hanger|clothes hanger/i.test(o.name))continue;
+  const b=new T.Box3();o.traverse(m=>{if(!m.isMesh)return;m.geometry.computeBoundingBox();b.union(m.geometry.boundingBox.clone().applyMatrix4(new T.Matrix4().multiplyMatrices(inv,m.matrixWorld)));});
+  if(!b.isEmpty())items.push({name:o.name,lo:b.min.toArray(),hi:b.max.toArray(),hanger:o.name.includes('clothes hanger')});
+ }
+ const garments=items.filter(o=>!o.hanger),overlap=[];for(let i=0;i<garments.length;i++)for(let j=i+1;j<garments.length;j++){const x=garments[i],y=garments[j],d=x.lo.map((v,k)=>Math.min(x.hi[k],y.hi[k])-Math.max(v,y.lo[k]));if(d.every(v=>v>.003))overlap.push({a:x.name,b:y.name,depth:d});}
+ return {items,overlap,w:a.w,dep:a.dep};
+};
+
 '''+anchor)
 rep("for(const o of contents.children)if(o.userData.wardShelf125)wardBatch125(o);","for(const o of contents.children)if(o.userData.wardShelf125){wardRecordParts140(o,contents,w,dep,idx);wardBatch125(o);}")
 # Distinct source fingerprint; wardrobe geometry participates in true transport.
