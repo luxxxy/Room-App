@@ -1,0 +1,71 @@
+name: TEST13 final exact stage76 focused renderer and mobile HDR
+on:
+  push:
+    branches: [qa/realism-final-renderer]
+    paths:
+      - '.github/workflows/test13-final-renderer.yml'
+      - 'engine91/ci/test13-final-renderer/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  actual:
+    if: github.ref == 'refs/heads/qa/realism-final-renderer'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        qa: [focused, mobile]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout exact final stage76 candidate separately
+        uses: actions/checkout@v4
+        with:
+          ref: 3a1095eeb9b15699cc43759106926bbdee5bb665
+          path: final-source
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned actual renderer
+        working-directory: final-source
+        run: |
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0
+          pip install playwright==1.62.0 pillow
+          python -m playwright install --with-deps chromium
+      - name: Reconstruct and verify SHA23fceeb exact final source
+        working-directory: final-source
+        run: |
+          bash engine91/ci/prepare_qa.sh
+          echo '23fceeb11db6fab7c4ffe793130f4921cd15e5b23f4ed824edc62319f2cfdc52  .room91qa/candidate/room.html' | sha256sum -c
+      - name: Retrieve previous stage74 seed solely as rejection challenge
+        if: matrix.qa == 'focused'
+        uses: actions/download-artifact@v4
+        with:
+          name: room91-seed-quarantine-d81e0c573a2882856022d17a330f0491fb61a91b
+          run-id: 52001506344
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: final-source/.room91qa/previous-seed
+      - name: One actual fresh context for fan shadows, probe and live mixed sources
+        if: matrix.qa == 'focused'
+        working-directory: final-source
+        run: python -u ../engine91/ci/test13-final-renderer/focused.py
+      - name: Actual mobile HDR and graphics defaults
+        if: matrix.qa == 'mobile'
+        working-directory: final-source
+        run: python -u ../engine91/ci/test13-final-renderer/mobile.py
+      - name: Retain final numeric renderer proof only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test13-final-${{ matrix.qa }}-${{ github.sha }}
+          path: |
+            final-source/.room91qa/test13-final-focused-report.json
+            final-source/.room91qa/test13-final-mobile-report.json
+          include-hidden-files: true
+          retention-days: 7
