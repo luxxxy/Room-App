@@ -1,0 +1,119 @@
+/** Compare real authored furniture geometry against exact TEST3 parent.
+ * Artifacts are isolated untextured neutral meshes, never a room photo or
+ * textured scene. Actual application startup and interactive joints tested. */
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import http from 'node:http';
+import {createRequire} from 'node:module';
+import {performance} from 'node:perf_hooks';
+const qa=path.resolve('.room91qa'),require=createRequire(path.join(qa,'package.json'));
+const {chromium}=require('playwright');
+const settings={scale:50,sun:512,lamp:256,mirrorSize:128,mirrorMSAA:0,volume:0,wet:0,probe:0,geometryDetail:1,textureDetail:1,giAtlas:50,giGrid:50,giSamples:.25,giBounces:2,lampAtlas:50,diagnostics:true,fpsLimit:30,adaptive:false,horizonAO:false,volumeDepth:false,giIdle:false};
+const hook=`
+window.roomGeometryQA105={
+ inspect(){
+  scene.updateMatrixWorld(true);
+  const drawer=furniture34.filter(f=>f.label==='Ящик'),ward=furniture34.filter(f=>f.label==='Шкаф');
+  const box=o=>{const b=new T.Box3().setFromObject(o);return {min:b.min.toArray(),max:b.max.toArray()};};
+  const bed=scene.children.filter(o=>o.userData.referenceFurniture105==='bed');
+  const named=[];for(const o of bed)o.traverseVisible(q=>{if(q.isMesh&&q.name)named.push({name:q.name,bounds:box(q),receive:q.receiveShadow,cast:q.castShadow});});
+  const fronts=drawer.map(f=>({name:f.g.name,handles:f.g.children.filter(o=>o.name==='Dresser curved brass handle').length,front:box(f.parts[0]),scale:f.g.scale.y})).sort((a,b)=>a.front.min[1]-b.front.min[1]);
+  const gaps=fronts.slice(1).map((a,i)=>a.front.min[1]-fronts[i].front.max[1]);
+  const extras=[];dresser.traverseVisible(o=>{if(o.isMesh&&o.name)extras.push(o.name);});
+  const arm=named.filter(x=>x.name==='Bed sculpted leather arm'),pillow=named.filter(x=>x.name.startsWith('Bed pillow')),duvet=named.find(x=>x.name==='Bed continuous draped duvet'),mattress=named.find(x=>x.name==='Bed mattress');
+  const oldCamera=camera.position.clone(),snapshot=state348(),saved=[...drawer,...ward].map(f=>[f,f.target,f.g.position.clone(),f.g.rotation.clone()]),motion=[];
+  try{
+   camera.position.set(-1.28,1.5,.1);
+   for(const f of [...drawer,...ward]){
+    f.target=1;for(let i=0;i<20;i++)animateFurniture34(.15);
+    const open=f.slide?f.g.position.z:f.g.rotation.y;
+    f.target=0;for(let i=0;i<20;i++)animateFurniture34(.15);
+    const closed=f.slide?f.g.position.z:f.g.rotation.y;
+    motion.push({label:f.label,name:f.g.name,open,closed,ok:Math.abs(open)>.20&&Math.abs(closed)<.002});
+   }
+  }finally{camera.position.copy(oldCamera);for(const [f,t,p,z] of saved){f.target=t;f.g.position.copy(p);f.g.rotation.copy(z);}scene.updateMatrixWorld(true);r.shadowMap.needsUpdate=true;}
+  const geometryOk=drawer.length===4&&ward.length===3&&fronts.every(f=>f.handles===2)&&gaps.every(v=>v>0.001)&&arm.length===2&&pillow.length===2&&arm.every(x=>x.receive&&x.cast)&&pillow.every(x=>x.receive&&x.cast)&&duvet?.min===undefined&&duvet?.bounds?.min[1]<.20&&mattress&&duvet.bounds.max[0]>mattress.bounds.max[0]+.03&&pillow.every(x=>x.bounds.min[1]<mattress.bounds.max[1]+.045)&&extras.includes('Dresser loose charging cable')&&extras.includes('Dresser tapered printed laundry container')&&scene.children.filter(x=>x.name==='Wardrobe jointed crown').length===3&&motion.every(x=>x.ok)&&state348()===snapshot;
+  return {drawerCount:drawer.length,wardrobeDoors:ward.length,fronts,gaps,bed:named,extras,motion,restored:state348()===snapshot,signature:daylightState832().split('|')[0],geometryOk:!!geometryOk};
+ },
+ neutralView(subject){
+  const scene2=new T.Scene();scene2.background=new T.Color(.48,.48,.48);
+  const mats=new Map(),copy=[];
+  scene.updateMatrixWorld(true);
+  const ward=furniture34.filter(f=>f.label==='Шкаф').map(f=>f.g.parent);
+  const roots=subject==='bed'?scene.children.filter(o=>o.userData.referenceFurniture105==='bed'):subject==='dresser'?[dresser]:[...ward,...scene.children.filter(o=>o.name==='Wardrobe jointed crown')];
+  for(const root of roots)root.traverseVisible(o=>{
+   if(!o.isMesh||o.isReflector||!o.material||!o.geometry?.attributes.position)return;
+   const source=Array.isArray(o.material)?o.material[0]:o.material;
+   if(!source||source.visible===false)return;
+   const isDark=source.color&&source.color.r+source.color.g+source.color.b<.19;
+   const key=isDark?'dark':source.metalness>.35?'metal':'neutral';
+   if(!mats.has(key))mats.set(key,new T.MeshStandardMaterial({color:key==='dark'?0x555555:key==='metal'?0x888888:0xc2c2c2,roughness:.72,metalness:0,side:T.DoubleSide}));
+   const cloned=o.clone(false);cloned.material=mats.get(key);cloned.matrixAutoUpdate=false;cloned.matrix.copy(o.matrixWorld);cloned.onBeforeRender=T.Object3D.prototype.onBeforeRender;cloned.onAfterRender=T.Object3D.prototype.onAfterRender;cloned.castShadow=false;cloned.receiveShadow=false;scene2.add(cloned);copy.push(cloned);
+  });
+  const lamp=new T.DirectionalLight(0xffffff,3.0);lamp.position.set(-2,4,3);scene2.add(lamp,new T.HemisphereLight(0xffffff,0x444444,1.8));
+  const box=new T.Box3();scene2.updateMatrixWorld(true);for(const o of copy)box.expandByObject(o);
+  const center=box.getCenter(new T.Vector3()),size=box.getSize(new T.Vector3()),d=Math.max(size.x,size.y,size.z);
+  const direction=subject==='bed'?new T.Vector3(1,.70,1):subject==='dresser'?new T.Vector3(.08,.14,-1):new T.Vector3(-1,.11,-1);
+  const width=512,height=512,cam=new T.PerspectiveCamera(42,1,.04,35);cam.position.copy(center).addScaledVector(direction.normalize(),d*1.95);cam.lookAt(center);cam.updateMatrixWorld(true);
+  const target=new T.WebGLRenderTarget(width,height,{minFilter:T.NearestFilter,magFilter:T.NearestFilter});
+  target.texture.colorSpace=T.SRGBColorSpace;
+  const old=r.getRenderTarget(),sh=r.shadowMap.enabled,oldAuto=r.shadowMap.autoUpdate,oldNeeds=r.shadowMap.needsUpdate,oldExposure=r.toneMappingExposure,oldTone=r.toneMapping;
+  try{
+   r.shadowMap.enabled=false;r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=false;r.toneMappingExposure=1;r.toneMapping=T.ACESFilmicToneMapping;
+   r.setRenderTarget(target);r.clear();r.render(scene2,cam);
+   const p=new Uint8Array(width*height*4);r.readRenderTargetPixels(target,0,0,width,height,p);
+   const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;const c=canvas.getContext('2d'),im=c.createImageData(width,height);
+   for(let j=0;j<height;j++)im.data.set(p.subarray((height-1-j)*width*4,(height-j)*width*4),j*width*4);
+   c.putImageData(im,0,0);const background=p.slice(0,4);let coverage=0;
+   for(let i=0;i<p.length;i+=4)if(Math.abs(p[i]-background[0])+Math.abs(p[i+1]-background[1])+Math.abs(p[i+2]-background[2])>14)coverage++;
+   return {png:canvas.toDataURL('image/png').split(',')[1],coverage,meshes:copy.length,bounds:{min:box.min.toArray(),max:box.max.toArray()}};
+  }finally{r.setRenderTarget(old);r.shadowMap.enabled=sh;r.shadowMap.autoUpdate=oldAuto;r.shadowMap.needsUpdate=oldNeeds;r.toneMappingExposure=oldExposure;r.toneMapping=oldTone;target.dispose();for(const m of mats.values())m.dispose();}
+ }
+};
+`;
+await fs.copyFile(path.join(qa,'stage24','room.html'),path.join(qa,'baseline','room.html'));
+for(const version of ['baseline','candidate']){
+ const p=path.join(qa,version,'room.html');let s=await fs.readFile(p,'utf8');
+ if(version==='baseline'){
+  const anchor=';for(const o of scene.children.slice(first)){o.position.x=o.position.x*1.35-0.18;';
+  if(s.split(anchor).length!==2)throw Error('Missing unique baseline bed hook');
+  s=s.replace(anchor,';for(const o of scene.children.slice(first)){o.userData.referenceFurniture105="bed";o.position.x=o.position.x*1.35-0.18;');
+ }
+ const anchor='start277().catch(e=>';
+ if(s.split(anchor).length!==2)throw Error('Missing unique startup hook');
+ await fs.writeFile(path.join(qa,version,'geometry-qa.html'),s.replace(anchor,hook+'\n'+anchor));
+}
+const server=http.createServer(async(req,res)=>{try{
+ const p=path.resolve(qa,'.'+decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname));
+ if(!p.startsWith(qa+path.sep)||!['.html','.js'].includes(path.extname(p)))throw Error('invalid path');
+ const body=await fs.readFile(p);res.writeHead(200,{'Content-Type':p.endsWith('.html')?'text/html; charset=utf-8':'text/javascript; charset=utf-8','Cache-Control':'no-store'});res.end(body);
+}catch{res.writeHead(404);res.end('not found');}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
+const browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+const result={scope:'actual engine geometry isolated with synthetic neutral untextured materials; no original or new photos',versions:[]};
+try{
+ const dest=path.join(qa,'geometry-evidence');await fs.mkdir(dest,{recursive:true});
+ for(const version of ['baseline','candidate']){
+  const context=await browser.newContext({viewport:{width:720,height:480},deviceScaleFactor:1}),page=await context.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(String(e.message).slice(0,500)));
+  page.on('console',m=>{if(m.type()==='error')errors.push(m.text().replace(/data:[^\s]+/g,'[data omitted]').slice(0,500));});
+  try{
+   await page.addInitScript(s=>localStorage.setItem('room.graphics610',JSON.stringify(s)),settings);
+   await page.route('**/*',r=>r.request().url().startsWith(base)||r.request().url().startsWith('data:')||r.request().url().startsWith('blob:')?r.continue():r.abort());
+   const started=performance.now();await page.goto(base+'/'+version+'/geometry-qa.html',{waitUntil:'domcontentloaded',timeout:60000});
+   await page.waitForFunction(()=>window.roomGeometryQA105&&window.roomRenderPasses894&&[...document.querySelectorAll('canvas')].some(c=>c.style.visibility==='visible'),null,{timeout:180000});
+   const inspection=await page.evaluate(()=>window.roomGeometryQA105.inspect()),views={};
+   for(const subject of ['bed','dresser','wardrobe']){
+    const v=await page.evaluate(s=>window.roomGeometryQA105.neutralView(s),subject);
+    await fs.writeFile(path.join(dest,version+'-'+subject+'.png'),Buffer.from(v.png,'base64'));
+    delete v.png;views[subject]=v;
+   }
+   const gpu=await page.evaluate(()=>window.roomGPUHealth42?.());
+   const row={version,elapsedMs:Math.round(performance.now()-started),inspection,views,gpu,errors,ok:!errors.length&&gpu?.shaderErrors===0&&Object.values(views).every(x=>x.coverage>1000&&x.meshes>0)&&(version==='baseline'||inspection.geometryOk)};
+   result.versions.push(row);console.log(JSON.stringify({version,ok:row.ok,drawers:inspection.drawerCount,handles:inspection.fronts.map(x=>x.handles),wardrobeDoors:inspection.wardrobeDoors,gaps:inspection.gaps,geometryOk:inspection.geometryOk,gpu,errors}));
+  }finally{await context.close();}
+ }
+ result.ok=result.versions.length===2&&result.versions.every(r=>r.ok);
+ if(!result.ok)process.exitCode=1;
+}catch(e){result.failure=String(e);result.ok=false;console.error(String(e));process.exitCode=1;}
+finally{await fs.writeFile(path.join(qa,'geometry-evidence','report.json'),JSON.stringify(result,null,2));await browser.close();await new Promise(r=>server.close(r));}
