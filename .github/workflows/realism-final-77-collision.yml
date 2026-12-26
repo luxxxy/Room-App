@@ -1,0 +1,40 @@
+name: Realism final 77 exact collision
+on:
+  push:
+    branches: [qa/realism-final-77-collision]
+    paths: [engine91/ci/realism-final-77-collision/run.txt]
+permissions:
+  contents: read
+jobs:
+  collision:
+    if: github.ref == 'refs/heads/qa/realism-final-77-collision'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rehydrate and check final exact source
+        run: |
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0
+          bash engine91/ci/prepare_qa.sh
+          echo 'a7a4882354711ac02c6c8ba0e6778241eb13fdf8342bcafe5eaee3ed83ca9dba  .room91qa/candidate/room.html' | sha256sum -c
+          test "$(cat .room91qa/candidate-stage.txt)" = stage77
+      - name: Browser setup
+        run: |
+          pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Trusted mobile input with real final collision and renderer
+        run: python -u engine91/ci/realism-final-77-collision/qa_collision.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: realism-final-77-collision-numeric
+          path: .room91qa/collision/report.json
+          include-hidden-files: true
+          retention-days: 7
