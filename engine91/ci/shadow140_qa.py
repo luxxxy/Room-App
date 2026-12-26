@@ -3,7 +3,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 import hashlib,json,os,traceback
 root=Path('.room91qa')
-paths={'v1':root/'shadow-candidate/room.html','v2':root/'shadow-opt/room.html'}
+paths={'v2':root/'shadow-opt/room.html','v1':root/'shadow-candidate/room.html'}
 expected={'v1':'5dd523f69f065aa0954ff319316d59432aedaf285624e1af2eb8f81b4bc6d915','v2':'62212b0df5b75c6e876e96703d9d5d409da5a6f07642e4df8485aad94c5a5187'}
 raws={k:p.read_bytes() for k,p in paths.items()}
 assert all(hashlib.sha256(v).hexdigest()==expected[k] for k,v in raws.items())
@@ -49,30 +49,32 @@ window.qaShadow138=(()=>{
   const result={data:Array.from(data),profile:window.roomRuntimeProfile135(),wallMs:performance.now()-start,status:status(),samplers:samplers()};r.shadowMap.enabled=previous;return result;
  }
  async function warm(name,count){
-  const first=frame(name,true),gl=r.getContext(),ext=gl.getExtension('EXT_disjoint_timer_query_webgl2');
+  window.qaFreezeLoop138=true;const first=frame(name,true),gl=r.getContext(),ext=gl.getExtension('EXT_disjoint_timer_query_webgl2');
   const measures=[];
+  // Render an unmeasured steady frame once to amortize initial planar/depth state.
+  r.shadowMap.needsUpdate=false;for(const l of loop.shadowCache812||[])if(l.shadow)l.shadow.needsUpdate=false;mirrorFrame534++;render368();
   for(let i=0;i<count;i++){
    r.shadowMap.needsUpdate=false;for(const l of loop.shadowCache812||[])if(l.shadow)l.shadow.needsUpdate=false;
    r.toneMappingExposure=1.0317451478808701;
    let q=null,started=false;
    if(ext&&!gl.getParameter(ext.GPU_DISJOINT_EXT)&&!gl.getQuery(ext.TIME_ELAPSED_EXT,gl.CURRENT_QUERY)){q=gl.createQuery();gl.beginQuery(ext.TIME_ELAPSED_EXT,q);started=true;}
-   const t=performance.now();mirrorFrame534++;render368();const cpu=performance.now()-t;
+   const t=performance.now();mirrorFrame534++;render368();const cpu=performance.now()-t,draws=r.info.render.calls,tris=r.info.render.triangles;
    if(started)gl.endQuery(ext.TIME_ELAPSED_EXT);
    const fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();
    let done=false;
    for(let j=0;j<600;j++){const v=gl.clientWaitSync(fence,0,0);if(v===gl.ALREADY_SIGNALED||v===gl.CONDITION_SATISFIED){done=true;break;}await new Promise(r=>setTimeout(r,10));}
    gl.deleteSync(fence);
    let gpu=null;if(q){for(let j=0;j<100;j++){if(gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE)){if(!gl.getParameter(ext.GPU_DISJOINT_EXT))gpu=gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6;break;}await new Promise(r=>setTimeout(r,10));}gl.deleteQuery(q);}
-   measures.push({cpuSubmitMs:cpu,completionMs:performance.now()-t,gpuMs:gpu,fenceDone:done,draws:r.info.render.calls,tris:r.info.render.triangles});
+   measures.push({cpuSubmitMs:cpu,completionMs:performance.now()-t,gpuMs:gpu,fenceDone:done,draws,tris});
   }
-  return {first,measures,extension:!!ext};
+  window.qaFreezeLoop138=false;return {first,measures,extension:!!ext};
  }
  return {status,mode,testScene,frame,warm};
 })();
 """
 def instrument(raw):
  s=raw.decode()
- for a,b in [('start277().catch(e=>{console.error(e);',hook+'\nstart277().catch(e=>{window.qaStartupError138=String(e.stack||e);console.error(e);'),('if(r.compileAsync)await r.compileAsync(scene,camera);else r.compile(scene,camera);','/* actual QA renderer links used programs */'),('weatherClock363+=Math.min(dt,.1)*wind363;','if(!window.qaFixedWeather129)weatherClock363+=Math.min(dt,.1)*wind363;'),('reflections350(t);render368();','if(!window.qaManualRender138){reflections350(t);render368();}')]:
+ for a,b in [('start277().catch(e=>{console.error(e);',hook+'\nstart277().catch(e=>{window.qaStartupError138=String(e.stack||e);console.error(e);'),('if(r.compileAsync)await r.compileAsync(scene,camera);else r.compile(scene,camera);','/* actual QA renderer links used programs */'),('weatherClock363+=Math.min(dt,.1)*wind363;','if(!window.qaFixedWeather129)weatherClock363+=Math.min(dt,.1)*wind363;'),('reflections350(t);render368();','if(!window.qaManualRender138){reflections350(t);render368();}'),('function loop(t){','function loop(t){if(window.qaFreezeLoop138){requestAnimationFrame(loop);return;}')]:
   assert s.count(a)==1,(a,s.count(a));s=s.replace(a,b)
  return s
 report={'hashes':expected,'seedSHA':hashlib.sha256(seed).hexdigest(),'errors':[],'warnings':[],'variants':{},'comparisons':{}}
@@ -80,11 +82,11 @@ def write():(root/'shadow140-report.json').write_text(json.dumps(report,indent=2
 from statistics import median
 frames={}
 with sync_playwright() as pw:
- br=pw.chromium.launch(args=['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader','--use-angle=swiftshader'])
+ br=None
  try:
   for variant,raw in raws.items():
-   source=instrument(raw);page=br.new_page(viewport={'width':480,'height':270},device_scale_factor=1)
-   page.add_init_script('localStorage.setItem("room.graphics610",'+json.dumps(json.dumps(settings))+');window.roomGITestSeed104='+seed.decode()+';')
+   br=pw.chromium.launch(args=['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader','--use-angle=swiftshader']);source=instrument(raw);page=br.new_page(viewport={'width':480,'height':270},device_scale_factor=1)
+   page.add_init_script('let qaRand138=123456789;Math.random=()=>{qaRand138=(Math.imul(1664525,qaRand138)+1013904223)>>>0;return qaRand138/4294967296;};Date.prototype.toLocaleTimeString=function(){return "12:34";};localStorage.setItem("room.graphics610",'+json.dumps(json.dumps(settings))+');window.roomGITestSeed104='+seed.decode()+';')
    page.on('pageerror',lambda e:report['errors'].append(str(e)[:1000]))
    page.on('console',lambda m:report['errors'].append(m.text[:1000]) if m.type=='error' else report['warnings'].append(m.text[:500]) if m.type=='warning' else None)
    def serve(route):
@@ -94,9 +96,17 @@ with sync_playwright() as pw:
     elif u in assets:route.fulfill(body=assets[u],content_type='text/javascript')
     else:route.fulfill(status=404)
    page.route('http://room.qa/**',serve)
-   page.goto('http://room.qa/room.html',wait_until='domcontentloaded',timeout=240000)
-   page.wait_for_function('window.qaShadow138||window.qaStartupError138',timeout=240000)
-   q=report['variants'][variant]={'controlled':[],'room':{}};write()
+   q=report['variants'][variant]={'controlled':[],'room':{},'startup':[]};write()
+   page.on('requestfailed',lambda req:q['startup'].append({'path':req.url.split('room.qa/')[-1].split('?')[0],'failure':req.failure}))
+   print('START',variant,hashlib.sha256(raw).hexdigest(),flush=True)
+   page.goto('http://room.qa/room.html',wait_until='domcontentloaded',timeout=600000)
+   for attempt in range(120):
+    st=page.evaluate('()=>({ready:document.readyState,hook:!!window.qaShadow138,startError:window.qaStartupError138||null,build:window.roomEngineBuild||null,errorText:(document.querySelector("#err")?.textContent||"").slice(0,200)})')
+    if st['hook'] or st['startError']:break
+    if attempt%10==0:q['startup'].append(st);write();print('START_WAIT',variant,attempt,st,flush=True)
+    page.wait_for_timeout(5000)
+   else:raise RuntimeError('Actual startup timeout '+variant)
+   q['startup'].append(st);write()
    # Same actual shader, same geometry and physical source radius; compare
    # controlled profiles directly, not just threshold widths.
    for typ,gap,radius in [('directional',.06,.00465),('directional',.75,.00465),('directional',.75,.035),('directional',.75,.10),('point',.06,.24),('point',.30,.12),('point',.75,.02),('point',.75,.12),('point',.75,.24)]:
@@ -112,23 +122,28 @@ with sync_playwright() as pw:
     raise RuntimeError('exact shipped stage78 seed readiness timeout')
    for mode in ['day','mixed']:
     page.evaluate('(m)=>qaShadow138.mode(m)',mode);state=wait();q['room'][mode]={'state':state};write()
-    z=page.evaluate('()=>qaShadow138.warm("room",3)');frames[(variant,mode)]=z['first'].pop('data');q['room'][mode]['frame']=z;write()
+    z=page.evaluate('()=>qaShadow138.warm("room",4)');frames[(variant,mode)]=z['first'].pop('data');q['room'][mode]['frame']=z;write()
     print('ROOM',variant,mode,z['measures'],flush=True)
-   page.close()
+   page.close();br.close();br=None
   a,b=report['variants']['v1'],report['variants']['v2']
   for x,y in zip(a['controlled'],b['controlled']):
    d=[abs(i-j) for i,j in zip(x['profile'],y['profile'])];k=f"{x['type']}-{x['gap']}-{x['radius']}"
    report['comparisons'][k]={'profileMean':sum(d)/len(d),'profileMax':max(d),'widthV1':x['width'],'widthV2':y['width'],'stepV1':x['maxStep'],'stepV2':y['maxStep']}
   for mode in ['day','mixed']:
    x,y=frames[('v1',mode)],frames[('v2',mode)];d=[abs(i-j) for k,(i,j) in enumerate(zip(x,y)) if k%4!=3];q=report['comparisons'][mode]={'meanPixel':sum(d)/len(d),'maxPixel':max(d),'over2':sum(z>2 for z in d),'over8':sum(z>8 for z in d),'channels':len(d)}
+   workloads={v:{(r['draws'],r['tris']) for r in report['variants'][v]['room'][mode]['frame']['measures']} for v in ['v1','v2']}
+   common=workloads['v1']&workloads['v2'];q['matchedWorkloads']=[list(z) for z in common]
    for v in ['v1','v2']:
-    rows=report['variants'][v]['room'][mode]['frame']['measures'];q[v]={k:median([r[k] for r in rows if r[k] is not None]) if any(r[k] is not None for r in rows) else None for k in ['cpuSubmitMs','completionMs','gpuMs','draws','tris']}
+    rows=[r for r in report['variants'][v]['room'][mode]['frame']['measures'] if (r['draws'],r['tris']) in common];q[v]={'sampleCount':len(rows),**{k:median([r[k] for r in rows if r[k] is not None]) if any(r[k] is not None for r in rows) else None for k in ['cpuSubmitMs','completionMs','gpuMs','draws','tris']}}
   control=[v for k,v in report['comparisons'].items() if k not in ('day','mixed')]
   report['physicalPass']=all(v['widthV1']==v['widthV2'] and abs(v['stepV1']-v['stepV2'])<.01 and v['profileMax']<.02 for v in control)
   report['pixelPass']=all(report['comparisons'][m]['meanPixel']<=.10 and report['comparisons'][m]['over8']/report['comparisons'][m]['channels']<=.001 for m in ['day','mixed'])
   report['gpuPass']=all(not q['room'][m]['frame']['first']['samplers']['unlinked'] and q['room'][m]['frame']['first']['samplers']['max']<=16 and not q['room'][m]['frame']['first']['status']['gpu']['shaderErrors'] and all(z['fenceDone'] for z in q['room'][m]['frame']['measures']) for q in report['variants'].values() for m in ['day','mixed'])
-  report['ok']=report['physicalPass'] and report['pixelPass'] and report['gpuPass'] and not report['errors']
+  report['matchedCostPass']=all(report['comparisons'][m]['v1']['sampleCount']>=2 and report['comparisons'][m]['v2']['sampleCount']>=2 for m in ['day','mixed'])
+  report['ok']=report['physicalPass'] and report['pixelPass'] and report['gpuPass'] and report['matchedCostPass'] and not report['errors']
  except Exception as e:report['failure']=str(e);traceback.print_exc()
- finally:write();br.close()
-print('FINAL',json.dumps({k:report.get(k) for k in ['ok','physicalPass','pixelPass','gpuPass','comparisons','errors','failure']}),flush=True)
+ finally:
+  write()
+  if br:br.close()
+print('FINAL',json.dumps({k:report.get(k) for k in ['ok','physicalPass','pixelPass','gpuPass','matchedCostPass','comparisons','errors','failure']}),flush=True)
 if not report.get('ok'):raise SystemExit(1)
