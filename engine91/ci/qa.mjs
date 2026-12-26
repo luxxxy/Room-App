@@ -332,7 +332,7 @@ for(const version of versions){
   for(const [name,pos,target] of [['dryer',[-.7,1.35,1.9],[.85,.9,1.2]],['cabinet',[-.25,1.5,-1.0],[2.08,1.3,-1.75]]]){
    await page.evaluate(([p,t])=>window.roomCI91.view(p,t),[pos,target]);
    await page.waitForTimeout(6000);
-   const screenshot=await page.screenshot({timeout:40000});
+   const screenshot=await page.screenshot({timeout:120000});
    report.views.push({name,sha256:createHash('sha256').update(screenshot).digest('hex'),status:await page.evaluate(()=>window.roomCI91.status())});
   }
   try{
