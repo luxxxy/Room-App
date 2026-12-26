@@ -1,1 +1,1 @@
-stage78 exact baseline vs compact dependency reuse, real closed/open door; numeric only
+retry exact same candidate after QA-only anchor removal; no quality change
