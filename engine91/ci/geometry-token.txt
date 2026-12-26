@@ -1,0 +1,2 @@
+stage25 candidate d567b39804f2358be6b0e5220abab3a78793322e55d28b6b5b34771a246cff68; neutral isolated bed/dresser/wardrobe comparison versus exact stage24, no user reference photos or textures in artifacts, no APK release
+2026-12-26T08:18Z
