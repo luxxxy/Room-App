@@ -4,7 +4,7 @@ from zipfile import ZipFile
 from playwright.sync_api import sync_playwright
 import hashlib,json,time,base64,traceback,os,sys
 root=Path(os.environ.get('QA_OUT','.room91qa/interior133'));root.mkdir(parents=True,exist_ok=True);out=root/'visual';out.mkdir(exist_ok=True)
-basePath=Path(os.environ['QA_BASE']);candidatePath=Path(os.environ['QA_CANDIDATE']);base=basePath.read_bytes();raw=candidatePath.read_bytes();assert hashlib.sha256(base).hexdigest()=='f1243f5a4049ff1d887763c21cdfbdae00bec9a29e094279677c978bc79113ec';sha=hashlib.sha256(raw).hexdigest();assert sha=='a822e8f9340d204664cfea852e5c3800b22ca4a3f70f66fa68dada3b0695ccf6'
+basePath=Path(os.environ['QA_BASE']);candidatePath=Path(os.environ['QA_CANDIDATE']);base=basePath.read_bytes();raw=candidatePath.read_bytes();assert hashlib.sha256(base).hexdigest()=='f1243f5a4049ff1d887763c21cdfbdae00bec9a29e094279677c978bc79113ec';sha=hashlib.sha256(raw).hexdigest();assert sha=='e80a4932ed3447fc8287a259ba6f9110d9ddc7983f08673c018caad0333b1ec7'
 apk=Path(os.environ['QA_APK']);assert hashlib.sha256(apk.read_bytes()).hexdigest()=='1e58f62c36ff1b0900af04aa9a695ed22cc7404d5aa0e242be9d4dd886f231ef'
 with ZipFile(apk) as z:
  assert z.read('assets/room.html')==base
@@ -21,12 +21,13 @@ window.qaHard129=(()=>{
   for(let i=0;i<60;i++)animateFurniture34(.1);
   let body=null,front=null,ey=null,look=null,fov=58;
   if(name.startsWith('ward')){const idx=Number(name.slice(4));front=furniture34.filter(f=>f.label==='Шкаф')[idx];body=front.g.parent;ey=worldPoint(body,idx===2?-.12:.12,1.38,1.22);look=worldPoint(body,0,1.26,-.12);fov=62;}
-  else if(name==='dresser'){front=furniture34.filter(f=>f.label==='Ящик')[2];body=dresser;ey=worldPoint(body,.12,1.30,1.05);look=worldPoint(body,0,.54,.27);fov=57;}
+  else if(name==='dresser'){front=furniture34.filter(f=>f.label==='Ящик')[2];body=dresser;ey=worldPoint(body,.48,1.30,1.05);look=worldPoint(body,0,.54,.27);fov=57;}
   else if(name==='display'){front=furniture34.find(f=>f.label==='Нижняя правая дверца');body=front.g.parent;ey=worldPoint(body,.37,1.03,1.22);look=worldPoint(body,.43,.45,.02);fov=55;}
   else if(name==='room')return {position:views.room[0],target:views.room[1],fov:views.room[2],articulation:null};
   if(!front||!body)throw Error('Missing authored interaction group '+name);
   front.target=1;for(let i=0;i<60;i++)animateFurniture34(.1);scene.updateMatrixWorld(true);
   const actual=front.slide?front.g.position.z:front.g.rotation.y,expected=front.slide||front.angle;
+  if(!free(ey.x,ey.z)||!movingFree247(ey.x,ey.z)){const local=body.worldToLocal(ey.clone());outer:for(const dz of [0,.18,.36])for(const dx of [.22,-.22,.44,-.44]){const e=worldPoint(body,local.x+dx,local.y,local.z+dz);if(free(e.x,e.z)&&movingFree247(e.x,e.z)){ey=e;break outer;}}}
   if(Math.abs(actual-expected)>.015)throw Error('Interior front failed to open '+name+' '+actual);
   return {position:ey.toArray(),target:look.toArray(),fov,articulation:{label:front.label,actual,expected},walkable:free(ey.x,ey.z)&&movingFree247(ey.x,ey.z)};
  }
@@ -51,7 +52,7 @@ def instrument(src):
  return s
 report={'baselineSHA':hashlib.sha256(base).hexdigest(),'candidateSHA':sha,'errors':[],'captures':{},'scope':'Exact stage65 baseline and isolated interior133 candidate; initial same verified GI seed; matched actual HDR/day images using existing animated furniture fronts (diagnostic camera positions recorded). Subsequent GI may be recalculating after opening furniture; direct shadows actually rendered. This isolates material change, final integrated fresh GI and user-action tests required.'}
 def write():(root/'interior133-report.json').write_text(json.dumps(report,indent=2))
-quick=os.environ.get('QA_PROFILE')=='quick';shots=[('day',['ward0','dresser'])] if quick else [('day',['ward0','ward1','ward2','dresser','display'])];report['quick']=quick
+quick=os.environ.get('QA_PROFILE')=='quick';shots=[('day',['ward1','dresser'])] if quick else [('day',['ward0','ward1','ward2','dresser','display'])];report['quick']=quick
 with sync_playwright() as pw:
  b=pw.chromium.launch(args=['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader','--use-angle=swiftshader'])
  try:
@@ -76,13 +77,14 @@ with sync_playwright() as pw:
    for mode,names in shots:
     p.evaluate('(m)=>qaHard129.setMode(m)',mode);wait(mode)
     if mode=='day':report.setdefault('inventory',{})[stage]=p.evaluate('()=>qaHard129.inventory()');report.setdefault('materialInventory',{})[stage]=p.evaluate('()=>qaHard129.materialInventory()');write();print('INVENTORY',stage,json.dumps({k:v for k,v in report['inventory'][stage].items() if k!='newSources'}),flush=True)
+    if quick:p.evaluate('()=>qaHard129.setMode("mixed")')
     for n in names:
-     key=mode+'-'+n;pair=report['captures'].setdefault(key,{})
+     key=('mixed' if quick else mode)+'-'+n;pair=report['captures'].setdefault(key,{})
      q=p.evaluate('a=>qaHard129.capture(...a)',[n,pair.get('before',{}).get('state',{}).get('exposure') if stage=='after' else None]);(out/f'{key}-{stage}.png').write_bytes(base64.b64decode(q.pop('png')));pair[stage]=q;write();print('ACTUAL FRAME',stage,key,'HDR',q['hdr'],flush=True)
    if stage=='after' and not quick:report['sampler']=p.evaluate('()=>qaHard129.samplerAudit()');write();print('AUDIT',json.dumps({k:report['sampler'][k] for k in ('programs','maxUpper','failed','sourceMissing','unknown','packedPrograms','linkedHard','gpu')}),flush=True)
    if stage=='after':report['finalMaterialProfile']=p.evaluate('()=>qaHard129.materialReport()');report['finalGPU']=p.evaluate('()=>qaHard129.state().gpu');write()
    p.close()
-  q=report.get('sampler',{});before=report['materialInventory']['before'];after=report['materialInventory']['after'];report['prior138Identical']=len(before['previous'])==len(after['previous'])==138 and before['previous']==after['previous'];report['geometryIdentical']=all(before[k]==after[k] for k in ('meshes','vertices','triangles','materials'));report['totalTextureSourcesUnchanged']=report['inventory']['before']['textureSources']==report['inventory']['after']['textureSources'];report['pairedArticulationMatched']=all(set(pair)=={'before','after'} and pair['before']['view']==pair['after']['view'] for pair in report['captures'].values());intqa=q.get('interior',report['finalMaterialProfile']);report['ok']=not report['errors'] and len(report['captures'])==sum(len(v) for _,v in shots) and report['pairedArticulationMatched'] and report['prior138Identical'] and report['geometryIdentical'] and report['totalTextureSourcesUnchanged'] and (quick or (q['maxUpper']<=16 and not q['failed'] and not q['sourceMissing'] and not q['unknown'] and q['interiorPrograms']>0 and not q['missingInterior'] and q['gpu']['shaderErrors']==0 and not q['gpu']['contextLost'])) and report['finalGPU']['shaderErrors']==0 and not report['finalGPU']['contextLost'] and intqa['rows'] and not intqa['overlap'] and not intqa['missing'] and not intqa['warnings'] and intqa['previousCount']>=138 and intqa['textureSourcesAdded']==intqa['samplerSlotsAdded']==0 and all(x['sameSlots'] and x['invariant'] for x in intqa['rows'])
+  q=report.get('sampler',{});before=report['materialInventory']['before'];after=report['materialInventory']['after'];report['prior138Identical']=len(before['previous'])==len(after['previous'])==138 and before['previous']==after['previous'];report['geometryIdentical']=all(before[k]==after[k] for k in ('meshes','vertices','triangles','materials'));report['totalTextureSourcesUnchanged']=report['inventory']['before']['textureSources']==report['inventory']['after']['textureSources'];report['pairedArticulationMatched']=all(set(pair)=={'before','after'} and pair['before']['view']==pair['after']['view'] for pair in report['captures'].values());intqa=q.get('interior',report['finalMaterialProfile']);report['ok']=not report['errors'] and len(report['captures'])==sum(len(v) for _,v in shots) and report['pairedArticulationMatched'] and report['prior138Identical'] and report['geometryIdentical'] and report['totalTextureSourcesUnchanged'] and (quick or (q['maxUpper']<=16 and not q['failed'] and not q['sourceMissing'] and not q['unknown'] and q['interiorPrograms']>0 and not q['missingInterior'] and q['gpu']['shaderErrors']==0 and not q['gpu']['contextLost'])) and report['finalGPU']['shaderErrors']==0 and not report['finalGPU']['contextLost'] and len(intqa['rows'])==45 and len({x['kind'] for x in intqa['rows']})==18 and not intqa['overlap'] and not intqa['missing'] and not intqa['warnings'] and intqa['previousCount']>=138 and intqa['textureSourcesAdded']==intqa['samplerSlotsAdded']==0 and all(x['sameSlots'] and x['invariant'] for x in intqa['rows'])
 
  except Exception as e:report['failure']=str(e);traceback.print_exc()
  finally:write();b.close()

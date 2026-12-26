@@ -24,7 +24,9 @@ rep('mesh(capGeo,M(0x43744a,.72),x,y+.18,z,g);','mesh(capGeo,interiorMark133(M(0
 rep('const labelMat=new T.MeshStandardMaterial({map:labelTex,roughness:.65});',"const labelMat=interiorMark133(new T.MeshStandardMaterial({map:labelTex,roughness:.65}),'label');")
 # TEST10 wardrobe shared profiles, excluding cloth (TEXT12 textiles), all
 # known colors, alpha, labels, geometry preserved. card/darkCard unused.
-rep('function wardBox125(parent,name,x,y,z,w,h,d,m,r=.006){',"const wardInteriorKinds133={paper:'paper',plastic:'moldedPP',darkBag:'opaquePE',magenta:'softVinyl',greenZip:'zipper',blackMetal:'paintedRail',wire:'hangerWire',ivory:'hangerPlastic',badge:'label',amber:'amberBottle',clear:'thinFilm',smoke:'frostedPP',smokeDark:'frostedPP',film:'thinFilm',print:'printedBoard'};for(const [k,v] of Object.entries(wardInteriorKinds133))interiorMark133(W125[k],v);\nfunction wardBox125(parent,name,x,y,z,w,h,d,m,r=.006){")
+# Exact stage65 actual audit confirms amber/clear/smoke/smokeDark/film/print
+# already belong to optical material IDs 296-300/302; do not re-tag.
+rep('function wardBox125(parent,name,x,y,z,w,h,d,m,r=.006){',"const wardInteriorKinds133={paper:'paper',plastic:'moldedPP',darkBag:'opaquePE',magenta:'softVinyl',greenZip:'zipper',blackMetal:'paintedRail',wire:'hangerWire',ivory:'hangerPlastic',badge:'label'};for(const [k,v] of Object.entries(wardInteriorKinds133))interiorMark133(W125[k],v);\nfunction wardBox125(parent,name,x,y,z,w,h,d,m,r=.006){")
 rep('const a=wardObject125(parent,name,x,y,z),mm=mat(c,.87);',"const a=wardObject125(parent,name,x,y,z),mm=interiorMark133(mat(c,.87),'carton');")
 rep('m=amber?W125.amber:mat(color,.56);',"m=amber?W125.amber:interiorMark133(mat(color,.56),'bottleHDPE');")
 rep('mat(cap,.65),0,h*.951,0,a)',"interiorMark133(mat(cap,.65),'bottleCap'),0,h*.951,0,a)")
