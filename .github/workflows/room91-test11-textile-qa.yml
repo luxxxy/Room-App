@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   textile-qa:
     if: github.ref == 'refs/heads/qa/test11-materials'
@@ -16,6 +17,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: room91-tested-apk-ad37f3027d61ca73cb50715f6132c9be8dedf12d
+          run-id: 51967338861
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: .room91qa/tested-apk
       - name: Restore exact stage59 and apply isolated textile patch
         run: |
           mkdir -p .room91qa
@@ -23,6 +30,17 @@ jobs:
           .room91qa/node_modules/.bin/playwright install --with-deps chromium
           bash engine91/ci/prepare_qa.sh
           cp .room91qa/candidate/room.html .room91qa/textile-before.html
+          python3 - <<'PYCODE'
+          import hashlib,zipfile
+          from pathlib import Path
+          q=Path('.room91qa');apk=next(q.glob('tested-apk/**/*.apk'))
+          assert hashlib.sha256(apk.read_bytes()).hexdigest()=='0324ae1489e4fe5e53a991fe470cee2404be35fdec8ecffa48ac77078f27b9f4'
+          with zipfile.ZipFile(apk) as z:
+              assert z.read('assets/room.html')==(q/'textile-before.html').read_bytes()
+              seed=z.read('assets/gi-seed91.json')
+          assert hashlib.sha256(seed).hexdigest()=='2d6024c061621d40e3a3d154351612802d7db4101d0a3302e9209f6bbbe5baf7'
+          (q/'textile-seed.json').write_bytes(seed)
+          PYCODE
           sha256sum .room91qa/textile-before.html
           python3 engine91/ci/test11-textile-patch.py .room91qa/textile-before.html .room91qa/textile-after.html
       - name: Actual same-light textile PBR renderer check
