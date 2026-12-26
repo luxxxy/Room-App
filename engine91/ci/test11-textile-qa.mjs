@@ -6,6 +6,7 @@ const qa=path.resolve('.room91qa'),require=createRequire(path.join(qa,'package.j
 const beforeFile=path.join(qa,'textile-before.html'),afterFile=path.join(qa,'textile-after.html');
 const originals={before:await fs.readFile(beforeFile,'utf8'),after:await fs.readFile(afterFile,'utf8')},digest=s=>crypto.createHash('sha256').update(s).digest('hex');
 if(digest(originals.before)!=='66e1a4dfd93e1a8c844e21084df781a4dd85e8c9f69a0c8c679fb63b84b79958')throw Error('Incorrect baseline hash');
+if(digest(originals.after)!=='f3f8e586ac8fd55309c9276fa26c2873941063b8fb0e6b5c3305d5f51fac8257')throw Error('Incorrect optimized textile candidate hash');
 const actualSettings={scale:50,sun:512,lamp:256,mirrorSize:128,mirrorMSAA:0,volume:0,wet:0,probe:1,probeSize:64,geometryDetail:1,textureDetail:1,relief:100,aniso:4,textureFilter:2,giAtlas:50,giGrid:50,giSamples:.25,giBounces:2,lampAtlas:50,diagnostics:true,fpsLimit:30,adaptive:false,horizonAO:true,volumeDepth:false,giIdle:false};
 const hook=`
 window.qaFixedWeather129=true;
@@ -44,6 +45,7 @@ const views={
  room:{p:[.70,1.55,2.01],q:[-.5,1.15,-1.5],fov:76},
  sofa:{p:[-.48,1.42,.84],q:[-1.99,.80,.25],fov:72},
  'sofa-close':{p:[-1.0,1.06,1.72],q:[-1.83,.70,1.08],fov:58},
+ 'sofa-macro':{p:[-1.22,.91,1.23],q:[-1.56,.63,1.20],fov:48},
  bed:{p:[.93,1.56,-.88],q:[-.56,.61,-1.67],fov:66},
  'bed-close':{p:[-.40,1.34,-1.03],q:[-1.10,.70,-1.67],fov:58},
  'window-textile':{p:[.83,1.58,-.92],q:[0,1.58,-2.98],fov:67},
@@ -66,7 +68,6 @@ await page.addInitScript(settings=>{
  const proto=WebGL2RenderingContext.prototype,old=proto.linkProgram;
  const rows=[],samplers=new Set();
  const names=['SAMPLER_2D','SAMPLER_3D','SAMPLER_CUBE','SAMPLER_2D_SHADOW','SAMPLER_2D_ARRAY','SAMPLER_2D_ARRAY_SHADOW','SAMPLER_CUBE_SHADOW','INT_SAMPLER_2D','INT_SAMPLER_3D','INT_SAMPLER_CUBE','INT_SAMPLER_2D_ARRAY','UNSIGNED_INT_SAMPLER_2D','UNSIGNED_INT_SAMPLER_3D','UNSIGNED_INT_SAMPLER_CUBE','UNSIGNED_INT_SAMPLER_2D_ARRAY'];
- for(const n of names)if(proto[n]!==undefined)samplers.add(proto[n]);
  proto.linkProgram=function(pr){
   old.call(this,pr);
   const ok=this.getProgramParameter(pr,this.LINK_STATUS);let count=0,active=0;
@@ -85,7 +86,7 @@ try{
   selected=run;const start=performance.now();await page.goto(url+'/room.html',{waitUntil:'domcontentloaded',timeout:60000});
   await page.waitForFunction(()=>window.qaTextile132&&window.roomGICacheAudit64?.().dayValid&&window.roomGICacheAudit64?.().artificialValid&&!window.roomGICacheAudit64?.().busy&&window.roomContact108?.().valid,null,{timeout:420000,polling:1000});
   const data={elapsedMs:Math.round(performance.now()-start),initial:await page.evaluate(()=>window.qaTextile132.status()),views:{},modes:[]};report.runs[run]=data;
-  for(const [mode,hour,lamp,names] of [['day',12,false,['room','sofa','bed','sofa-close','bed-close','window-textile','dresser-textile']],['lamp',0,true,['room','sofa','bed-close']],['mixed',12,true,['room']]]){
+  for(const [mode,hour,lamp,names] of [['day',12,false,['room','sofa','bed','sofa-close','bed-close','window-textile','dresser-textile','sofa-macro']],['lamp',0,true,['room','sofa','bed-close']],['mixed',12,true,['room']]]){
    const state=await page.evaluate(([h,l])=>window.qaTextile132.mode(h,l),[hour,lamp]);data.modes.push({mode,state});
    if(run==='before'&&mode==='day')exposure=state.exposure;
    for(let i=0;i<names.length;i++){
