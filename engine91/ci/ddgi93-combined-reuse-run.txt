@@ -1,0 +1,1 @@
+exact semantic aee2cce2 vs guarded reuse04ba63e4; actual door/sash and lamp/TV toggles, no image artifacts
