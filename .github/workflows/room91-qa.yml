@@ -3,7 +3,7 @@ on:
   push:
     branches: [room-engine-9.1]
     paths:
-      - 'engine91/ci/run-token.txt'
+      - 'engine91/ci/run-token*.txt'
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,7 +29,7 @@ jobs:
         run: bash engine91/ci/prepare_qa.sh
       - name: Run actual startup, shader checks and fixed views
         run: |
-          if grep -q '^candidate-only' engine91/ci/run-token.txt; then
+          if grep -q '^candidate-only' engine91/ci/run-token*.txt; then
             export ROOM91_QA_CANDIDATE_ONLY=1
           fi
           node engine91/ci/qa.mjs
