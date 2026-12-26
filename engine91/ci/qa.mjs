@@ -143,7 +143,7 @@ window.roomCI91={
   cam.position.set(-.25,1.43,2.18);cam.lookAt(new T.Vector3(-.25,.80,-1.7));
   cam.aspect=width/height;cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
   const target=new T.WebGLRenderTarget(width,height,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:true});target.texture.colorSpace=T.LinearSRGBColorSpace;
-  const saved={hour:hour361,on,tv:tvOn292,moon:moon362,auto:auto361,clock:gfx610.clockEnergy,clockIntensity:clockLight324.intensity,mode:lightView840.value,target:r.getRenderTarget(),background:scene.background,shadow:r.shadowMap.autoUpdate,needs:r.shadowMap.needsUpdate};
+  const saved={hour:hour361,season:season362,on,tv:tvOn292,moon:moon362,auto:auto361,clock:gfx610.clockEnergy,clockIntensity:clockLight324.intensity,mode:lightView840.value,target:r.getRenderTarget(),background:scene.background,shadow:r.shadowMap.autoUpdate,needs:r.shadowMap.needsUpdate};
   const lights=[],hidden=[],materials=[],maskMat=new Map();
   const setUI=(id,val)=>{const e=document.getElementById(id);e.value=String(val);e.dispatchEvent(new Event('input',{bubbles:true}));};
   const setMode=(hour,lamp,moon=0)=>{auto361=false;setUI('hour361',Math.round(hour*60));setUI('moon362',moon);if(on!==lamp)document.querySelector('#light').click();if(tvOn292)document.querySelector('#tv').click();gfx610.clockEnergy=0;clockLight324.intensity=0;
@@ -168,30 +168,56 @@ window.roomCI91={
     materials.push([o,o.material]);o.material=Array.isArray(o.material)?o.material.map(getMask):getMask(o.material);
    });const mask=capture(0,false);restoreMaterials();for(let i=0;i<mask.length;i+=4)if(mask[i]>250&&mask[i+1]>250&&mask[i+2]>250)pixels.push(i);
    const modes={},raw={};
-   for(const [name,h,l] of [['off',0,false],['lamp',0,true],['noon',12,false],['morning',10,false]]){
+   const modeList=[['off',0,false],['lamp',0,true],['noon',12,false],['morning',10,false]];
+   if(typeof qaWindowAperture128!=='undefined')modeList.push(['winter',12,false]);
+   for(const [name,h,l] of modeList){
+    if(name==='winter')setUI('season362',355);else setUI('season362',saved.season);
     setMode(h,l);const direct=capture(1),indirect=capture(2);raw[name]=direct;
-    const result={direct:stats(direct),indirect:stats(indirect),sun:day.intensity,window:windowDiffuse309.reduce((sum,w)=>sum+w.intensity,0),lamp:light.intensity,moon:moonLight371.intensity,sunPosition:day.position.toArray(),sunShadow:day.castShadow,lampShadow:light.castShadow,windowShadows:windowDiffuse309.filter(w=>w.castShadow).length,weights:{day:spatial281.day.value,lamp:spatial281.lampGI.value},ready:[daylightReady832.value,lampReady374.value]};
+    const result={direct:stats(direct),indirect:stats(indirect),sun:day.intensity,window:windowDiffuse309.reduce((sum,w)=>sum+w.intensity,0),lamp:light.intensity,moon:moonLight371.intensity,sunPosition:day.position.toArray(),sunShadow:day.castShadow,lampShadow:light.castShadow,windowShadows:windowDiffuse309.filter(w=>w.visible&&w.castShadow).length,analyticWindowReady:window.roomDayShadow89?.analyticWindowReady,windowProxyFade:window.roomDayShadow89?.windowProxyFade,weights:{day:spatial281.day.value,lamp:spatial281.lampGI.value},ready:[daylightReady832.value,lampReady374.value]};
+    if(name==='noon'&&typeof qaWindowAperture128!=='undefined'){
+     // Negative control changes only the analytical aperture irradiance term.
+     // True sun/lamp, bounced GI, normals, geometry and textures remain fixed.
+     const captureAperture=()=>{qaWindowAperture128.value=1;const a=capture(2,false);qaWindowAperture128.value=0;try{return {a,b:capture(2,false)};}finally{qaWindowAperture128.value=1;}};
+     const actual=captureAperture();result.apertureContribution=difference(actual.a,actual.b);
+     const oldTulle=tulleOpen342,oldSashMode=sashMode342,oldScale=cloth.scale.clone(),oldPos=cloth.position.clone(),oldSash=sash342.rotation.clone();
+     try{
+      sashMode342=0;tulleOpen342=false;for(let i=0;i<36;i++)animate342(.25);scene.updateMatrixWorld(true);
+      const first=captureAperture(),before=atlas313.slice();
+      // Actual curtain action animates real mesh and updates the existing
+      // closed/open visibility field immediately via updateCurtain551.
+      tulleOpen342=true;for(let i=0;i<36;i++)animate342(.25);scene.updateMatrixWorld(true);
+      let changed=0,delta=0;for(let i=0;i<atlas313.length;i+=4){if(atlas313[i]!==before[i])changed++;delta+=Math.abs(T.DataUtils.fromHalfFloat(atlas313[i])-T.DataUtils.fromHalfFloat(before[i]));}
+      const second=captureAperture();let changedPixels=0,positive=0;
+      for(const i of pixels){const d=(lum(second.a,i)-lum(second.b,i))-(lum(first.a,i)-lum(first.b,i));if(Math.abs(d)>.004)changedPixels++;if(d>.004)positive++;}
+      result.apertureMotion={changedVisibilityNodes:changed,visibilityDelta:delta,changedPixels,positive,secondContribution:difference(second.a,second.b)};
+     }finally{tulleOpen342=oldTulle;sashMode342=oldSashMode;cloth.scale.copy(oldScale);cloth.position.copy(oldPos);sash342.rotation.copy(oldSash);updateCurtain551();qaWindowAperture128.value=1;scene.updateMatrixWorld(true);r.shadowMap.needsUpdate=true;}
+    }
     // Isolate actual direct sun or lamp contribution by toggling just this
     // source's energy temporarily. Shadow-map source flags remain unchanged.
     const source=l?light:(name==='off'?null:day);
     if(source){const energy=source.intensity;source.intensity=0;try{const without=capture(1);result.sourceContribution=difference(direct,without);}finally{source.intensity=energy;}}
     // The rack-specific audit toggles only caster flags with the actual
     // independent source mode and fixed rack-camera position.
-    if(name==='lamp'||name==='noon')result.rack=window.roomCI91.rackShadowAudit();
+    if(name==='lamp'||name==='noon'||name==='winter')result.rack=window.roomCI91.rackShadowAudit();
+    if(name==='noon'||name==='winter'){
+     const bounds=new T.Box3().setFromObject(rack),dir=day.getWorldPosition(new T.Vector3()).sub(day.target.getWorldPosition(new T.Vector3())).normalize(),values=[];
+     if(dir.z<-.001)for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z]){const t=(-3.04-z)/dir.z;if(t>0)values.push(y+t*dir.y);}
+     result.rackSolarPath={minY:values.length?Math.min(...values):null,maxY:values.length?Math.max(...values):null,direction:dir.toArray()};
+    }
     // Only the actual thin drying wires, not the broad clothes or frames.
-    if(name==='lamp'||name==='noon')result.rackBars=window.roomCI91.rackShadowAudit('rackBars');
+    if(name==='lamp'||name==='noon'||name==='winter')result.rackBars=window.roomCI91.rackShadowAudit('rackBars');
     // The daylight source is low in the window relative to this rack. Its
     // thin top wires project obliquely to the rear receivers, not vertically
     // onto the floor underneath. Test the actual receiver-facing viewpoints.
-    if(name==='noon'){result.rackBarsRear=window.roomCI91.rackShadowAudit('rackBarsRear');result.rackBarsWall=window.roomCI91.rackShadowAudit('rackBarsWall');}
+    if(name==='noon'||name==='winter'){result.rackBarsRear=window.roomCI91.rackShadowAudit('rackBarsRear');result.rackBarsWall=window.roomCI91.rackShadowAudit('rackBarsWall');}
     if(name==='lamp')result.furniture=Object.fromEntries(['table','desk','chair','fan','cabinet'].map(k=>[k,window.roomCI91.rackShadowAudit(k)]));
-    if(name==='noon')result.windowFixtures=Object.fromEntries(['grille','radiator'].map(k=>[k,window.roomCI91.rackShadowAudit(k)]));
+    if(name==='noon'||name==='winter')result.windowFixtures=Object.fromEntries(['grille','radiator'].map(k=>[k,window.roomCI91.rackShadowAudit(k)]));
     modes[name]=result;
    }
    return {scope:'actual engine source controls and masked linear renders; no images retained',pixels:pixels.length,modes,angleDifference:difference(raw.noon,raw.morning)};
   }finally{
    restoreMaterials();for(const [o,v] of hidden)o.visible=v;scene.background=saved.background;
-   setMode(saved.hour,saved.on,saved.moon);auto361=saved.auto;gfx610.clockEnergy=saved.clock;clockLight324.intensity=saved.clockIntensity;if(tvOn292!==saved.tv)document.querySelector('#tv').click();
+   setUI('season362',saved.season);setMode(saved.hour,saved.on,saved.moon);auto361=saved.auto;gfx610.clockEnergy=saved.clock;clockLight324.intensity=saved.clockIntensity;if(tvOn292!==saved.tv)document.querySelector('#tv').click();
    lightView840.value=saved.mode;r.shadowMap.autoUpdate=saved.shadow;r.shadowMap.needsUpdate=true;r.setRenderTarget(saved.target);for(const [l,a,p] of lights){l.shadow.autoUpdate=a;l.shadow.needsUpdate=l.castShadow||p;}for(const m of maskMat.values())m.dispose();target.dispose();
   }
  },
@@ -203,9 +229,16 @@ window.roomCI91={
   const root=roots[subject];if(!root)throw Error('Unknown shadow subject '+subject);
   const center=root.getWorldPosition(new T.Vector3());
   if(subject==='rackBarsRear'||subject==='rackBarsWall'){
-   const src=windowDiffuse309.find(w=>Math.abs(w.position.x)<.001)||windowDiffuse309[0];const from=src.position;
-   const receiverZ=2.62,t=(receiverZ-from.z)/Math.max(.05,center.z-from.z);const x=T.MathUtils.clamp(from.x+(center.x-from.x)*t,-2.2,2.2),y=T.MathUtils.clamp(from.y+(.925-from.y)*t,.12,2.35);
-   cam.position.set(center.x-(subject==='rackBarsRear'?1.5:.65),subject==='rackBarsRear'?1.44:1.10,center.z-(subject==='rackBarsRear'?1.1:.25));cam.lookAt(new T.Vector3(x,y,receiverZ));
+   cam.position.set(center.x-(subject==='rackBarsRear'?1.5:.65),subject==='rackBarsRear'?1.44:1.10,center.z-(subject==='rackBarsRear'?1.1:.25));
+   if(window.roomDayShadow89?.analyticWindowReady!==undefined){
+    const aim=center.clone();aim.y=.925;const ray=day.target.getWorldPosition(new T.Vector3()).sub(day.getWorldPosition(new T.Vector3())).normalize(),dist=[];
+    for(const [k,lo,hi] of [['x',-2.42,2.42],['y',.02,2.62],['z',-2.78,2.78]]){if(Math.abs(ray[k])>.0001){const t=((ray[k]>0?hi:lo)-aim[k])/ray[k];if(t>0)dist.push(t);}}
+    cam.lookAt(aim.addScaledVector(ray,dist.length?Math.min(...dist):1));
+   }else{
+    const src=windowDiffuse309.find(w=>Math.abs(w.position.x)<.001)||windowDiffuse309[0];const from=src.position;
+    const receiverZ=2.62,t=(receiverZ-from.z)/Math.max(.05,center.z-from.z);const x=T.MathUtils.clamp(from.x+(center.x-from.x)*t,-2.2,2.2),y=T.MathUtils.clamp(from.y+(.925-from.y)*t,.12,2.35);
+    cam.lookAt(new T.Vector3(x,y,receiverZ));
+   }
   }else if(subject==='grille'||subject==='radiator'){cam.position.set(-.35,1.48,.65);cam.lookAt(new T.Vector3(-.25,.78,-2.36));}
   else if(['desk','fan','cabinet'].includes(subject)){cam.position.set(center.x-1.6,1.45,center.z+.5);cam.lookAt(new T.Vector3(center.x,subject==='cabinet'?1.0:.5,center.z));}
   else if(subject==='table'){cam.position.set(center.x+1.4,1.4,center.z+.4);cam.lookAt(new T.Vector3(center.x,.45,center.z));}
@@ -260,7 +293,15 @@ for(const version of ['baseline','candidate']){
  const p=path.join(root,version,'room.html'),s=await fs.readFile(p,'utf8');
  const anchor='start277().catch(e=>';
  if(s.split(anchor).length!==2)throw Error('Missing unique startup anchor: '+version);
- await fs.writeFile(path.join(root,version,'qa.html'),s.replace(anchor,hook+'\n'+anchor));
+ let qa=s.replace(anchor,hook+'\n'+anchor);
+ if(s.includes('analyticWindowReady:daylightReady832.value')){
+  const insert=(x,y)=>{if(qa.split(x).length!==2)throw Error('Missing unique aperture QA anchor '+x);qa=qa.replace(x,y);};
+  insert('const daylightReady832={value:0};','const daylightReady832={value:0};const qaWindowAperture128={value:1};');
+  insert('shader.uniforms.daylightReady832=daylightReady832;','shader.uniforms.daylightReady832=daylightReady832;shader.uniforms.qaWindowAperture128=qaWindowAperture128;');
+  insert('uniform float daylightReady832;\\n','uniform float daylightReady832;\\nuniform float qaWindowAperture128;\\n');
+  insert('float irradiance312=8.0*aperture91*vis313*receiverSupport123;','float irradiance312=qaWindowAperture128*8.0*aperture91*vis313*receiverSupport123;');
+ }
+ await fs.writeFile(path.join(root,version,'qa.html'),qa);
 }
 const server=http.createServer(async(req,res)=>{
  try{
@@ -362,11 +403,11 @@ for(const version of versions){
   report.errText=clean(await page.locator('#err').textContent());
   report.materialAuditPass=report.bakeCompleted&&report.materialAudit?.pixels>100&&report.materialAudit?.profileCount>0&&report.materialAudit?.albedo?.mean>.05&&report.materialAudit?.lit?.mean>.02&&report.materialAudit?.lit?.nearBlack<.05&&Number.isFinite(report.materialAudit?.indirect?.mean);
   const lighting=report.sourceAudit?.modes;
-  report.sourceAuditPass=!!(report.sourceAudit?.pixels>1000&&lighting&&lighting.off.lamp<.001&&lighting.off.sun<.001&&lighting.lamp.lamp>1&&lighting.lamp.sun<.001&&lighting.lamp.lampShadow&&lighting.noon.sun>.01&&lighting.noon.lamp<.001&&lighting.noon.sunShadow&&lighting.noon.windowShadows>0&&lighting.lamp.sourceContribution?.positive>50&&lighting.noon.sourceContribution?.positive>50&&lighting.lamp.rack?.darkerPixels>20&&lighting.noon.rack?.darkerPixels>20&&lighting.lamp.indirect.mean>lighting.off.indirect.mean+.001&&lighting.noon.indirect.mean>lighting.off.indirect.mean+.001&&report.sourceAudit.angleDifference?.changed>50);
-  report.wholeSceneShadowEvidence=lighting?{rackLamp:lighting.lamp.rackBars, rackDay:lighting.noon.rackBars,rackDayRear:lighting.noon.rackBarsRear,rackDayWall:lighting.noon.rackBarsWall, furniture:lighting.lamp.furniture, windowFixtures:lighting.noon.windowFixtures}:null;
+  report.sourceAuditPass=!!(report.sourceAudit?.pixels>1000&&lighting&&lighting.off.lamp<.001&&lighting.off.sun<.001&&lighting.lamp.lamp>1&&lighting.lamp.sun<.001&&lighting.lamp.lampShadow&&lighting.noon.sun>.01&&lighting.noon.lamp<.001&&lighting.noon.sunShadow&&(lighting.noon.analyticWindowReady===undefined?lighting.noon.windowShadows>0:(lighting.noon.analyticWindowReady>.98&&lighting.noon.windowProxyFade<.001&&lighting.noon.window<.001&&lighting.noon.windowShadows===0&&lighting.noon.apertureContribution?.positive>50&&lighting.noon.apertureMotion?.changedVisibilityNodes>0&&lighting.noon.apertureMotion?.changedPixels>20&&lighting.noon.apertureMotion?.positive>10))&&lighting.lamp.sourceContribution?.positive>50&&lighting.noon.sourceContribution?.positive>50&&lighting.lamp.rack?.darkerPixels>20&&(lighting.noon.analyticWindowReady===undefined?lighting.noon.rack?.darkerPixels>20:((lighting.noon.rack?.darkerPixels>20||(lighting.noon.rackSolarPath?.minY>2.65&&lighting.noon.rack?.darkerPixels===0))&&lighting.winter?.sunShadow&&lighting.winter?.sourceContribution?.positive>50&&lighting.winter?.rack?.darkerPixels>20))&&lighting.lamp.indirect.mean>lighting.off.indirect.mean+.001&&lighting.noon.indirect.mean>lighting.off.indirect.mean+.001&&report.sourceAudit.angleDifference?.changed>50);
+  report.wholeSceneShadowEvidence=lighting?{rackLamp:lighting.lamp.rackBars, rackDay:lighting.noon.rackBars,rackDayRear:lighting.noon.rackBarsRear,rackDayWall:lighting.noon.rackBarsWall,rackWinter:lighting.winter?.rackBars,rackWinterRear:lighting.winter?.rackBarsRear,rackWinterWall:lighting.winter?.rackBarsWall, furniture:lighting.lamp.furniture,windowFixtures:(lighting.winter?.windowFixtures&&Object.values(lighting.winter.windowFixtures).some(v=>v.darkerPixels>20))?lighting.winter.windowFixtures:lighting.noon.windowFixtures}:null;
   const shadow=report.wholeSceneShadowEvidence;
   report.wholeSceneShadowPass=!!(shadow&&shadow.rackLamp?.casters>0&&shadow.rackDay?.casters>0&&Math.max(shadow.rackLamp.darkerPixels||0,shadow.rackDay.darkerPixels||0)>10&&Object.keys(shadow.furniture||{}).length===5&&Object.values(shadow.furniture).filter(v=>v.darkerPixels>20).length>=4&&Object.keys(shadow.windowFixtures||{}).length===2&&Object.values(shadow.windowFixtures).some(v=>v.darkerPixels>20));
-  report.dayThinPass=!!([shadow?.rackDay,shadow?.rackDayRear,shadow?.rackDayWall].some(v=>v?.casters===28&&v.darkerPixels>10&&v.peakShadow>.008));
+  report.dayThinPass=!!([shadow?.rackDay,shadow?.rackDayRear,shadow?.rackDayWall,shadow?.rackWinter,shadow?.rackWinterRear,shadow?.rackWinterWall].some(v=>v?.casters===28&&v.darkerPixels>10&&v.peakShadow>.008));
   report.plainAuditPass=report.plainUpholsteryAudit?.pixels>100&&report.plainUpholsteryAudit?.albedo?.mean>.030&&report.plainUpholsteryAudit?.lit?.nearBlack<.13;
   report.rackShadowEvidence=report.rackShadowAudit?.darkerPixels>0&&report.rackShadowAudit?.peakShadow>0.008;
   report.ok=report.materialAuditPass&&report.rackShadowEvidence&&report.views.length===2&&!report.errText&&!pageErrors.length&&!(report.final.gpu?.shaderErrors>0)&&!report.final.gpu?.contextLost;
