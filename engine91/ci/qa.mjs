@@ -209,7 +209,7 @@ window.roomCI91={
     // The daylight source is low in the window relative to this rack. Its
     // thin top wires project obliquely to the rear receivers, not vertically
     // onto the floor underneath. Test the actual receiver-facing viewpoints.
-    if(name==='noon'||name==='winter'){result.rackBarsRear=window.roomCI91.rackShadowAudit('rackBarsRear');result.rackBarsWall=window.roomCI91.rackShadowAudit('rackBarsWall');}
+    if(name==='noon'||name==='winter'){result.rackBarsRear=window.roomCI91.rackShadowAudit('rackBarsRear');result.rackBarsWall=window.roomCI91.rackShadowAudit('rackBarsWall');}\n    if(name==='winter')result.receiverSolarContribution=window.roomCI91.rackShadowAudit('rackBarsWall',true);
     if(name==='lamp')result.furniture=Object.fromEntries(['table','desk','chair','fan','cabinet'].map(k=>[k,window.roomCI91.rackShadowAudit(k)]));
     if(name==='noon'||name==='winter')result.windowFixtures=Object.fromEntries(['grille','radiator'].map(k=>[k,window.roomCI91.rackShadowAudit(k)]));
     modes[name]=result;
@@ -221,7 +221,7 @@ window.roomCI91={
    lightView840.value=saved.mode;r.shadowMap.autoUpdate=saved.shadow;r.shadowMap.needsUpdate=true;r.setRenderTarget(saved.target);for(const [l,a,p] of lights){l.shadow.autoUpdate=a;l.shadow.needsUpdate=l.castShadow||p;}for(const m of maskMat.values())m.dispose();target.dispose();
   }
  },
- rackShadowAudit(subject="rack"){
+ rackShadowAudit(subject="rack",sourceControl=false){
   // Same actual mesh geometry and camera, toggle only the rack's castShadow
   // flags for the second linear direct-light render. Numeric readback only.
   const width=subject.startsWith('rackBars')||subject==='grille'?480:320,height=subject.startsWith('rackBars')||subject==='grille'?300:200,cam=camera.clone();
@@ -247,14 +247,14 @@ window.roomCI91={
   const target=new T.WebGLRenderTarget(width,height,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:true});
   target.texture.colorSpace=T.LinearSRGBColorSpace;
   const oldTarget=r.getRenderTarget(),oldMode=lightView840.value,oldAuto=r.shadowMap.autoUpdate,oldPending=r.shadowMap.needsUpdate;
-  const meshes=[],lights=[],reflectors=[],res=[];
+  const meshes=[],lights=[],reflectors=[],res=[],oldSunEnergy=day.intensity;
   root.traverse(o=>{if(!o.isMesh)return;
    if(subject.startsWith('rackBars')){const p=o.geometry?.parameters;if(o.geometry?.type!=='CylinderGeometry'||p.radiusTop>.004||p.radiusBottom>.004||p.height<.2)return;}
    if(subject==='grille'&&o.material!==grille261&&o.material!==grilleJoint815)return;
    meshes.push([o,o.castShadow]);});
   scene.traverse(o=>{if(o.isLight&&o.shadow)lights.push([o,o.shadow.autoUpdate,o.shadow.needsUpdate]);if(o.isReflector)reflectors.push([o,o.visible]);});
   const capture=()=>{r.setRenderTarget(target);r.shadowMap.needsUpdate=true;for(const [l] of lights)if(l.castShadow)l.shadow.needsUpdate=true;r.clear();r.render(scene,cam);const pixels=new Uint8Array(width*height*4);r.readRenderTargetPixels(target,0,0,width,height,pixels);return pixels;};
-  const restore=()=>{for(const [o,v] of meshes)o.castShadow=v;};
+  const restore=()=>{for(const [o,v] of meshes)o.castShadow=v;if(sourceControl)day.intensity=oldSunEnergy;};
   try{
    for(const [o] of reflectors)o.visible=false;
    // Measure the fine objects at the app's normal default shadow-map sizes,
@@ -263,11 +263,11 @@ window.roomCI91={
    for(const [l] of lights)l.shadow.autoUpdate=true;
    r.shadowMap.autoUpdate=true;lightView840.value=1;
    const withRack=capture();
-   for(const [o] of meshes)o.castShadow=false;
+   if(sourceControl)day.intensity=0;else for(const [o] of meshes)o.castShadow=false;
    const withoutRack=capture();restore();
    let darker=0,brighter=0,mean=0,peak=0;const signed=[];
-   for(let i=0;i<withRack.length;i+=4){const d=(.2126*(withoutRack[i]-withRack[i])+.7152*(withoutRack[i+1]-withRack[i+1])+.0722*(withoutRack[i+2]-withRack[i+2]))/255;mean+=Math.abs(d);peak=Math.max(peak,d);if(d>.008)darker++;if(d<-.008)brighter++;}
-   return {scope:'actual direct illumination; only selected shadow caster flags changed',subject,meshes:meshes.length,casters:meshes.filter(x=>x[1]).length,activeLights:lights.filter(x=>x[0].castShadow&&x[0].intensity>0).map(x=>({type:x[0].type,intensity:x[0].intensity})),darkerPixels:darker,brighterPixels:brighter,meanAbs:mean/(width*height),peakShadow:peak};
+   for(let i=0;i<withRack.length;i+=4){const d=(sourceControl?-1:1)*(.2126*(withoutRack[i]-withRack[i])+.7152*(withoutRack[i+1]-withRack[i+1])+.0722*(withoutRack[i+2]-withRack[i+2]))/255;mean+=Math.abs(d);peak=Math.max(peak,d);if(d>.008)darker++;if(d<-.008)brighter++;}
+   return {scope:sourceControl?'actual direct solar source energy toggle; real receiver-facing camera and caster flags unchanged':'actual direct illumination; only selected shadow caster flags changed',subject,positive:sourceControl?darker:undefined,meshes:meshes.length,casters:meshes.filter(x=>x[1]).length,activeLights:lights.filter(x=>x[0].castShadow&&x[0].intensity>0).map(x=>({type:x[0].type,intensity:x[0].intensity})),darkerPixels:darker,brighterPixels:brighter,meanAbs:mean/(width*height),peakShadow:peak};
   }finally{restore();lightView840.value=oldMode;r.setRenderTarget(oldTarget);
    // Last render had rack shadow casting disabled. Force fresh real maps on
    // next actual animation frame rather than restoring a stale shadow image.
@@ -403,7 +403,7 @@ for(const version of versions){
   report.errText=clean(await page.locator('#err').textContent());
   report.materialAuditPass=report.bakeCompleted&&report.materialAudit?.pixels>100&&report.materialAudit?.profileCount>0&&report.materialAudit?.albedo?.mean>.05&&report.materialAudit?.lit?.mean>.02&&report.materialAudit?.lit?.nearBlack<.05&&Number.isFinite(report.materialAudit?.indirect?.mean);
   const lighting=report.sourceAudit?.modes;
-  report.sourceAuditPass=!!(report.sourceAudit?.pixels>1000&&lighting&&lighting.off.lamp<.001&&lighting.off.sun<.001&&lighting.lamp.lamp>1&&lighting.lamp.sun<.001&&lighting.lamp.lampShadow&&lighting.noon.sun>.01&&lighting.noon.lamp<.001&&lighting.noon.sunShadow&&(lighting.noon.analyticWindowReady===undefined?lighting.noon.windowShadows>0:(lighting.noon.analyticWindowReady>.98&&lighting.noon.windowProxyFade<.001&&lighting.noon.window<.001&&lighting.noon.windowShadows===0&&lighting.noon.apertureContribution?.positive>50&&lighting.noon.apertureMotion?.changedVisibilityNodes>0&&lighting.noon.apertureMotion?.changedPixels>20&&lighting.noon.apertureMotion?.positive>10))&&lighting.lamp.sourceContribution?.positive>50&&lighting.noon.sourceContribution?.positive>50&&lighting.lamp.rack?.darkerPixels>20&&(lighting.noon.analyticWindowReady===undefined?lighting.noon.rack?.darkerPixels>20:((lighting.noon.rack?.darkerPixels>20||(lighting.noon.rackSolarPath?.minY>2.65&&lighting.noon.rack?.darkerPixels===0))&&lighting.winter?.sunShadow&&lighting.winter?.sourceContribution?.positive>50&&lighting.winter?.rack?.darkerPixels>20))&&lighting.lamp.indirect.mean>lighting.off.indirect.mean+.001&&lighting.noon.indirect.mean>lighting.off.indirect.mean+.001&&report.sourceAudit.angleDifference?.changed>50);
+  report.sourceAuditPass=!!(report.sourceAudit?.pixels>1000&&lighting&&lighting.off.lamp<.001&&lighting.off.sun<.001&&lighting.lamp.lamp>1&&lighting.lamp.sun<.001&&lighting.lamp.lampShadow&&lighting.noon.sun>.01&&lighting.noon.lamp<.001&&lighting.noon.sunShadow&&(lighting.noon.analyticWindowReady===undefined?lighting.noon.windowShadows>0:(lighting.noon.analyticWindowReady>.98&&lighting.noon.windowProxyFade<.001&&lighting.noon.window<.001&&lighting.noon.windowShadows===0&&lighting.noon.apertureContribution?.positive>50&&lighting.noon.apertureMotion?.changedVisibilityNodes>0&&lighting.noon.apertureMotion?.changedPixels>20&&lighting.noon.apertureMotion?.positive>10))&&lighting.lamp.sourceContribution?.positive>50&&lighting.noon.sourceContribution?.positive>50&&lighting.lamp.rack?.darkerPixels>20&&(lighting.noon.analyticWindowReady===undefined?lighting.noon.rack?.darkerPixels>20:((lighting.noon.rack?.darkerPixels>20||(lighting.noon.rackSolarPath?.minY>2.65&&lighting.noon.rack?.darkerPixels===0))&&lighting.winter?.sunShadow&&lighting.winter?.receiverSolarContribution?.positive>50&&lighting.winter?.rack?.darkerPixels>20))&&lighting.lamp.indirect.mean>lighting.off.indirect.mean+.001&&lighting.noon.indirect.mean>lighting.off.indirect.mean+.001&&report.sourceAudit.angleDifference?.changed>50);
   report.wholeSceneShadowEvidence=lighting?{rackLamp:lighting.lamp.rackBars, rackDay:lighting.noon.rackBars,rackDayRear:lighting.noon.rackBarsRear,rackDayWall:lighting.noon.rackBarsWall,rackWinter:lighting.winter?.rackBars,rackWinterRear:lighting.winter?.rackBarsRear,rackWinterWall:lighting.winter?.rackBarsWall, furniture:lighting.lamp.furniture,windowFixtures:(lighting.winter?.windowFixtures&&Object.values(lighting.winter.windowFixtures).some(v=>v.darkerPixels>20))?lighting.winter.windowFixtures:lighting.noon.windowFixtures}:null;
   const shadow=report.wholeSceneShadowEvidence;
   report.wholeSceneShadowPass=!!(shadow&&shadow.rackLamp?.casters>0&&shadow.rackDay?.casters>0&&Math.max(shadow.rackLamp.darkerPixels||0,shadow.rackDay.darkerPixels||0)>10&&Object.keys(shadow.furniture||{}).length===5&&Object.values(shadow.furniture).filter(v=>v.darkerPixels>20).length>=4&&Object.keys(shadow.windowFixtures||{}).length===2&&Object.values(shadow.windowFixtures).some(v=>v.darkerPixels>20));
