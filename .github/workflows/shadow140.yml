@@ -54,3 +54,5 @@ jobs:
           path: .room91qa/shadow140-report.json
           include-hidden-files: true
           retention-days: 7
+
+# Retry exact candidates with independent process startup and matched warm workloads.
