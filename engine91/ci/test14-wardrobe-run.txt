@@ -1,1 +1,1 @@
-Run final exact wardrobe revision da27a383d402045cc9db515a14dcc15e5de5ddacea2062b3d162af6b901080fd with per-shelf/hanging clearance and real mobile home/door numeric gates.
+Run unchanged exact final wardrobe da27a383d402045cc9db515a14dcc15e5de5ddacea2062b3d162af6b901080fd with corrected QA-only actual door lookup.
