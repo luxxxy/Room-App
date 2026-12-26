@@ -1,0 +1,43 @@
+name: Room Engine 9.2-realism final actual contextual recovery
+on:
+  push:
+    branches: ['qa/realism-final-ux']
+    paths: ['engine91/ci/realism-final-ux/trigger.txt']
+permissions:
+  contents: read
+jobs:
+  interaction:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [remote, packet, table, amber]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify pinned final stage76 and renderer
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor 3a1095eeb9b15699cc43759106926bbdee5bb665 HEAD
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0 playwright@1.62.1
+          bash engine91/ci/prepare_qa.sh
+          test "$(cat .room91qa/candidate-stage.txt)" = stage76
+          echo '23fceeb11db6fab7c4ffe793130f4921cd15e5b23f4ed824edc62319f2cfdc52  .room91qa/candidate/room.html' | sha256sum -c
+          cd .room91qa && npx playwright install chromium
+      - name: Actual final mobile touchscreen home recovery
+        env:
+          QA_SUITE: ${{ matrix.suite }}
+        run: node engine91/ci/realism-final-ux/interaction.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: room92-final-ux-${{ matrix.suite }}-${{ github.sha }}
+          path: .room91qa/interaction-report.json
+          if-no-files-found: warn
+          retention-days: 7
