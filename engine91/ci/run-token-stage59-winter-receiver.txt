@@ -1,0 +1,2 @@
+candidate-only
+stage59-winter-receiver-source-control
