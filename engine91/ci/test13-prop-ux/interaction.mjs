@@ -115,7 +115,7 @@ try{
 
  const suite=process.env.QA_SUITE||'remote';report.suite=suite;
  const out=path.join(root,'interaction-visuals');await fs.mkdir(out,{recursive:true});
- async function shot(name){await page.screenshot({path:path.join(out,name+'.png')});}
+ async function shot(name){await page.evaluate(name=>window.roomPhysicsQA145.capture(name+'-engine'),name);const ui=await page.evaluate(()=>Array.from(document.querySelectorAll('#action341,#deviceAlt135,#prompt341,#propControls134 button')).filter(e=>e.getClientRects().length&&!e.hidden).map(e=>({id:e.id,text:e.textContent,rect:(()=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})()})));(report.uiProof||=[]).push({name,ui});}
  async function tapReturn(){const a=await page.evaluate(()=>window.roomPhysicsQA145.faceReturn());if(a.key?.startsWith('prop-return-'))await tapReal('#action341');else if(a.alt?.key?.startsWith('prop-return-'))await tapReal('#deviceAlt135');else throw Error('Contextual return unavailable '+JSON.stringify(a));return a;}
  async function resetTap(){const a=await page.evaluate(()=>window.roomPhysicsQA145.action());if(!a.alt?.key?.startsWith('prop-reset-'))throw Error('Explicit reset not offered '+JSON.stringify(a));await tapReal('#deviceAlt135');return a;}
  async function pick(key){const pose=await page.evaluate(key=>window.roomPhysicsQA145.prepare(key),key);if(!pose)throw Error('Actual prop unreachable '+key);await tapReal('#action341');const carry=await page.evaluate(key=>window.roomPhysicsQA145.carried(key),key);if(!carry.held)throw Error('Actual touch pickup failed '+key);return{pose,carry};}
