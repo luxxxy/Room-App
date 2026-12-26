@@ -19,16 +19,20 @@ window.roomDeviceQA136=async()=>{
   else root.traverse(o=>{if(!o.isMesh||!visible134(o))return;const b=new T.Box3().setFromObject(o);if(b.isEmpty())return;pts.push(b.getCenter(new T.Vector3()));const a=o.geometry?.attributes.position;if(a&&a.count)for(let i=0;i<5;i++)pts.push(o.localToWorld(new T.Vector3().fromBufferAttribute(a,Math.floor((i+.35)*a.count/5))));});
   return pts;
  }
- function find(key,roots,inst=null,label=null){
+ function find(key,roots,inst=null,label=null,filter=null){
   let tries=0;refreshPlayerCollision132();for(const root of roots){const pts=targetPoints(root,inst).slice(0,40);for(const t of pts)for(const y of [1.55,1.05])for(const d of [.65,.95,1.25,1.45])for(let i=0;i<12;i++){
-   const a=i*Math.PI/6,p=new T.Vector3(t.x+d*Math.cos(a),y,t.z+d*Math.sin(a));if(p.distanceTo(t)>2.2||!valid(p))continue;tries++;aim(p,t,false);const action=select341();if(action?.key===key&&(!label||action.label.includes(label))){aim(p,t);return {p,t,tries};}
+   const a=i*Math.PI/6,p=new T.Vector3(t.x+d*Math.cos(a),y,t.z+d*Math.sin(a));if(p.distanceTo(t)>2.2||!valid(p))continue;tries++;aim(p,t,false);const action=select341();if(action?.key===key&&(!label||action.label.includes(label))&&(!filter||filter(p,t))){aim(p,t);return {p,t,tries};}
   }}return null;
  }
  function requireAction(key,roots,inst=null,label=null){const a=find(key,roots,inst,label);if(!a)throw Error('Actual device target unavailable: '+key+' '+(label||''));return a;}
  function stepDevices(n){for(let i=0;i<n;i++){animate342(1/30);animateRack299(1/30);animateDevices135(1/30);}}
  async function settleClock(){const start=performance.now();while(performance.now()-start<18000&&clockLight324.intensity>.001)await new Promise(r=>setTimeout(r,200));return clockLight324.intensity;}
  function holdMove(m,key){
-  const pose=requireAction(key,[m.g]);const before=m.g.position.clone(),strip=devices135.strip.getWorldPosition(new T.Vector3());action341.click();
+  const before=m.g.position.clone(),strip=devices135.strip.getWorldPosition(new T.Vector3());const diagnostics=[];
+  // Find an actual visible starting point and a free swept destination on its floor path.
+  const pose=find(key,[m.g],null,null,(p,t)=>{const dir=t.clone().sub(p);dir.y=0;if(dir.lengthSq()<.00001)return false;dir.normalize();const holdDist=Math.min(1.40,Math.max(.85,Math.max(m.ob[2],m.ob[3])+.25));const target=p.clone().addScaledVector(dir,holdDist);target.y=before.y;
+  let d=target.clone().sub(before);if(d.length()<.05)return false;d.normalize();const ok=allowed259(m,before.x+d.x*.02,before.z)||allowed259(m,before.x,before.z+d.z*.02);if(diagnostics.length<20)diagnostics.push({x:p.x,z:p.z,dx:d.x,dz:d.z,ok});return ok;});
+  if(!pose){report.moveDiagnostics=diagnostics;throw Error('No visible actual swept move pose '+key);}action341.click();
   if(held259!==m)throw Error('Actual move hold not acquired: '+key);
   // Move camera a short way away from the held object, along a valid flat path.
   const forward=camera.getWorldDirection(new T.Vector3());forward.y=0;forward.normalize();let movedCamera=false;
@@ -37,7 +41,7 @@ window.roomDeviceQA136=async()=>{
   const delta=m.g.position.distanceTo(before),bounds=m.ob.slice(),outside=allowed259(m,3.8,3.8),stripDelta=devices135.strip.getWorldPosition(new T.Vector3()).distanceTo(strip);capture(m.g===rack?'dryer-repositioned':'fan-base-repositioned');
   action341.click();const released=!held259;
   m.g.position.copy(before);syncMoverBounds135(m);m.g.updateWorldMatrix(true,true);
-  return {key,movedCamera,delta,bounds,outsideRejected:!outside,released,stripDelta};
+  return {key,movedCamera,delta,bounds,outsideRejected:!outside,released,stripDelta,pose:pose.p.toArray(),diagnostics};
  }
  try{
   menu335.hidden=true;
