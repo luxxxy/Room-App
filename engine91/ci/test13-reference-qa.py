@@ -23,7 +23,7 @@ window.qaHard129=(()=>{
 
  function sampler(){return (r.info.programs||[]).map(p=>{const pr=p.program,n=gl.getProgramParameter(pr,gl.ACTIVE_UNIFORMS);let count=0;for(let i=0;i<n;i++){const u=gl.getActiveUniform(pr,i);if(u&&types.has(u.type))count+=u.size;}return {count,linked:gl.getProgramParameter(pr,gl.LINK_STATUS)};});}
  function inventory(){let o=scene.getObjectByName('Big sofa woven upholstery base'),p=scene.getObjectByName('Bed pillow single slumped'),a=scene.getObjectByName('Bed sculpted leather arm');return {sofa:o.material.map(m=>({id:m.id,w:m.map?.image?.width,h:m.map?.image?.height,side:!!m.map?.userData.roomSofaSideLoop126,front:!!m.map?.userData.roomSofaLeftWrap126})),pillow:{id:p.material.id,repeat:p.material.map.repeat.toArray(),offset:p.material.map.offset.toArray(),w:p.material.map.image.width,h:p.material.map.image.height,vertices:p.geometry.attributes.position.count},leather:{id:a.material.id,key:a.material.customProgramCacheKey(),roughness:a.material.roughness,normal:a.material.normalScale.toArray()},textile:window.roomTextileAudit132().length,remaining:window.roomRemainingTextiles133().materials.length,hard:window.roomHardMaterials129().materials.length,optics:window.roomOpticalSmall134().materials.length};}
- return {state,setMode,capture,sampler,inventory};})();'''
+ return {state,setMode,capture,sampler,inventory,preview:()=>{lightView840.value=5;}};})();'''
 def instrument(src):
  s=src.decode();a='start277().catch(e=>';assert s.count(a)==1;s=s.replace(a,hook+'\n'+a)
  replacements=[('weatherClock363+=Math.min(dt,.1)*wind363;','if(!window.qaFixedWeather129)weatherClock363+=Math.min(dt,.1)*wind363;'),('if(r.compileAsync)await r.compileAsync(scene,camera);else r.compile(scene,camera);','/* QA first real draws; all actual shaders linked in full audit below. */'),('reflections350(t);render368();','reflections350(t);if(!window.qaFixedWeather129)render368();')]
@@ -48,7 +48,15 @@ with sync_playwright() as pw:
  try:
   page.goto('http://room.qa/room.html',wait_until='domcontentloaded',timeout=180000)
   page.wait_for_function('window.qaHard129&&window.roomHardMaterials129?.().applied',timeout=180000)
-  for mode in ('day','lamp'):
+  if os.environ.get('QA_PHASE')=='preview':
+   page.evaluate("()=>{qaHard129.setMode('day');qaHard129.preview();}")
+   for n in ('sofaFront','sofaLeft','bedPillow'):
+    q=page.evaluate('([n,e])=>qaHard129.capture(n,e)',[n,1.0317451478808701])
+    q['sampler']=page.evaluate('()=>qaHard129.sampler()')
+    (out/f'albedo-{n}.png').write_bytes(base64.b64decode(q.pop('png')));report['frames']['albedo-'+n]=q;write()
+   report['inventory']=page.evaluate('()=>qaHard129.inventory()')
+   report['ok']=len(report['frames'])==3 and not report['errors']
+  for mode in (() if os.environ.get('QA_PHASE')=='preview' else ('day','lamp')):
    page.evaluate('(m)=>qaHard129.setMode(m)',mode)
    for i in range(300):
     st=page.evaluate('()=>qaHard129.state()');gi=st['gi']
@@ -64,7 +72,7 @@ with sync_playwright() as pw:
     print('FRAME',mode,n,'samplers',max(x['count'] for x in q['sampler']),flush=True)
   programs=[x for f in report['frames'].values() for x in f['sampler']]
   report['maxSamplers']=max(x['count'] for x in programs)
-  report['ok']=len(report['frames'])==8 and not report['errors'] and report['maxSamplers']<=16 and all(x['linked'] for x in programs) and all(f['state']['gpu']['shaderErrors']==0 for f in report['frames'].values())
+  if os.environ.get('QA_PHASE')!='preview':report['ok']=len(report['frames'])==8 and not report['errors'] and report['maxSamplers']<=16 and all(x['linked'] for x in programs) and all(f['state']['gpu']['shaderErrors']==0 for f in report['frames'].values())
  except Exception as e:report['failure']=str(e);traceback.print_exc()
  finally:write();b.close()
 if not report.get('ok'):raise SystemExit(1)
