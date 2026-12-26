@@ -1,0 +1,134 @@
+{
+  "runId": 51996074196,
+  "jobId": 160765127662,
+  "artifactId": 17932076961,
+  "commit": "ce61877261b1520ea11f0d0a26d23078892d804e",
+  "originalReportSha256": "ac50d166c6287b61b5f289de77b2b08fd875f2703826aad5a1f994abcd55ab97",
+  "ok": true,
+  "sceneSha256": "3088ea3a5024995482a443291a63a9bfc11d703f47833a684f316bc8453d2e1a",
+  "coldFingerprint": 760970553,
+  "seed": {
+    "elapsedMs": 372828,
+    "build": {
+      "version": "9.1-dev",
+      "stage": 74
+    },
+    "gpu": {
+      "lost": 0,
+      "restored": 0,
+      "shaderErrors": 0,
+      "lastShaderError": "",
+      "contextLost": false
+    },
+    "gi": {
+      "stage": "ready",
+      "done": 2592,
+      "total": 2592,
+      "cacheHit": true,
+      "transportFast": true,
+      "elapsedMs": 60263,
+      "foregroundMs": 60263,
+      "hiddenMs": 0,
+      "stale": false
+    },
+    "cache": {
+      "hit": true,
+      "geometrySkipped": true,
+      "elapsedMs": 18801,
+      "fingerprint": 760970553,
+      "solarGeometrySetup": true
+    },
+    "seed": {
+      "hit": true,
+      "fingerprint": 760970553,
+      "reason": "exact validated shipped transport"
+    },
+    "contact": {
+      "valid": true,
+      "strength": 0.68,
+      "shelterReady": 1
+    },
+    "dynamic": {
+      "clock": {
+        "patches": 30,
+        "receivers": [
+          {
+            "name": "Dresser horizontal cream tube",
+            "vertices": 825,
+            "peak": 0.6499999761581421,
+            "nonzero": 1623
+          },
+          {
+            "name": "Dresser cream cap",
+            "vertices": 196,
+            "peak": 0.0025773223023861647,
+            "nonzero": 84
+          },
+          {
+            "name": "Dresser cream band",
+            "vertices": 196,
+            "peak": 0.06374170631170273,
+            "nonzero": 219
+          },
+          {
+            "name": "clockPart",
+            "vertices": 1764,
+            "peak": 0.04437371715903282,
+            "nonzero": 663
+          },
+          {
+            "name": "clockPart",
+            "vertices": 900,
+            "peak": 0.1711292266845703,
+            "nonzero": 831
+          },
+          {
+            "name": "clockPart",
+            "vertices": 324,
+            "peak": 0.279921293258667,
+            "nonzero": 345
+          },
+          {
+            "name": "Dresser scalloped lace runner",
+            "vertices": 258,
+            "peak": 0.009202830493450165,
+            "nonzero": 207
+          },
+          {
+            "name": "Dresser adhesive tape",
+            "vertices": 451,
+            "peak": 0.0036469416227191687,
+            "nonzero": 216
+          },
+          {
+            "name": "Dresser black power bank",
+            "vertices": 900,
+            "peak": 0.6499999761581421,
+            "nonzero": 1086
+          }
+        ],
+        "flux": [
+          0.036525417668161864,
+          0.03587711160568412,
+          0.03460076691391646
+        ],
+        "actualColor": [
+          1,
+          0.982250550332711,
+          0.9473065367320066
+        ],
+        "actualIntensity": 0.036525417668161864
+      },
+      "ddgi": true,
+      "motion": true,
+      "motionSupported": true,
+      "motionWorker": true,
+      "motionError": "",
+      "solarSupported": true,
+      "solarWorker": true,
+      "solarError": ""
+    },
+    "bytes": 2000320,
+    "sha256": "c09a48e50a50a003ff3c42cb1d1e21920c1f091e314eda1dc26c3d9fddb5990c"
+  }
+}
