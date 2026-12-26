@@ -18,6 +18,16 @@ window.roomContactMotionCI108=()=>{
   return {beforeValid:before.valid,beforeStrength:before.strength,beforeShelterReady:before.shelterReady,panValid:pan.valid,panStrength:pan.strength,panShelterReady:pan.shelterReady,panSameKey:pan.key===before.key,movedValid:moved.valid,movedStrength:moved.strength,movedShelterReady:moved.shelterReady,ok:before.valid&&before.strength>0&&pan.valid&&pan.key===before.key&&pan.strength===before.strength&&!moved.valid&&moved.strength===0&&(before.shelterReady===undefined||(before.shelterReady===1&&pan.shelterReady===1&&moved.shelterReady===0))};
  }finally{camera.position.copy(cameraSave);yaw=oldYaw;pitch=oldPitch;orient();cloth.scale.copy(scale);cloth.position.copy(pos);tulleOpen342=oldOpen;updateContact108();}
 };
+window.roomCancelCI113=async()=>{
+ if(!window.roomGI870?.daylightValid)throw Error('GI not ready for cancellation test');
+ const before=window.roomGICancel113?.count||0,old=tulleOpen342,dev=devices342.find(d=>d.roots.includes(cloth));
+ dev.get().run();for(let i=0;i<32;i++)animate342(.25);const changed=state348();
+ const task=run348(true),started=performance.now();
+ const elapsed=()=>performance.now()-started;while(busy348&&window.roomLightingProgress800?.stage!=='daylight'&&elapsed()<35000)await new Promise(r=>setTimeout(r,150));
+ const observed=window.roomLightingProgress800?.stage||'unknown',wasBusy=busy348;
+ if(tulleOpen342!==old)dev.get().run();for(let i=0;i<32;i++)animate342(.25);
+ await task;const canceled=window.roomGICancel113;return {observed,wasBusy,changed,restored:state348()!==changed,canceled:!!canceled&&canceled.count>before,stage:canceled?.stage,elapsedMs:canceled?.elapsedMs,ok:wasBusy&&!!canceled&&canceled.count>before&&!busy348};
+};
 window.roomInteractionCI91=()=>{
  const result={},aim=(p,t)=>{camera.position.fromArray(p);camera.lookAt(new T.Vector3(...t));yaw=camera.rotation.y;pitch=camera.rotation.x;camera.updateMatrixWorld(true);elapsed341=1;updateAction341(0);};
  const savedCam=camera.position.clone(),savedYaw=yaw,savedPitch=pitch,savedMenu=menu335.hidden;
@@ -63,9 +73,10 @@ try{
  report.startupMs=Math.round(performance.now()-started);
  await page.waitForFunction(()=>window.roomGI870?.daylightValid&&window.roomContact108?.().valid&&window.roomContact108?.().strength>0,null,{timeout:240000});
  report.contactMotion=await page.evaluate(()=>window.roomContactMotionCI108());
+ report.cancel=await page.evaluate(()=>window.roomCancelCI113());
  report.results=await page.evaluate(()=>window.roomInteractionCI91());report.gpu=await page.evaluate(()=>window.roomGPUHealth42?.());
  const r=report.results;
- report.ok=!report.errors.length&&!report.gpu?.contextLost&&!report.gpu?.shaderErrors&&['switchAction','curtain','window','rack','tv','fan','door'].every(k=>r[k]?.changed)&&['curtain','window','rack'].every(k=>r[k]?.geometryMoved)&&r.switchAction.enabled&&r.graphics.hasSettings&&report.contactMotion?.ok;
+ report.ok=!report.errors.length&&!report.gpu?.contextLost&&!report.gpu?.shaderErrors&&['switchAction','curtain','window','rack','tv','fan','door'].every(k=>r[k]?.changed)&&['curtain','window','rack'].every(k=>r[k]?.geometryMoved)&&r.switchAction.enabled&&r.graphics.hasSettings&&report.contactMotion?.ok&&report.cancel?.ok;
 }catch(e){report.ok=false;report.failure=clean(e.message);}
 await browser.close();await new Promise(r=>server.close(r));
 await fs.writeFile(path.join(root,'interaction-report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));if(!report.ok)process.exitCode=1;
