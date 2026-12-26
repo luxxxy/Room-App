@@ -1,0 +1,1 @@
+V3 confirmed <8cm two independent tangent samples, area adaptive quadrature, exact GPU/CPU hash parity, numeric-only.
