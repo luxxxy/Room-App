@@ -32,7 +32,8 @@ async function setup(seed){
  await page.goto(base+'/room.html',{waitUntil:'domcontentloaded',timeout:120000});
  await page.waitForFunction(()=>window.roomGI870?.daylightValid&&window.roomGI870?.artificialValid&&window.roomLightingProgress800?.stage==='ready',null,{timeout:600000});
  if(!seed)await page.waitForFunction(()=>window.roomGICompletePersist91?.ok===true,null,{timeout:90000});
- const state=await page.evaluate(()=>({build:window.roomEngineBuild,gpu:window.roomGPUHealth42?.(),gi:window.roomLightingProgress800,cache:window.roomGIFast91,seed:window.roomGISeed104,persist:window.roomGICompletePersist91,pass:window.roomRenderPasses894,audit:window.roomGIAudit34?.()}));
+ await page.waitForFunction(()=>window.roomContact108?.().valid&&window.roomContact108?.().strength>0,null,{timeout:90000});
+ const state=await page.evaluate(()=>({build:window.roomEngineBuild,gpu:window.roomGPUHealth42?.(),gi:window.roomLightingProgress800,cache:window.roomGIFast91,seed:window.roomGISeed104,persist:window.roomGICompletePersist91,pass:window.roomRenderPasses894,audit:window.roomGIAudit34?.(),contact:window.roomContact108?.()}));
  if(errors.length||state.gpu?.shaderErrors!==0||state.gpu?.contextLost)throw Error('GPU/JS: '+JSON.stringify({errors,gpu:state.gpu}));
  return {context,page,state,elapsedMs:Math.round(performance.now()-started)};
 }
