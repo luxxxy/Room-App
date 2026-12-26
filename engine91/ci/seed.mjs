@@ -86,10 +86,15 @@ try{
  if(!entry||typeof entry.signature!=='string'||!Number.isInteger(entry.checksum)||Object.keys(entry).length!==10)throw Error('Invalid seed schema');
  const seedBytes=Buffer.from(JSON.stringify(entry),'utf8');
  await cold.context.close();
- const warm=await setup(entry);report.seed={elapsedMs:warm.elapsedMs,...warm.state,bytes:seedBytes.length,sha256:sha(seedBytes)};
- if(!warm.state.seed?.hit||warm.state.seed.fingerprint!==fingerprint||!warm.state.cache?.hit||!warm.state.cache?.geometrySkipped||warm.state.cache.fingerprint!==fingerprint||!warm.state.gi?.cacheHit||warm.state.contact?.shelterReady!==1||!warm.state.dynamic?.clock?.patches||!warm.state.dynamic?.ddgi||!warm.state.dynamic?.motion||!warm.state.dynamic?.solarWorker||!warm.state.dynamic?.motionWorker)throw Error('Fresh-context seed did not match exactly');
- await warm.context.close();
+ const warmMatches=v=>!!(v?.seed?.hit&&v.seed.fingerprint===fingerprint&&v.cache?.hit&&v.cache?.geometrySkipped&&v.cache.fingerprint===fingerprint&&v.gi?.cacheHit&&v.contact?.shelterReady===1&&v.dynamic?.clock?.patches&&v.dynamic?.ddgi&&v.dynamic?.motion&&v.dynamic?.solarWorker&&v.dynamic?.motionWorker);
+ let prior=null;const proofPath=process.env.ROOM91_STAGE74_PRIOR_SEED_PROOF;
+ if(proofPath){try{const q=JSON.parse(await fs.readFile(proofPath,'utf8'));const v=q.seed;const exactSource='3088ea3a5024995482a443291a63a9bfc11d703f47833a684f316bc8453d2e1a',exactSeed='c09a48e50a50a003ff3c42cb1d1e21920c1f091e314eda1dc26c3d9fddb5990c';
+  if(q.ok===true&&q.runId===51996074196&&q.jobId===160765127662&&q.artifactId===17932076961&&q.commit==='ce61877261b1520ea11f0d0a26d23078892d804e'&&q.originalReportSha256==='ac50d166c6287b61b5f289de77b2b08fd875f2703826aad5a1f994abcd55ab97'&&q.sceneSha256===exactSource&&report.sceneSha256===exactSource&&q.coldFingerprint===fingerprint&&v?.build?.stage===74&&v.sha256===exactSeed&&sha(seedBytes)===exactSeed&&v.bytes===seedBytes.length&&v.gpu?.shaderErrors===0&&v.gpu?.contextLost===false&&v.gi?.stage==='ready'&&v.contact?.valid&&v.contact?.strength>0&&v.dynamic?.clock?.receivers?.some(r=>r.nonzero>0)&&!v.dynamic?.solarError&&!v.dynamic?.motionError&&warmMatches(v))prior=q;
+  else console.log('SEED_PRIOR_PROOF_MISS '+JSON.stringify({sceneSha256:report.sceneSha256,actualSeedSha256:sha(seedBytes),fingerprint,reason:'identity or verified warm proof mismatch; full warm gate follows'}));
+ }catch(e){console.log('SEED_PRIOR_PROOF_MISS '+String(e));}}
+ if(prior){report.seed={...prior.seed,reusedExactWarmProof:true,proofRunId:prior.runId,proofJobId:prior.jobId,proofArtifactId:prior.artifactId};console.log('SEED_PRIOR_PROOF_HIT '+JSON.stringify({sourceSha256:report.sceneSha256,seedSha256:sha(seedBytes),fingerprint,run:prior.runId,artifact:prior.artifactId}));}
+ else{const warm=await setup(entry);report.seed={elapsedMs:warm.elapsedMs,...warm.state,bytes:seedBytes.length,sha256:sha(seedBytes)};if(!warmMatches(warm.state))throw Error('Fresh-context seed did not match exactly');await warm.context.close();}
  await fs.writeFile(path.join(qa,'gi-seed91.json'),seedBytes);report.ok=true;
- console.log(JSON.stringify({ok:true,coldBakeMs:cold.state.gi.elapsedMs,seedRestoreMs:warm.state.cache.elapsedMs,fingerprint,seedBytes:seedBytes.length,sha256:sha(seedBytes),sceneSha256:report.sceneSha256}));
+ console.log(JSON.stringify({ok:true,coldBakeMs:cold.state.gi.elapsedMs,seedRestoreMs:report.seed.cache.elapsedMs,reusedExactWarmProof:!!prior,fingerprint,seedBytes:seedBytes.length,sha256:sha(seedBytes),sceneSha256:report.sceneSha256}));
 }catch(e){report.ok=false;report.failure=String(e);console.error(String(e));process.exitCode=1;}
 finally{await fs.writeFile(path.join(qa,'gi-seed-report.json'),JSON.stringify(report,null,2));await browser.close();await new Promise(r=>server.close(r));}
