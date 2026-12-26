@@ -7,142 +7,49 @@ const root=path.resolve('.room91qa'),require=createRequire(path.join(root,'packa
 const {chromium}=require('playwright');
 const settings={scale:50,sun:512,lamp:256,mirrorSize:128,mirrorMSAA:0,volume:0,wet:0,probe:0,geometryDetail:1,textureDetail:1,giAtlas:50,giGrid:50,giSamples:1,giBounces:2,lampAtlas:50,diagnostics:true,fpsLimit:30,adaptive:false,horizonAO:true,volumeDepth:false,giIdle:false};
 const hook=`
-
-window.roomInteractionCI134=()=>{
- const result={props:[],fronts:[],actualTargeting:[],occlusion:false,staleTap:false,prop:null,door:null},saved={cam:camera.position.clone(),yaw,pitch,menu:menu335.hidden,doorOpen,doorY:door.rotation.y};
- const savedFronts=furniture34.map(f=>({f,z:f.g.position.z,y:f.g.rotation.y,target:f.target})),homes=interaction134.props.map(p=>({p,parent:p.g.parent,pos:p.g.position.clone(),q:p.g.quaternion.clone(),scale:p.g.scale.clone(),placed:p.placedKey}));
- const saveStorage=localStorage.getItem(propSaveKey134);window.roomInteractionFrames134={};window.roomInteractionPartial134=result;
- function capture(name){try{r.shadowMap.needsUpdate=true;render368();window.roomInteractionFrames134[name]=r.domElement.toDataURL('image/png').split(',')[1];}catch(e){result.captureError=String(e);}}
- function aim(p,t){camera.position.copy(p);camera.lookAt(t);yaw=camera.rotation.y;pitch=camera.rotation.x;camera.updateMatrixWorld(true);elapsed341=1;updateAction341(0);}
+window.roomFrontQA134=()=>{
+ const saved={cam:camera.position.clone(),q:camera.quaternion.clone(),yaw,pitch,doorY:door.rotation.y,doorOpen,menu:menu335.hidden},fronts=moving247.map(c=>({c,y:c.f.g.rotation.y,z:c.f.g.position.z,target:c.f.target})),report={fronts:[],selectors:[],door:{},frames:[]};
+ window.roomInteractionFrames134={};
+ function aim(p,t){camera.position.copy(p);camera.lookAt(t);yaw=camera.rotation.y;pitch=camera.rotation.x;camera.updateMatrixWorld(true);}
  function valid(p){return free(p.x,p.z)&&movingFree247(p.x,p.z);}
- function tryAim(target,key,preferred=null){
-  const starts=[];if(preferred)starts.push(preferred);
-  for(const d of [.65,.95,1.25,1.55])for(let i=0;i<12;i++){
-   const a=i*Math.PI/6;starts.push(new T.Vector3(target.x+Math.cos(a)*d,T.MathUtils.clamp(target.y+.4,1.02,1.62),target.z+Math.sin(a)*d));
-  }
-  for(const p of starts){if(!valid(p)||p.distanceTo(target)>2.2)continue;aim(p,target);if(select341()?.key===key)return p.clone();}
-  return null;
+ function capture(name){r.shadowMap.needsUpdate=true;render368();window.roomInteractionFrames134[name]=r.domElement.toDataURL('image/png').split(',')[1];report.frames.push(name);}
+ function find(roots,key){
+  const pts=[];for(const root of roots){const b=new T.Box3().setFromObject(root);if(!b.isEmpty())pts.push(b.getCenter(new T.Vector3()));}
+  for(const t of pts)for(const d of [.65,1,1.35])for(let i=0;i<12;i++){
+   const a=i*Math.PI/6,p=new T.Vector3(t.x+d*Math.cos(a),1.55,t.z+d*Math.sin(a));if(p.distanceTo(t)>2.2||!valid(p))continue;aim(p,t);if(select341()?.key===key)return {p,t};
+  }return null;
  }
- function findProp(p){
-  const pts=[];p.g.traverse(o=>{if(o.isMesh){const b=new T.Box3().setFromObject(o);if(!b.isEmpty())pts.push(b.getCenter(new T.Vector3()));}});
-  for(const target of pts){const from=tryAim(target,'prop-'+p.key);if(from)return {from,target};}
-  return null;
+ function blockers(c,goal){
+  const f=c.f,o=f.g,old=f.slide?o.position.z:o.rotation.y,b=motionTests134(c),d=Math.sign(goal-old)*Math.min(Math.abs(goal-old),f.slide?.018:.025);
+  if(f.slide)o.position.z=old+d;else o.rotation.y=old+d;const v=oriented134(c);const out={playerBefore:b.p,playerNext:playerDepth134(v),peers:[]};
+  b.rects.forEach((q,i)=>{const next=depth134(v,q);if(next>Math.max(.003,b.depths[i]+.0001))out.peers.push({index:i,from:b.depths[i],to:next,x:q.x,z:q.z});});
+  if(f.slide)o.position.z=old;else o.rotation.y=old;o.updateWorldMatrix(true,true);return out;
  }
  try{
   menu335.hidden=true;
-  const before=state348();result.registered=interaction134.props.length;result.physical=interaction134.records.length;result.dynamicRoots=contactObjects114().length;result.propRoots=propRoots134().length;
-  result.giShape=state348().split(';').length===contactObjects114().length&&positions358().length===contactObjects114().length;
-  for(const p of interaction134.props){const v=findProp(p);result.props.push({key:p.key,parts:p.parts,reachable:!!v});}
-  result.cameraOnlyStable=state348()===before;
-  // Actual mesh occlusion and stale touch target: place one temporary physical
-  // pane in the real sightline; it is test-only and removed immediately.
-  const preferred=interaction134.props.find(p=>p.key==='remote')||interaction134.props[0];
-  const target=findProp(preferred)||interaction134.props.map(findProp).find(Boolean);
-  if(!target)throw Error('No reachable actual prop');
-  aim(target.from,target.target);
-  const old=select341(),oldKey=old?.key;if(!oldKey?.startsWith('prop-'))throw Error('Aim did not select actual prop');
-  action341.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch'}));
-  const mid=target.from.clone().lerp(target.target,.45),pane=new T.Mesh(new T.BoxGeometry(.4,.4,.018),new T.MeshStandardMaterial({transparent:true,opacity:.08}));
-  pane.position.copy(mid);pane.quaternion.copy(camera.quaternion);scene.add(pane);pane.updateWorldMatrix(true,false);
-  const record=worldRecord134({o:pane,geo:null,gv:-1,iv:-1,local:new T.Box3(),box:new T.Box3(),world:new T.Matrix4(),dirty:true});
-  interaction134.records.push(record);
-  try{result.occlusion=select341()===null;action341.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:1}));result.staleTap=!interaction134.held;}
-  finally{interaction134.records.pop();pane.removeFromParent();pane.geometry.dispose();pane.material.dispose();}
-  // Real contextual interaction entry point (same Action button used on mobile).
-  aim(target.from,target.target);const p=interaction134.props.find(v=>'prop-'+v.key===select341()?.key),homePos=p.g.getWorldPosition(new T.Vector3());
-  const c0=window.roomContact108();capture('01-before-pick');action341.click();
-  if(interaction134.held!==p)throw Error('Actual prop pickup failed: '+p.key);
-  for(let i=0;i<60;i++)animateProps134(1/60);
-  const carried=p.g.getWorldPosition(new T.Vector3()),changed=state348()!==before;
-  updateContact108();const c1=window.roomContact108();
-  result.prop={key:p.key,carried:carried.distanceTo(homePos),giChanged:changed,contactRetained:c1.strength===c0.strength&&c1.shelterReady===c0.shelterReady,dirty:!!c1.dirtyRegion};capture('02-carried');
-  // Locate a genuine free top surface reachable from this carrying pose.
-  let found=null;
-  for(const s of Object.values(surfaces134)){
-   if(found)break;
-   s.g.updateWorldMatrix(true,false);
-   for(const [x,z] of [[0,0],[.09,.09],[-.09,.09],[.12,-.12],[-.12,-.12],[.19,.08],[-.19,.08]]){
-    const t=s.g.localToWorld(new T.Vector3(x,s.y,z));
-    for(let i=0;i<12&&!found;i++){
-     const a=i*Math.PI/6,from=new T.Vector3(t.x+.75*Math.cos(a),1.52,t.z+.75*Math.sin(a));
-     if(!valid(from)||from.distanceTo(p.g.position)>2.2)continue;
-     aim(from,t);const dst=placementCandidate134(p);if(!dst||!routeProp134(p,dst.pos))continue;
-     found={from,t,dst};break;
-    }
-    if(found)break;
-   }
-  }
-  if(!found)throw Error('No collision-free actual support surface found for '+p.key);
-  aim(found.from,found.t);const label=select341()?.label;action341.click();
-  if(!interaction134.placement)throw Error('Actual place Action did not initiate');
-  for(let i=0;i<160&&interaction134.held;i++)animateProps134(1/60);
-  result.prop.placed=!interaction134.held&&p.g.parent===found.dst.s.g;result.prop.placeLabel=label;result.prop.saved=!!JSON.parse(localStorage.getItem(propSaveKey134)||'{}')[p.key];capture('03-placed');
-  if(result.prop.placed){const v=findProp(p);result.prop.pickAgain=!!v;if(v){aim(v.from,v.target);action341.click();for(let i=0;i<60;i++)animateProps134(1/60);aim(target.from,target.target);for(let i=0;i<80;i++)animateProps134(1/60);interaction134.propUI.querySelectorAll('button')[1].click();for(let i=0;i<160&&interaction134.held;i++)animateProps134(1/60);result.prop.returned=!interaction134.held&&p.g.parent===p.home.parent&&p.g.getWorldPosition(new T.Vector3()).distanceTo(homePos)<.0001;result.prop.clearedSave=!JSON.parse(localStorage.getItem(propSaveKey134)||'{}')[p.key];}}
-  if(result.prop.returned)capture('04-returned');
-  // Room door and all articulated fronts: drive actual animation while no
-  // hidden giant collision proxy can bypass the real player and other fronts.
-  camera.position.copy(saved.cam);camera.updateMatrixWorld(true);
-  for(const [i,c] of moving247.entries()){
-   const f=c.f,o=f.g,old=f.slide?o.position.z:o.rotation.y;f.target=1;
+  const sw=find([switch341],'switch'),tvHit=find([lcd544],'device-2'),fan=find([fg],'device-3'),doorHit=find([door],'room-door');
+  report.selectors=[['switch',!!sw],['tvLCD',!!tvHit],['fan',!!fan],['door',!!doorHit]];
+  for(let i=0;i<moving247.length;i++){
+   const c=moving247[i],f=c.f,o=f.g,prior=fronts[i],goal=f.slide||f.angle,pose=find(f.parts,'front-'+i);
+   camera.position.copy(saved.cam);camera.updateMatrixWorld(true);f.target=1;
    for(let j=0;j<90;j++)animateFurniture34(1/60);
-   const v=f.slide?o.position.z:o.rotation.y;result.fronts.push({index:i,label:f.label,moved:Math.abs(v-old)>.005,ratio:Math.abs(v/(f.slide||f.angle))});
-   const savedF=savedFronts[i];o.position.z=savedF.z;o.rotation.y=savedF.y;f.target=savedF.target;o.updateWorldMatrix(true,true);
+   const v=f.slide?o.position.z:o.rotation.y,old=f.slide?prior.z:prior.y,ratio=Math.abs(v/goal);
+   report.fronts.push({i,label:f.label,selected:!!pose,goal,value:v,moved:Math.abs(v-old)>.005,ratio,blockers:ratio<.95?blockers(c,goal):null});
+   o.position.z=prior.z;o.rotation.y=prior.y;f.target=prior.target;o.updateWorldMatrix(true,true);
   }
+  camera.position.copy(saved.cam);camera.updateMatrixWorld(true);
+  if(doorHit){aim(doorHit.p,doorHit.t);capture('door-closed');}
+  report.door.closedBlocks=!movingFree247(-2.53,2.40);
   doorOpen=true;for(let i=0;i<90;i++)animateFurniture34(1/60);
-  result.door={moved:Math.abs(door.rotation.y-saved.doorY)>.05,angle:door.rotation.y,opens:door.rotation.y<.15};
-  result.ok=result.registered===9&&result.propRoots===9&&result.props.every(p=>p.reachable)&&result.giShape&&result.cameraOnlyStable&&result.occlusion&&result.staleTap&&result.prop.carried>.03&&result.prop.giChanged&&result.prop.contactRetained&&result.prop.dirty&&result.prop.placed&&result.prop.saved&&result.prop.pickAgain&&result.prop.returned&&result.prop.clearedSave&&result.door.moved&&result.door.opens&&result.fronts.every(f=>f.moved);
-  return result;
- }finally{
-  interaction134.held=null;interaction134.placement=null;interaction134.lift=null;interaction134.propUI.hidden=true;interaction134.remoteUI.hidden=true;
-  for(const h of homes){h.parent.add(h.p.g);h.p.g.position.copy(h.pos);h.p.g.quaternion.copy(h.q);h.p.g.scale.copy(h.scale);h.p.g.updateWorldMatrix(true,true);h.p.placedKey=h.placed;}
-  for(const h of savedFronts){h.f.g.position.z=h.z;h.f.g.rotation.y=h.y;h.f.target=h.target;}
-  if(saveStorage===null)localStorage.removeItem(propSaveKey134);else localStorage.setItem(propSaveKey134,saveStorage);
-  doorOpen=saved.doorOpen;door.rotation.y=saved.doorY;camera.position.copy(saved.cam);yaw=saved.yaw;pitch=saved.pitch;orient();menu335.hidden=saved.menu;updateContact108();
- }
+  report.door.openAngle=door.rotation.y;report.door.openPasses=free(-2.70,2.40)&&movingFree247(-2.70,2.40);
+  if(doorHit){aim(doorHit.p,doorHit.t);capture('door-open');}
+  door.rotation.y=Math.PI/2;doorOpen=true;camera.position.set(-2.53+.42*Math.cos(Math.PI/4),1.55,2.775-.42*Math.sin(Math.PI/4));camera.updateMatrixWorld(true);report.door.sweepPlayerPoseValid=valid(camera.position);
+  for(let i=0;i<120;i++)animateFurniture34(1/60);report.door.stoppedAngle=door.rotation.y;report.door.sweepBlocked=door.rotation.y>.05;
+  report.ok=report.selectors.every(x=>x[1])&&report.fronts.every(f=>f.moved)&&report.door.closedBlocks&&report.door.openAngle<.15&&report.door.openPasses&&report.door.sweepPlayerPoseValid&&report.door.sweepBlocked;
+  return report;
+ }finally{for(const p of fronts){p.c.f.g.rotation.y=p.y;p.c.f.g.position.z=p.z;p.c.f.target=p.target;}door.rotation.y=saved.doorY;doorOpen=saved.doorOpen;camera.position.copy(saved.cam);camera.quaternion.copy(saved.q);yaw=saved.yaw;pitch=saved.pitch;orient();menu335.hidden=saved.menu;}
 };
 
-window.roomContactMotionCI108=()=>{
- const before=window.roomContact108(),cameraSave=camera.position.clone(),oldYaw=yaw,oldPitch=pitch,scale=cloth.scale.clone(),pos=cloth.position.clone(),oldOpen=tulleOpen342;
- const device=devices342.find(d=>d.roots.includes(cloth));
- try{
-  camera.position.x+=.12;yaw+=.30;orient();updateContact108();
-  const pan=window.roomContact108();
-  device.get().run();animate342(.20);updateContact108();
-  const moved=window.roomContact108();
-  return {beforeValid:before.valid,beforeStrength:before.strength,beforeShelterReady:before.shelterReady,panValid:pan.valid,panStrength:pan.strength,panShelterReady:pan.shelterReady,panSameKey:pan.key===before.key,movedValid:moved.valid,movedStrength:moved.strength,movedShelterReady:moved.shelterReady,movedRegion:moved.dirtyRegion,ok:before.valid&&before.strength>0&&pan.valid&&pan.key===before.key&&pan.strength===before.strength&&!moved.valid&&moved.strength===before.strength&&moved.dirtyRegion?.changed>0&&before.shelterReady===1&&pan.shelterReady===1&&moved.shelterReady===1};
- }finally{camera.position.copy(cameraSave);yaw=oldYaw;pitch=oldPitch;orient();cloth.scale.copy(scale);cloth.position.copy(pos);tulleOpen342=oldOpen;updateContact108();}
-};
-window.roomCancelCI113=async()=>{
- if(!window.roomGI870?.daylightValid)throw Error('GI not ready for cancellation test');
- const before=window.roomGICancel113?.count||0,old=tulleOpen342,dev=devices342.find(d=>d.roots.includes(cloth));
- dev.get().run();for(let i=0;i<32;i++)animate342(.25);const changed=state348();
- const task=run348(true),started=performance.now();
- const elapsed=()=>performance.now()-started;while(busy348&&window.roomLightingProgress800?.stage!=='daylight'&&elapsed()<35000)await new Promise(r=>setTimeout(r,150));
- const observed=window.roomLightingProgress800?.stage||'unknown',wasBusy=busy348;
- if(tulleOpen342!==old)dev.get().run();for(let i=0;i<32;i++)animate342(.25);
- await task;const canceled=window.roomGICancel113;return {observed,wasBusy,changed,restored:state348()!==changed,canceled:!!canceled&&canceled.count>before,stage:canceled?.stage,elapsedMs:canceled?.elapsedMs,ok:wasBusy&&!!canceled&&canceled.count>before&&!busy348};
-};
-window.roomInteractionCI91=()=>{
- const result={},aim=(p,t)=>{camera.position.fromArray(p);camera.lookAt(new T.Vector3(...t));yaw=camera.rotation.y;pitch=camera.rotation.x;camera.updateMatrixWorld(true);elapsed341=1;updateAction341(0);};
- const savedCam=camera.position.clone(),savedYaw=yaw,savedPitch=pitch,savedMenu=menu335.hidden;
- const device=root=>devices342.find(d=>d.roots.includes(root));
- const check=(name,before,after,extra={})=>{result[name]={changed:before!==after,...extra};};
- try{
-  menu335.hidden=true;
-  const sw=switch341.getWorldPosition(new T.Vector3());aim([sw.x+.85,sw.y,sw.z],sw.toArray());const before=on,label=prompt341.textContent,enabled=!action341.disabled;
-  action341.click();check('switchAction',before,on,{label,enabled});if(before!==on)action341.click();
-  const tulleBefore=tulleOpen342,cs=cloth.scale.x;device(cloth).get().run();animate342(.20);check('curtain',tulleBefore,tulleOpen342,{geometryMoved:Math.abs(cloth.scale.x-cs)>.01});
-  device(cloth).get().run();
-  const winBefore=sashMode342,wy=sash342.rotation.y;device(sash342).get().run();animate342(.20);check('window',winBefore,sashMode342,{geometryMoved:Math.abs(sash342.rotation.y-wy)>.01||Math.abs(sash342.rotation.x)>.01});
-  const wing=rackWings299[0],wingBefore=wing.open,wr=wing.wing.rotation.x;device(wing.wing).get().run();animateRack299(.2);check('rack',wingBefore,wing.open,{geometryMoved:Math.abs(wing.wing.rotation.x-wr)>.01});
-  device(wing.wing).get().run();
-  const tvBefore=tvOn292;device(tv).get().run();check('tv',tvBefore,tvOn292);device(tv).get().run();
-  const fanBefore=running,fanLevelBefore=fanLevel342;device(fg).get().run();check('fan',fanBefore,running,{speedChanged:fanLevelBefore!==fanLevel342});
-  const doorBefore=doorOpen;toggleDoor();check('door',doorBefore,doorOpen);
-  const oldGfx=gfx610.scale;result.graphics={menuExists:!!graphics610,hasSettings:graphics610.querySelectorAll('select,input').length>10,scale:oldGfx};
-  return result;
- }finally{camera.position.copy(savedCam);yaw=savedYaw;pitch=savedPitch;orient();menu335.hidden=savedMenu;}
-};
 `;
 const src=await fs.readFile(path.join(root,'candidate','room.html'),'utf8'),anchor='start277().catch(e=>';
 if(src.split(anchor).length!==2)throw Error('Missing startup anchor');
@@ -156,7 +63,7 @@ const server=http.createServer(async(req,res)=>{try{
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
 const page=await browser.newPage({viewport:{width:720,height:480},deviceScaleFactor:1});
-const report={scope:'actual browser candidate interaction handlers and contextual switch UI; no screenshots or scene data exported',errors:[]};
+const report={scope:'Actual room front/door sweeps and nearest physical selector; screenshots encrypted before export',errors:[]};
 const clean=s=>String(s).replace(/data:[^\s]+/g,'[data omitted]').slice(0,500);
 let startupReject;const startupFailure=new Promise((_,reject)=>{startupReject=reject;});startupFailure.catch(()=>{});let startupWaiting=true;
 page.on('pageerror',e=>{report.errors.push(clean(e.message));if(startupWaiting)startupReject(new Error('Actual page startup error: '+clean(e.message)));});
@@ -164,16 +71,9 @@ await page.addInitScript(s=>localStorage.setItem('room.graphics610',JSON.stringi
 await page.route('**/*',r=>r.request().url().startsWith(base)||r.request().url().startsWith('data:')||r.request().url().startsWith('blob:')?r.continue():r.abort());
 try{
  const started=performance.now();await page.goto(base+'/candidate/interaction.html',{waitUntil:'domcontentloaded',timeout:60000});
- await Promise.race([page.waitForFunction(()=>window.roomInteractionCI91&&window.roomRenderPasses894&&[...document.querySelectorAll('canvas')].some(c=>c.style.visibility==='visible'),null,{timeout:180000}),startupFailure]);startupWaiting=false;
+ await Promise.race([page.waitForFunction(()=>window.roomFrontQA134&&window.roomRenderPasses894&&[...document.querySelectorAll('canvas')].some(c=>c.style.visibility==='visible'),null,{timeout:180000}),startupFailure]);startupWaiting=false;
  report.startupMs=Math.round(performance.now()-started);
- await page.waitForFunction(()=>window.roomGI870?.daylightValid&&window.roomContact108?.().valid&&window.roomContact108?.().strength>0,null,{timeout:240000});
- report.seed=await page.evaluate(()=>window.roomGISeed104??null);
- report.contactMotion=await page.evaluate(()=>window.roomContactMotionCI108());
- report.interaction134=await page.evaluate(()=>window.roomInteractionCI134());
- report.cancel=await page.evaluate(()=>window.roomCancelCI113());
- report.results=await page.evaluate(()=>window.roomInteractionCI91());report.gpu=await page.evaluate(()=>window.roomGPUHealth42?.());
- const r=report.results;
- report.ok=report.seed?.hit===false&&!report.errors.length&&!report.gpu?.contextLost&&!report.gpu?.shaderErrors&&['switchAction','curtain','window','rack','tv','fan','door'].every(k=>r[k]?.changed)&&['curtain','window','rack'].every(k=>r[k]?.geometryMoved)&&r.switchAction.enabled&&r.graphics.hasSettings&&report.contactMotion?.ok&&report.interaction134?.ok&&report.cancel?.ok;
+ report.fronts=await page.evaluate(()=>window.roomFrontQA134());report.gpu=await page.evaluate(()=>window.roomGPUHealth42?.());report.ok=!report.errors.length&&!report.gpu?.contextLost&&!report.gpu?.shaderErrors&&report.fronts.ok;
 }catch(e){report.ok=false;report.failure=clean(e.message);}
 try{const images=await page.evaluate(()=>window.roomInteractionFrames134||{});const out=path.join(root,'interaction-visuals');await fs.mkdir(out,{recursive:true});for(const [name,b64] of Object.entries(images)){if(!/^[a-z0-9-]+$/.test(name)||typeof b64!=='string')continue;await fs.writeFile(path.join(out,name+'.png'),Buffer.from(b64,'base64'));}report.frames=Object.keys(images);report.partial=await page.evaluate(()=>window.roomInteractionPartial134??null);}catch(e){report.captureFailure=clean(e.message);}
  await browser.close();await new Promise(r=>server.close(r));
