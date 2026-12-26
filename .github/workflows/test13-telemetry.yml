@@ -1,0 +1,47 @@
+name: TEST13 telemetry-only exact actual renderer accounting
+on:
+  push:
+    branches: [qa/test13-telemetry]
+    paths:
+      - '.github/workflows/test13-telemetry.yml'
+      - 'engine91/ci/test13-telemetry/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  telemetry:
+    if: github.ref == 'refs/heads/qa/test13-telemetry'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Deterministic nested/reset and bounded async query test
+        run: node engine91/ci/test13-telemetry/test_profile135.mjs
+      - name: Install pinned browser renderer
+        run: |
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0
+          pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Reconstruct exact stage74 and guarded stage75 telemetry candidate
+        run: |
+          bash engine91/ci/prepare_qa.sh
+          echo '3088ea3a5024995482a443291a63a9bfc11d703f47833a684f316bc8453d2e1a  .room91qa/candidate/room.html' | sha256sum -c
+          mkdir -p .room91qa/telemetry
+          python engine91/ci/test13-telemetry/patch_stage75_telemetry.py .room91qa/candidate/room.html .room91qa/telemetry/room.html
+          echo '3f0bf21c41b76fc2e3df6dc79541c60207813add5810ebb2b7917012f2d2e6d3  .room91qa/telemetry/room.html' | sha256sum -c
+      - name: Actual baseline and candidate startup probe/render/accepted-frame accounting
+        run: python -u engine91/ci/test13-telemetry/actual_profile_qa.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test13-telemetry-actual-${{ github.sha }}
+          path: .room91qa/telemetry-actual-report.json
+          include-hidden-files: true
+          retention-days: 7
