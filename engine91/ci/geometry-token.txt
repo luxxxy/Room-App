@@ -1,1 +1,1 @@
-stage34 exact 6419ab6b2591a6c869c938a6e52a2e5fd667c76700d48f494c09a09d89adaba4; actual collisions, bedlinen, knit texture, real grille, sofa construction.
+stage36 exact e79525c8e861b6146b8b3c388e05260e92e2fd837688fccf487c6c49811c46d0; Actual corrected textured model geometry and clearances.
