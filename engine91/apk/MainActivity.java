@@ -64,7 +64,7 @@ public class MainActivity extends Activity {
                 // local blob: URLs. These schemes never require network access.
                 if("data".equals(scheme)||"blob".equals(scheme)||"about".equals(scheme))return null;
                 boolean local="https".equals(u.getScheme())&&"room.local".equals(u.getHost())&&p!=null&&!p.contains("..");
-                if(local&&("/room.html".equals(p)||p.startsWith("/three/"))) {
+                if(local&&("/room.html".equals(p)||"/gi-seed91.json".equals(p)||p.startsWith("/three/"))) {
                     try {
                         InputStream input=getAssets().open(p.substring(1));
                         if(reducedSmoke&&"/room.html".equals(p)){
@@ -77,7 +77,7 @@ public class MainActivity extends Activity {
                             html=html.replaceFirst("<html lang=\"ru\">","<html lang=\"ru\">"+settings);
                             input=new ByteArrayInputStream(html.getBytes(StandardCharsets.UTF_8));
                         }
-                        return new WebResourceResponse(p.endsWith(".js")?"text/javascript":"text/html","UTF-8",input);
+                        return new WebResourceResponse(p.endsWith(".js")?"text/javascript":p.endsWith(".json")?"application/json":"text/html","UTF-8",input);
                     } catch(Exception e) { Log.e(TAG,"ASSET_ERROR "+p); }
                 }
                 WebResourceResponse blocked=new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream("Unavailable".getBytes(StandardCharsets.UTF_8)));
@@ -97,7 +97,7 @@ public class MainActivity extends Activity {
             }
             @Override public void onReceivedHttpError(WebView v,WebResourceRequest req,WebResourceResponse res){
                 android.net.Uri u=req.getUrl();String path=u.getPath();
-                if("room.local".equals(u.getHost())&&path!=null&&("/room.html".equals(path)||path.startsWith("/three/")))Log.e(TAG,"ASSET_ERROR status="+res.getStatusCode()+" path="+path);
+                if("room.local".equals(u.getHost())&&path!=null&&("/room.html".equals(path)||"/gi-seed91.json".equals(path)||path.startsWith("/three/")))Log.e(TAG,"ASSET_ERROR status="+res.getStatusCode()+" path="+path);
             }
             @Override public void onReceivedError(WebView v,WebResourceRequest req,WebResourceError error) {
                 if(req.isForMainFrame())Log.e(TAG,"MAIN_ERROR "+error.getErrorCode());
@@ -112,7 +112,7 @@ public class MainActivity extends Activity {
     private final Runnable poll=new Runnable() {
         @Override public void run(){
             if(destroyed||web==null||checks++>850)return;
-            web.evaluateJavascript("(function(){var h=window.roomGPUHealth42?window.roomGPUHealth42():null;var p=window.roomRenderPasses894;var g=window.roomGI870;var passes=p&&p.passes||{};var dp=window.roomDepthPass89||{};var e=document.querySelector('#err');var l=window.roomLightingProgress800||{};var f=window.roomPerformance31||{};var c=window.roomGIFast91||{};return JSON.stringify({documentReady:document.readyState,canvasCount:document.querySelectorAll('canvas').length,hasGpu:!!h,stage:l.stage||'',giMs:l.elapsedMs||0,fps:f.fps||0,p95:f.frameP95||0,calls:p?p.totalCalls:0,mainCalls:passes.scene?passes.scene.calls:0,reflectionCalls:passes.planarReflection?passes.planarReflection.calls:0,depthCalls:passes.depth?passes.depth.calls:0,triangles:p?p.totalTriangles:0,sceneRatio:p?p.ratio:0,outputRatio:p?p.outputRatio:0,depthCache:!!dp.cached,cache:!!c.hit,ready:!!(h&&p&&p.totalCalls>0&&Array.from(document.querySelectorAll('canvas')).some(c=>c.style.visibility==='visible')),shaderErrors:h?h.shaderErrors:0,contextLost:h?h.contextLost:false,gi:!!(g&&g.daylightValid&&g.artificialValid),err:e?e.textContent:''});})()", value -> {
+            web.evaluateJavascript("(function(){var h=window.roomGPUHealth42?window.roomGPUHealth42():null;var p=window.roomRenderPasses894;var g=window.roomGI870;var passes=p&&p.passes||{};var dp=window.roomDepthPass89||{};var e=document.querySelector('#err');var l=window.roomLightingProgress800||{};var f=window.roomPerformance31||{};var c=window.roomGIFast91||{};var seed=window.roomGISeed104||{};return JSON.stringify({documentReady:document.readyState,canvasCount:document.querySelectorAll('canvas').length,hasGpu:!!h,stage:l.stage||'',giMs:l.elapsedMs||0,fps:f.fps||0,p95:f.frameP95||0,calls:p?p.totalCalls:0,mainCalls:passes.scene?passes.scene.calls:0,reflectionCalls:passes.planarReflection?passes.planarReflection.calls:0,depthCalls:passes.depth?passes.depth.calls:0,triangles:p?p.totalTriangles:0,sceneRatio:p?p.ratio:0,outputRatio:p?p.outputRatio:0,depthCache:!!dp.cached,cache:!!c.hit,seed:!!seed.hit,ready:!!(h&&p&&p.totalCalls>0&&Array.from(document.querySelectorAll('canvas')).some(c=>c.style.visibility==='visible')),shaderErrors:h?h.shaderErrors:0,contextLost:h?h.contextLost:false,gi:!!(g&&g.daylightValid&&g.artificialValid),err:e?e.textContent:''});})()", value -> {
                 try{
                     Object parsed=new JSONTokener(value).nextValue();
                     if(parsed instanceof String){
@@ -121,7 +121,7 @@ public class MainActivity extends Activity {
                         if(data.optInt("shaderErrors")>0||data.optBoolean("contextLost")||!data.optString("err").isEmpty())Log.e(TAG,"ROOM91_SMOKE_ERROR");
                         if(data.optBoolean("ready")&&!data.optBoolean("contextLost")&&data.optInt("shaderErrors")==0&&data.optString("err").isEmpty()&&!firstReady){firstReady=true;Log.i(TAG,"ROOM91_SMOKE_READY elapsedMs="+(SystemClock.elapsedRealtime()-launchedAt)+" reduced="+reducedSmoke);}
                         if("error".equals(data.optString("stage")))Log.e(TAG,"ROOM91_GI_ERROR");
-                        if(firstReady&&data.optBoolean("gi")&&!giReady){giReady=true;Log.i(TAG,"ROOM91_GI_READY elapsedMs="+(SystemClock.elapsedRealtime()-launchedAt)+" bakeMs="+data.optLong("giMs")+" fullCache="+data.optBoolean("cache"));}
+                        if(firstReady&&data.optBoolean("gi")&&!giReady){giReady=true;Log.i(TAG,"ROOM91_GI_READY elapsedMs="+(SystemClock.elapsedRealtime()-launchedAt)+" bakeMs="+data.optLong("giMs")+" fullCache="+data.optBoolean("cache")+" shippedSeed="+data.optBoolean("seed"));}
                         if(firstReady&&(checks%5==0||giReady)){
                             Log.i(TAG,"ROOM91_PERF stage="+data.optString("stage")+" fps="+data.optDouble("fps")+" p95Ms="+data.optDouble("p95")+" calls="+data.optInt("calls")+" mainCalls="+data.optInt("mainCalls")+" reflectionCalls="+data.optInt("reflectionCalls")+" depthCalls="+data.optInt("depthCalls")+" triangles="+data.optLong("triangles")+" sceneRatio="+data.optDouble("sceneRatio")+" outputRatio="+data.optDouble("outputRatio")+" depthCached="+data.optBoolean("depthCache")+" gpuErrors="+data.optInt("shaderErrors"));
                         }
