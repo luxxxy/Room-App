@@ -8,6 +8,7 @@ hook="""
 window.qaCollision132={
  start(){refreshPlayerCollision132();return {bed:playerCollision132.bed.map(({box:b,name,standable})=>({name,standable,min:b.min.toArray(),max:b.max.toArray()})),obstacles,raised:playerCollision132.count,dynamic:playerCollision132.dynamic.length};},
  place(x,z,a=0){stop335();Object.assign(player132,makePlayer132(x,z));camera.position.set(x,1.55,z);yaw=a;pitch=-.18;orient();refreshPlayerCollision132();return window.roomPlayer132();},
+ turn(a){yaw=a;orient();},
  free(x,z,y=0){return playerWorld132.free(x,z,y,PLAYER132.stand);},
  oldFree(x,z){return free(x,z)&&movingFree247(x,z)&&playerClearance132(x,z,0)>=PLAYER132.stand;},
  grid(){const pts=[];for(let x=-2.3;x<2.32;x+=.025)for(let z=-2.65;z<2.67;z+=.025)if(playerFloorFree132(x,z)&&!free(x,z)&&playerWorld132.free(x,z,0,PLAYER132.stand))pts.push([x,z]);return pts;},
@@ -56,7 +57,7 @@ with sync_playwright() as pw:
  # Capture actual normal renderer from landed stance.
  report['render']=ev('()=>qaCollision132.capture()');p.screenshot(path=str(D/'landed.png'));save()
  # Descend normally off the mattress, no teleport: reverse the actual touch joystick.
- ev("()=>{yaw=-Math.PI/2;orient();}");holdjoy();down=[step(12) for _ in range(25)];release();report['descent']=down;report['descended']=step(60);save()
+ ev("()=>qaCollision132.turn(-Math.PI/2)");holdjoy();down=[step(12) for _ in range(25)];release();report['descent']=down;report['descended']=step(60);save()
  # Find an actual scene gap formerly blocked only by the square footprint rule.
  path=ev('()=>qaCollision132.gapPath()');report['gapPath']=path;print('GAP',path,flush=True)
  if 'a' in path:
