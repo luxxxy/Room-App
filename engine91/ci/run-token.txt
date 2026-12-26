@@ -1,2 +1,2 @@
-compare stage12 delivered vs stage13 candidate: reflection pacing, material audit, sustained stationary render passes
-2026-12-26T06:06Z
+compare stage12 delivered vs stage14: dark upholstery corrected; daylight/lamp/all-off/time-angle source isolation tests
+2026-12-26T06:30Z
