@@ -1,0 +1,1 @@
+Exact combined occupancy and accepted source energy/emitter law. Actual narrow/open receiver local cosine transport proof, numeric only; no production edit.
