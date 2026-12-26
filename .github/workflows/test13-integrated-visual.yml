@@ -1,0 +1,69 @@
+name: Room integrated realism actual day and lamp QA
+on:
+  push:
+    branches: [qa/test13-integrated]
+    paths: [engine91/ci/test13-integrated/visual-run.txt]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visual:
+    if: github.ref == 'refs/heads/qa/test13-integrated'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rehydrate and check exact integrated stage
+        run: |
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0
+          bash engine91/ci/prepare_qa.sh
+          echo '259e866eccebf7bb3a13f80f77a565a3b6e97dccfc1c6e86710cb89f4c0ff5e7  .room91qa/candidate/room.html' | sha256sum -c
+      - name: Install browser
+        run: |
+          pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Actual direct material preview
+        env:
+          QA_PHASE: preview
+        run: python -u engine91/ci/test13-integrated/visual_qa.py
+      - name: Encrypt interim scene frames
+        if: always()
+        run: |
+          if test -d .room91qa/visuals; then
+            tar -C .room91qa/visuals -czf - . | openssl cms -encrypt -aes-256-gcm -binary -outform DER -out .room91qa/interim.cms -recip engine91/ci/test13-integrated/public.crt -keyopt rsa_padding_mode:oaep -keyopt rsa_oaep_md:sha256
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integrated-visual-preview
+          path: |
+            .room91qa/interim.cms
+            .room91qa/reference-report.json
+          include-hidden-files: true
+          retention-days: 7
+      - name: Fresh actual day and lamp render
+        run: |
+          rm -rf .room91qa/visuals
+          python -u engine91/ci/test13-integrated/visual_qa.py
+      - name: Encrypt final private scene frames
+        if: always()
+        run: |
+          if test -d .room91qa/visuals; then
+            tar -C .room91qa/visuals -czf - . | openssl cms -encrypt -aes-256-gcm -binary -outform DER -out .room91qa/visuals.cms -recip engine91/ci/test13-integrated/public.crt -keyopt rsa_padding_mode:oaep -keyopt rsa_oaep_md:sha256
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integrated-visual-final
+          path: |
+            .room91qa/visuals.cms
+            .room91qa/reference-report.json
+          include-hidden-files: true
+          retention-days: 7
