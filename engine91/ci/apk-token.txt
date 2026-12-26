@@ -1,1 +1,2 @@
-TEST12 exact stage74 source sha256 3088ea3a5024995482a443291a63a9bfc11d703f47833a684f316bc8453d2e1a; retain cold seed before dynamic wait, strict same-byte prior cold/warm proof, Android native staggered retry and retained APK path.
+TEST12 exact stage74 source sha256 3088ea3a5024995482a443291a63a9bfc11d703f47833a684f316bc8453d2e1a; Android-only native stable gesture retry from verified retained seed; no release.
+REUSE_STAGE74_SEED 52001506344 room91-precheck-apk-d81e0c573a2882856022d17a330f0491fb61a91b
