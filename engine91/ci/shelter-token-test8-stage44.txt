@@ -1,0 +1,1 @@
+Stage44 actual occluded vs exposed wall, source checks and camera invariance.
