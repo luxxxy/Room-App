@@ -1,2 +1,2 @@
-candidate-only stage24: stage23 actual QA success with exact batch equivalence and reflection edge alpha; continuous shadow map reuse across moving camera, exact probe position, GI seed validation hook; no APK/release
-2026-12-26T07:55Z
+candidate-only stage25 photo furniture geometry; repeat real source, shadow, mobile, GI, draw calls, exact instancing, projection and continuity gates; no release
+2026-12-26T08:18Z
