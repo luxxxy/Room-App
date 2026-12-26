@@ -124,6 +124,7 @@ jobs:
             .room91qa/emulator.log
             .room91qa/device-failure.txt
             .room91qa/device-default.txt
+            .room91qa/gi-seed-report.json
           if-no-files-found: ignore
           retention-days: 7
       - name: Retain tested APK and smoke log (not a release)
