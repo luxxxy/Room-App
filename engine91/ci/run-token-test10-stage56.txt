@@ -1,0 +1,1 @@
+TEST10 stage56 combined geometry and floor visibility, source sha256 4fc7855703b818fdda62205cbc7604cb1e6b7d1e59b76a49753e2b0f7df6c480
