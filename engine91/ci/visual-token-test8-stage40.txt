@@ -1,0 +1,1 @@
+Stage40 SHA 04eaa440830f11b45dbceff297caf867cbfcedb563b134db67c82d85ceb4210b. Actual reference furniture closeups and mesh collision tests integrated with progressive GI and BVH refit.
