@@ -1,0 +1,1 @@
+Stage45 final candidate actual occluded vs exposed wall, source isolation and camera invariance with optimized shaders.
