@@ -1,2 +1,1 @@
-stage27 exact 02a61562abd98ead7edd4b06b5697e706504db41a2883cd5615dd5773ded72b8; one pillow, corrected hinge axes and narrowed leaf edges; actual neutral isolated geometry and drawer/door sweep test
-2026-12-26T08:35Z
+stage29 5a45d9cf61826c0a1ac56ddf668d378e163f0b484c9c688c290ccc85260940b2; actual neutral furniture geometry, clearances, circular driver, UV aspect, door aperture and supported sofa pillows.
