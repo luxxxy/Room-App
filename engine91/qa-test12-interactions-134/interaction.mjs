@@ -13,21 +13,53 @@ window.roomInteractionCI134=()=>{
  const savedFronts=furniture34.map(f=>({f,z:f.g.position.z,y:f.g.rotation.y,target:f.target})),homes=interaction134.props.map(p=>({p,parent:p.g.parent,pos:p.g.position.clone(),q:p.g.quaternion.clone(),scale:p.g.scale.clone(),placed:p.placedKey}));
  const saveStorage=localStorage.getItem(propSaveKey134);window.roomInteractionFrames134={};window.roomInteractionPartial134=result;
  function capture(name){try{r.shadowMap.needsUpdate=true;render368();window.roomInteractionFrames134[name]=r.domElement.toDataURL('image/png').split(',')[1];}catch(e){result.captureError=String(e);}}
- function aim(p,t){camera.position.copy(p);camera.lookAt(t);yaw=camera.rotation.y;pitch=camera.rotation.x;camera.updateMatrixWorld(true);elapsed341=1;updateAction341(0);}
+ function aim(p,t,ui=true){camera.position.copy(p);camera.lookAt(t);yaw=camera.rotation.y;pitch=camera.rotation.x;camera.updateMatrixWorld(true);if(ui){elapsed341=1;updateAction341(0);}}
  function valid(p){return free(p.x,p.z)&&movingFree247(p.x,p.z);}
  function tryAim(target,key,preferred=null){
   const starts=[];if(preferred)starts.push(preferred);
-  for(const d of [.65,.95,1.25,1.55])for(let i=0;i<12;i++){
-   const a=i*Math.PI/6;starts.push(new T.Vector3(target.x+Math.cos(a)*d,T.MathUtils.clamp(target.y+.4,1.02,1.62),target.z+Math.sin(a)*d));
+  for(const y of [1.55,1.25,1.05])for(const d of [.65,.95,1.25,1.55])for(let i=0;i<12;i++){
+   const a=i*Math.PI/6;starts.push(new T.Vector3(target.x+Math.cos(a)*d,y,target.z+Math.sin(a)*d));
   }
-  for(const p of starts){if(!valid(p)||p.distanceTo(target)>2.2)continue;aim(p,target);if(select341()?.key===key)return p.clone();}
+  for(const p of starts){if(!valid(p)||p.distanceTo(target)>2.2)continue;aim(p,target,false);if(select341()?.key===key){aim(p,target);return p.clone();}}
   return null;
  }
  function findProp(p){
-  const pts=[];p.g.traverse(o=>{if(o.isMesh){const b=new T.Box3().setFromObject(o);if(!b.isEmpty())pts.push(b.getCenter(new T.Vector3()));}});
+  const pts=[];p.g.traverse(o=>{if(o.isMesh){const b=new T.Box3().setFromObject(o);if(!b.isEmpty()){pts.push(b.getCenter(new T.Vector3()));const a=o.geometry?.attributes.position;if(a)for(let i=0;i<10;i++){const j=Math.min(a.count-1,Math.floor((i+.35)*a.count/10));pts.push(o.localToWorld(new T.Vector3().fromBufferAttribute(a,j)));}}}});
   for(const target of pts){const from=tryAim(target,'prop-'+p.key);if(from)return {from,target};}
   return null;
  }
+ 
+ function walkClear(a,b){const n=Math.max(1,Math.ceil(a.distanceTo(b)/.035));for(let i=1;i<=n;i++){const p=a.clone().lerp(b,i/n);if(!valid(p))return false;}return true;}
+ function walkPath(a,b){
+  const aa=a.clone().setY(1.55),bb=b.clone().setY(1.55);if(walkClear(aa,bb))return[bb];
+  const nx=31,nz=35,step=.15,originX=-2.25,originZ=-2.60,points=[],ok=new Uint8Array(nx*nz);
+  for(let z=0;z<nz;z++)for(let x=0;x<nx;x++){const i=z*nx+x,p=new T.Vector3(originX+x*step,1.55,originZ+z*step);points[i]=p;ok[i]=valid(p)?1:0;}
+  function snap(p){let best=-1,d=.45;for(let i=0;i<points.length;i++){if(!ok[i])continue;const q=points[i],v=p.distanceTo(q);if(v<d&&walkClear(p,q)){d=v;best=i;}}return best;}
+  const start=snap(aa),end=snap(bb);if(start<0||end<0)return null;
+  const prev=new Int32Array(points.length);prev.fill(-2);prev[start]=-1;const queue=[start];
+  for(let qi=0;qi<queue.length;qi++){const i=queue[qi];if(i===end)break;const x=i%nx,z=Math.floor(i/nx);for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+dx,zz=z+dz,j=zz*nx+xx;if(xx<0||xx>=nx||zz<0||zz>=nz||!ok[j]||prev[j]!==-2||!walkClear(points[i],points[j]))continue;prev[j]=i;queue.push(j);}}
+  if(prev[end]===-2)return null;const out=[bb];for(let i=end;i>=0;i=prev[i])out.push(points[i]);return out.reverse();
+ }
+ function walkTo(to){
+  const path=walkPath(camera.position,to);if(!path)return false;
+  let frames=0,distance=0;
+  for(const w of path){const from=camera.position.clone().setY(1.55),d=from.distanceTo(w);if(d<.003)continue;const dir=w.clone().sub(from).normalize(),n=Math.ceil(d/.035);distance+=d;
+   for(let i=1;i<=n;i++){const p=from.clone().lerp(w,i/n);if(!valid(p))return false;aim(p,p.clone().add(dir).add(new T.Vector3(0,-.08,0)),false);animateProps134(1/30);frames++;}
+  }
+  result.walks??=[];result.walks.push({frames,distance,heldDistance:interaction134.held?.g.position.distanceTo(camera.position)});return true;
+ }
+ function explainPlacement(p){
+  const q={};if(p.g.position.distanceTo(camera.position)>2.2)return 'held-reach';
+  ray341.setFromCamera(center341,camera);ray341.near=.025;ray341.far=2.2;const h=nearestPhysical134(ray341,p.g),s=h&&surfaceAncestor134(h.object);
+  if(!h)return 'ray-empty';if(!s)return 'not-support:'+(h.object.name||h.object.geometry.type);if(!h.face)return 'no-face';
+  if(Math.abs(h.point.y-s.y)>.025)return 'wrong-height:'+s.key+':'+Math.round(h.point.y*1000);
+  const n=h.face.normal.clone().applyNormalMatrix(propNormal134.getNormalMatrix(h.object.matrixWorld));if(n.y<.72)return 'not-horizontal';
+  const pos=new T.Vector3(h.point.x,0,h.point.z),b0=propBox134(p,pos);pos.y=h.point.y-b0.min.y+.003;const b=propBox134(p,pos);
+  if(!propClear134(p,b)){const coll=interaction134.records.find(a=>!belongs134(a.o,p.g)&&visible134(a.o)&&boxDepth134(b,a.box)>.002);return 'occupied:'+(coll?.o.name||coll?.o.geometry.type||'bounds');}
+  if(!surfaceSupport134(p,b,s,h.point.y))return 'support-corners:'+s.key;
+  if(!routeProp134(p,pos))return 'blocked-route:'+s.key;return 'valid';
+ }
+
  try{
   menu335.hidden=true;
   const before=state348();result.registered=interaction134.props.length;result.physical=interaction134.records.length;result.dynamicRoots=contactObjects114().length;result.propRoots=propRoots134().length;
@@ -57,17 +89,22 @@ window.roomInteractionCI134=()=>{
   updateContact108();const c1=window.roomContact108();
   result.prop={key:p.key,carried:carried.distanceTo(homePos),giChanged:changed,contactRetained:c1.strength===c0.strength&&c1.shelterReady===c0.shelterReady,dirty:!!c1.dirtyRegion};capture('02-carried');
   // Locate a genuine free top surface reachable from this carrying pose.
-  let found=null;
-  for(const s of Object.values(surfaces134)){
-   if(found)break;
-   s.g.updateWorldMatrix(true,false);
-   for(const [x,z] of [[0,0],[.09,.09],[-.09,.09],[.12,-.12],[-.12,-.12],[.19,.08],[-.19,.08]]){
-    const t=s.g.localToWorld(new T.Vector3(x,s.y,z));
-    for(let i=0;i<12&&!found;i++){
-     const a=i*Math.PI/6,from=new T.Vector3(t.x+.75*Math.cos(a),1.52,t.z+.75*Math.sin(a));
-     if(!valid(from)||from.distanceTo(p.g.position)>2.2)continue;
-     aim(from,t);const dst=placementCandidate134(p);if(!dst||!routeProp134(p,dst.pos))continue;
-     found={from,t,dst};break;
+  let found=null;result.placeReasons={};
+  // Walk the actual collision-valid room path while the held scene mesh follows.
+  // Search tabletop and desktop surfaces with real rays rather than teleporting
+  // a held prop across the room or targeting only one crowded preset point.
+  for(const s of Object.values(surfaces134).sort((a,b)=>a.g.position.distanceTo(camera.position)-b.g.position.distanceTo(camera.position))){
+   if(found)break;s.g.updateWorldMatrix(true,false);
+   const approaches=[];for(let i=0;i<12;i++){const a=i*Math.PI/6,from=s.g.getWorldPosition(new T.Vector3()).add(new T.Vector3(.82*Math.cos(a),1.55,.82*Math.sin(a)));if(valid(from))approaches.push(from);}
+   approaches.sort((a,b)=>a.distanceTo(camera.position)-b.distanceTo(camera.position));
+   for(const from of approaches.slice(0,5)){
+    if(!walkTo(from)){result.placeReasons['walk-blocked']=(result.placeReasons['walk-blocked']||0)+1;continue;}
+    for(let k=0;k<30;k++)animateProps134(1/30);
+    for(const z of [-.20,-.13,-.065,0,.065,.13,.20])for(const x of [-.36,-.24,-.12,0,.12,.24,.36]){
+     if(found)break;const t=s.g.localToWorld(new T.Vector3(x,s.y,z));aim(from,t,false);
+     const dst=placementCandidate134(p);
+     if(!dst||!routeProp134(p,dst.pos)){const reason=explainPlacement(p);result.placeReasons[reason]=(result.placeReasons[reason]||0)+1;continue;}
+     found={from:from.clone(),t,dst};
     }
     if(found)break;
    }
@@ -77,7 +114,7 @@ window.roomInteractionCI134=()=>{
   if(!interaction134.placement)throw Error('Actual place Action did not initiate');
   for(let i=0;i<160&&interaction134.held;i++)animateProps134(1/60);
   result.prop.placed=!interaction134.held&&p.g.parent===found.dst.s.g;result.prop.placeLabel=label;result.prop.saved=!!JSON.parse(localStorage.getItem(propSaveKey134)||'{}')[p.key];capture('03-placed');
-  if(result.prop.placed){const v=findProp(p);result.prop.pickAgain=!!v;if(v){aim(v.from,v.target);action341.click();for(let i=0;i<60;i++)animateProps134(1/60);aim(target.from,target.target);for(let i=0;i<80;i++)animateProps134(1/60);interaction134.propUI.querySelectorAll('button')[1].click();for(let i=0;i<160&&interaction134.held;i++)animateProps134(1/60);result.prop.returned=!interaction134.held&&p.g.parent===p.home.parent&&p.g.getWorldPosition(new T.Vector3()).distanceTo(homePos)<.0001;result.prop.clearedSave=!JSON.parse(localStorage.getItem(propSaveKey134)||'{}')[p.key];}}
+  if(result.prop.placed){const v=findProp(p);result.prop.pickAgain=!!v;if(v){aim(v.from,v.target);action341.click();for(let i=0;i<60;i++)animateProps134(1/60);result.prop.walkBack=walkTo(target.from);aim(target.from,target.target);for(let i=0;i<80;i++)animateProps134(1/60);interaction134.propUI.querySelectorAll('button')[1].click();for(let i=0;i<160&&interaction134.held;i++)animateProps134(1/60);result.prop.returned=!interaction134.held&&p.g.parent===p.home.parent&&p.g.getWorldPosition(new T.Vector3()).distanceTo(homePos)<.0001;result.prop.clearedSave=!JSON.parse(localStorage.getItem(propSaveKey134)||'{}')[p.key];}}
   if(result.prop.returned)capture('04-returned');
   // Room door and all articulated fronts: drive actual animation while no
   // hidden giant collision proxy can bypass the real player and other fronts.
@@ -90,7 +127,7 @@ window.roomInteractionCI134=()=>{
   }
   doorOpen=true;for(let i=0;i<90;i++)animateFurniture34(1/60);
   result.door={moved:Math.abs(door.rotation.y-saved.doorY)>.05,angle:door.rotation.y,opens:door.rotation.y<.15};
-  result.ok=result.registered===9&&result.propRoots===9&&result.props.every(p=>p.reachable)&&result.giShape&&result.cameraOnlyStable&&result.occlusion&&result.staleTap&&result.prop.carried>.03&&result.prop.giChanged&&result.prop.contactRetained&&result.prop.dirty&&result.prop.placed&&result.prop.saved&&result.prop.pickAgain&&result.prop.returned&&result.prop.clearedSave&&result.door.moved&&result.door.opens&&result.fronts.every(f=>f.moved);
+  result.ok=result.registered===9&&result.propRoots===9&&result.props.every(p=>p.reachable)&&result.giShape&&result.cameraOnlyStable&&result.occlusion&&result.staleTap&&result.prop.carried>.03&&result.prop.giChanged&&result.prop.contactRetained&&result.prop.dirty&&result.prop.placed&&result.prop.saved&&result.prop.pickAgain&&result.prop.walkBack&&result.prop.returned&&result.prop.clearedSave&&result.door.moved&&result.door.opens&&result.fronts.every(f=>f.moved);
   return result;
  }finally{
   interaction134.held=null;interaction134.placement=null;interaction134.lift=null;interaction134.propUI.hidden=true;interaction134.remoteUI.hidden=true;
