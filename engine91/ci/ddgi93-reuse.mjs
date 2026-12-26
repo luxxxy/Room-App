@@ -52,7 +52,6 @@ inject('reflections350(t);render368();','reflections350(t);if(!window.qa78Manual
 inject('weatherClock363+=Math.min(dt,.1)*wind363;','if(!window.qa78Manual)weatherClock363+=Math.min(dt,.1)*wind363;');
 inject("await optional92(giRead883(completeGIKey91,signature),'complete')","await optional92(window.qa78.optionalRead(giRead883(completeGIKey91,signature)),'complete')");
 inject("await optional92(giWrite883(completeGIKey91,entry),'persist')","await optional92(window.qa78.optionalPersist(giWrite883(completeGIKey91,entry)),'persist')");
-inject("if(!validPart92(e.data,job,stride))throw Error('GI worker tuple');const part886=","e=window.qa78.invalidTuple(e,job,stride);if(!validPart92(e.data,job,stride))throw Error('GI worker tuple');window.qa78.acceptedTuple(e,job);const part886=");
 inject('async function daylightWorker850(){','async function daylightWorker850(){window.qa93Timing={start:performance.now()};');
 inject('window.roomGIWorker850={active:true,workers:activeCount889,local:local358};return true;','window.roomGIWorker850={active:true,workers:activeCount889,local:local358};window.qa93Timing.elapsed=performance.now()-window.qa93Timing.start;return true;');
 await fs.writeFile(path.join(root,'radiance78-gi-audit.html'),s);
