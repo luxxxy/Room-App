@@ -93,7 +93,7 @@ try{
  await page.waitForFunction(()=>window.roomGI870?.daylightValid&&window.roomContact108?.().valid&&window.roomContact108?.().strength>0,null,{timeout:240000});
  report.seed=await page.evaluate(()=>window.roomGISeed104??null);
 
- report.wardrobe=await page.evaluate(()=>{const v=window.roomPhysicsQA145.front();if(v)window.roomPhysicsQA145.capture('00-actual-wardrobe-target');return v;});if(!report.wardrobe)throw Error('Actual center wardrobe action unavailable');await tapReal('#action341');
+ report.proxies=await page.evaluate(()=>interaction134.records.filter(a=>a.parts145).map(a=>({name:a.o.name,parts:a.parts145.length,rendered:a.o.isMesh,merged:a.o.userData.wardMerged125})));report.wardrobe=await page.evaluate(()=>{const v=window.roomPhysicsQA145.front();if(v)window.roomPhysicsQA145.capture('00-actual-wardrobe-target');return v;});if(!report.wardrobe)throw Error('Actual center wardrobe action unavailable');await tapReal('#action341');
  report.wardrobe.open=await page.evaluate(()=>window.roomPhysicsQA145.openFront());if(Math.abs(report.wardrobe.open)<.9)throw Error('Actual touch wardrobe failed');
  report.audit=await page.evaluate(()=>window.roomPhysicsQA145.audit());if(report.audit.count!==15||report.audit.roots!==15)throw Error('Actual prop count mismatch');
  // Real touch pickup and home return for the wardrobe bottle, preserving all authored meshes.
@@ -102,7 +102,7 @@ try{
  if(!report.bottle.held)throw Error('Actual touch bottle pickup failed');await tapReal('#propControls134 button','Вернуть');report.bottle.returned=await page.evaluate(()=>window.roomPhysicsQA145.returnHome());
  if(!report.bottle.returned){report.homeCheck=await page.evaluate(()=>window.roomPhysicsQA145.homeCheck('ward-amber'));throw Error('Actual bottle home return failed');}
  report.homeCheck=await page.evaluate(()=>{const api=window.roomPhysicsQA145,v=api.homeCheck('ward-amber');if(v.parent){api.prepare('ward-amber');api.capture('00d-wardrobe-bottle-returned');}return v;});
- report.gpu=await page.evaluate(()=>window.roomGPUHealth42?.());report.ok=!report.errors.length&&!report.gpu?.contextLost&&!report.gpu?.shaderErrors&&report.audit.audit.every(p=>p.reachable)&&report.bottle.held&&report.bottle.returned&&report.homeCheck.parent&&report.homeCheck.positionError<1e-6&&report.homeCheck.qError<1e-6;
+ report.gpu=await page.evaluate(()=>window.roomGPUHealth42?.());report.ok=!report.errors.length&&!report.gpu?.contextLost&&!report.gpu?.shaderErrors&&report.audit.audit.every(p=>p.reachable)&&report.bottle.held&&report.bottle.returned&&report.homeCheck.parent&&report.homeCheck.positionError<1e-6&&report.homeCheck.qError<1e-6&&report.proxies.length>0&&report.proxies.every(p=>p.rendered&&p.parts===p.merged);
 
 }catch(e){report.ok=false;report.failure=clean(e.message);}report.tapProof=tapProof;
 try{const images=await page.evaluate(()=>window.roomInteractionFrames134||{});const out=path.join(root,'interaction-visuals');await fs.mkdir(out,{recursive:true});for(const [name,b64] of Object.entries(images)){if(!/^[a-z0-9-]+$/.test(name)||typeof b64!=='string')continue;await fs.writeFile(path.join(out,name+'.png'),Buffer.from(b64,'base64'));}report.frames=Object.keys(images);report.partial=await page.evaluate(()=>window.roomInteractionPartial134??null);}catch(e){report.captureFailure=clean(e.message);}
