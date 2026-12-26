@@ -28,10 +28,10 @@ window.roomDeviceQA136=async()=>{
  function stepDevices(n){for(let i=0;i<n;i++){animate342(1/30);animateRack299(1/30);animateDevices135(1/30);}}
  async function settleClock(){const start=performance.now();while(performance.now()-start<18000&&clockLight324.intensity>.001)await new Promise(r=>setTimeout(r,200));return clockLight324.intensity;}
  function holdMove(m,key){
-  const before=m.g.position.clone(),strip=devices135.strip.getWorldPosition(new T.Vector3());const diagnostics=[];
+  const before=m.g.position.clone(),strip=devices135.strip.getWorldPosition(new T.Vector3());const diagnostics=[];function why(x,z){const a=x+m.dx,b=z+m.dz,w=m.ob[2],d=m.ob[3],why=[];if(a-w< -2.43||a+w>2.43||b-d< -2.78||b+d>2.78)why.push('room');if(Math.abs(a-camera.position.x)<w+.16&&Math.abs(b-camera.position.z)<d+.16)why.push('player');for(const o of obstacles)if(o!==m.ob){const n=Math.min(w+o[2]+.015-Math.abs(a-o[0]),d+o[3]+.015-Math.abs(b-o[1])),prior=Math.max(0,Math.min(w+o[2]+.015-Math.abs(m.ob[0]-o[0]),d+o[3]+.015-Math.abs(m.ob[1]-o[1])));if(n>prior+.00001)why.push({static:o.slice(),d:n,prior});}if(!moverFrontClear135(m,x,z))why.push('front');return why;}
   // Find an actual visible starting point and a free swept destination on its floor path.
   const pose=find(key,[m.g],null,null,(p,t)=>{const dir=t.clone().sub(p);dir.y=0;if(dir.lengthSq()<.00001)return false;dir.normalize();const holdDist=Math.min(1.40,Math.max(.85,Math.max(m.ob[2],m.ob[3])+.25));const target=p.clone().addScaledVector(dir,holdDist);target.y=before.y;
-  let d=target.clone().sub(before);if(d.length()<.05)return false;d.normalize();const ok=allowed259(m,before.x+d.x*.02,before.z)||allowed259(m,before.x,before.z+d.z*.02);if(diagnostics.length<20)diagnostics.push({x:p.x,z:p.z,dx:d.x,dz:d.z,ok});return ok;});
+  let d=target.clone().sub(before);if(d.length()<.05)return false;d.normalize();const ok=allowed259(m,before.x+d.x*.02,before.z)||allowed259(m,before.x,before.z+d.z*.02);if(diagnostics.length<20)diagnostics.push({x:p.x,z:p.z,dx:d.x,dz:d.z,ok,whyX:why(before.x+d.x*.02,before.z),whyZ:why(before.x,before.z+d.z*.02)});return ok;});
   if(!pose){report.moveDiagnostics=diagnostics;throw Error('No visible actual swept move pose '+key);}action341.click();
   if(held259!==m)throw Error('Actual move hold not acquired: '+key);
   // Move camera a short way away from the held object, along a valid flat path.
