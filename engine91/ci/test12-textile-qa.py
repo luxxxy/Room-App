@@ -12,7 +12,7 @@ out=root/'visuals'/'remaining-textile';out.mkdir(parents=True,exist_ok=True)
 sha=lambda b:hashlib.sha256(b).hexdigest()
 raws={'before':(base/'room.html').read_bytes(),'after':(candidate/'room.html').read_bytes()}
 assert sha(raws['before'])=='f1243f5a4049ff1d887763c21cdfbdae00bec9a29e094279677c978bc79113ec'
-assert sha(raws['after'])=='8ceaa28be14e271054a0fcc950f7b0b63f4337cee96d9b00f94960ddfc5a203e'
+assert sha(raws['after'])=='dcffe39132bbb5f17fe5cc969b0ad25fde5d842290dd509551dd3b9193089dd8'
 assets={str(p.relative_to(base)):p.read_bytes() for p in (base/'three').rglob('*.js')}
 fast=os.environ.get('QA_FAST')=='1'
 apk=Path(os.environ['QA_APK']);assert sha(apk.read_bytes())=='1e58f62c36ff1b0900af04aa9a695ed22cc7404d5aa0e242be9d4dd886f231ef'
@@ -35,7 +35,7 @@ window.qaRemaining133=(()=>{
   chair:[[.24,1.31,.65],[1.48,.61,.03],54],
   'red-fold':[[-1.18,.92,-1.30],[-1.86,.28,-2.05],56]
  };
- function state(){return {hour:hour361,sky:skyPower,sun:day.intensity,lamp:light.intensity,probe:probeActive355.value,blend:probeBlend356.value,dayReady:daylightReady832.value,lampReady:lampReady374.value,gi:window.roomGICacheAudit64(),seed:window.roomGISeed104,exposure:r.toneMappingExposure,gpu:window.roomGPUHealth42(),tulle:{opacity:curtain.opacity,alphaMap:!!curtain.alphaMap,map:!!curtain.map,depthWrite:curtain.depthWrite,alphaTest:curtain.alphaTest,emission:curtain.emissiveIntensity,roughness:curtain.roughness,bump:!!curtain.bumpMap,bumpScale:curtain.bumpScale,fast:gfx610.fastTransparency,relief:gfx610.relief,scale:cloth.scale.x,offset:cloth.position.x,open:tulleOpen342,transmission:[[-.6,0],[0,0],[.6,0]].map(([x])=>fabricTransmission831([x,1.2,-1.7],[x,1.2,-3.3]))}};}
+ function state(){return {hour:hour361,sky:skyPower,sun:day.intensity,lamp:light.intensity,probe:probeActive355.value,blend:probeBlend356.value,dayReady:daylightReady832.value,lampReady:lampReady374.value,gi:window.roomGICacheAudit64(),seed:window.roomGISeed104,exposure:r.toneMappingExposure,gpu:window.roomGPUHealth42(),tulle:{opacity:curtain.opacity,alphaMap:!!curtain.alphaMap,map:!!curtain.map,depthWrite:curtain.depthWrite,alphaTest:curtain.alphaTest,emission:curtain.emissiveIntensity,roughness:curtain.roughness,bump:!!curtain.bumpMap,bumpScale:curtain.bumpScale,fast:gfx610.fastTransparency,relief:gfx610.relief,scale:cloth.scale.x,offset:cloth.position.x,open:tulleOpen342,transmission:[directVeil98.opacity.value,directVeil98.gather.value,...directVeil98.rect.value.toArray(),directVeil98.z.value,window.roomTulleTexture123.meanAlpha]}};}
  function setMode(mode){const e=document.getElementById('hour361');auto361=false;e.value=mode==='lamp'?'0':'720';e.dispatchEvent(new Event('input',{bubbles:true}));if(on!==(mode==='lamp'))document.querySelector('#light').click();if(tvOn292)document.querySelector('#tv').click();for(let i=0;i<36;i++){const dt=.25,k=1-Math.exp(-dt*2);const power=cycle361(dt);skyPower+=(power-skyPower)*k;skyColor.lerp(skyTarget,k);lighting278(dt,true);}scene.updateMatrixWorld(true);}
  function setTulle(open,fast,relief=100){
   if(tulleOpen342!==open)devices342[0].get().run();
