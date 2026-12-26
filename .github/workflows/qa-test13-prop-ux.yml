@@ -1,0 +1,62 @@
+name: Room Engine TEST13 contextual home recovery
+on:
+  push:
+    branches: ['qa/test13-prop-ux-146']
+    paths: ['engine91/ci/test13-prop-ux/trigger.txt']
+permissions:
+  contents: read
+jobs:
+  interaction:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [remote, packet, table, amber]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify expected integrated source; prepare pinned real renderer
+        run: |
+          set -euo pipefail
+          expected_sha="$(sed -n 's/^expected_sha=//p' engine91/ci/test13-prop-ux/trigger.txt)"
+          expected_source_sha="$(sed -n 's/^expected_source_sha=//p' engine91/ci/test13-prop-ux/trigger.txt)"
+          test "$expected_sha" = '69d0501ed74ee849fc285d4453ab6cc25a365a2c'
+          test "$expected_source_sha" = '259e866eccebf7bb3a13f80f77a565a3b6e97dccfc1c6e86710cb89f4c0ff5e7'
+          git merge-base --is-ancestor "$expected_sha" HEAD
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0 playwright@1.62.1
+          bash engine91/ci/prepare_qa.sh
+          echo "$expected_source_sha  .room91qa/candidate/room.html" | sha256sum -c
+          python engine91/ci/test13-prop-ux/return-ux.py .room91qa/candidate/room.html .room91qa/candidate/ux.html
+          echo '6736a5a64561f070bcf896604f26ff15c0514fa57f00d0de18a7f1f099011786  .room91qa/candidate/ux.html' | sha256sum -c
+          mv .room91qa/candidate/ux.html .room91qa/candidate/room.html
+          cd .room91qa && npx playwright install chromium
+      - name: Actual integrated mobile touch and physical interaction suite
+        env:
+          QA_SUITE: ${{ matrix.suite }}
+        run: node engine91/ci/test13-prop-ux/interaction.mjs
+      - name: Encrypt actual engine frames before any artifact upload
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p .room91qa/interaction-export
+          shopt -s nullglob
+          for f in .room91qa/interaction-visuals/*.png; do
+            target=".room91qa/interaction-export/$(basename "$f").cms"
+            openssl cms -encrypt -binary -aes-256-gcm -outform DER -in "$f" -out "$target" -recip engine91/ci/test13-integrated/public.crt -keyopt rsa_padding_mode:oaep -keyopt rsa_oaep_md:sha256
+          done
+          rm -rf .room91qa/interaction-visuals
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: room91-test13-prop-ux-${{ matrix.suite }}-${{ github.sha }}
+          path: |
+            .room91qa/interaction-report.json
+            .room91qa/interaction-export/*.cms
+          if-no-files-found: warn
+          retention-days: 7
