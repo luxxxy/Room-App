@@ -1,2 +1,2 @@
-Isolated TEST4 geometry candidate stage27 02a61562abd98ead7edd4b06b5697e706504db41a2883cd5615dd5773ded72b8; exact new geometry seed; verify clean install and actual Android default. Do not deliver before full lighting + geometry + interaction QA pass. No release.
-2026-12-26T08:35Z
+Isolated TEST5 exact stage28 02a449126bd69ae58521f9b9fd38827ee43408469b595702a1cab9158973956c; stage28 browser QA passed physical world contact and all prior lighting gates. Verify clean Android install and exact shipped GI worldContact=true. No production/update channel.
+2026-12-26T09:04Z
