@@ -84,7 +84,7 @@ window.roomPhysicsQA145=(()=>{
  function wardFront(idx){const a=wardAudit125.find(q=>q.idx===idx),i=furniture34.findIndex(f=>f.g.parent===a.body);return {a,i,f:furniture34[i]};}
  function findWardFront(idx){refreshPlayerCollision132();const {a,i,f}=wardFront(idx),pts=[];f.g.traverse(o=>{if(o.isMesh){const b=new T.Box3().setFromObject(o);if(!b.isEmpty())pts.push(b.getCenter(new T.Vector3()));}});for(const t of pts){const from=tryAim(t,'front-'+i);if(from)return {idx,index:i,selected:select341()?.key,from:from.toArray(),target:t.toArray(),angle:f.g.rotation.y,want:f.target*f.angle,label:select341()?.label};}return null;}
  function settleWardFront(idx){const {i,f}=wardFront(idx);for(let j=0;j<140;j++)animateFurniture34(1/60);let error=Math.abs(f.g.rotation.y-f.target*f.angle);if(error>.006){for(const v of [[-.25,1.55,1.87],[.05,1.55,1.72],[.25,1.55,-.65],[-.8,1.55,-1.9]]){const p=new T.Vector3(...v);if(!valid(p)||!walkTo(p))continue;for(let j=0;j<140;j++)animateFurniture34(1/60);error=Math.abs(f.g.rotation.y-f.target*f.angle);if(error<.006)break;}}return {idx,index:i,angle:f.g.rotation.y,target:f.target,want:f.target*f.angle,error};}
- function wardrobeStats(){const a=window.roomWardrobeInterior125(),d=window.roomWardrobeDetail140(),pickups=['ward-amber','ward-green','ward-roll'].map(k=>{const p=prop(k);return {key:k,home:p.home.position.toArray(),q:p.home.quaternion.toArray(),lo:p.b.min.toArray(),hi:p.b.max.toArray(),parts:p.parts};});return {build:window.roomEngineBuild,propCount:interaction134.props.length,rootCount:propRoots134().length,audit:a,detail:d,pickups};}
+ function wardrobeStats(){const a=window.roomWardrobeInterior125(),d=window.roomWardrobeDetail140(),pickups=['ward-amber','ward-green','ward-roll'].map(k=>{const p=prop(k);return {key:k,home:p.home.position.toArray(),q:p.home.quaternion.toArray(),lo:p.b.min.toArray(),hi:p.b.max.toArray(),parts:p.parts};});return {build:window.roomEngineBuild,propCount:interaction134.props.length,rootCount:propRoots134().length,audit:a,detail:d,hanging:window.roomWardrobeHanging140(),pickups};}
  function wardView(idx){
   const {a}=wardFront(idx),target=a.body.localToWorld(new T.Vector3(0,1.24,-.19)),start=a.body.localToWorld(new T.Vector3(0,1.30,1.18));const choices=[start];for(let j=0;j<12;j++){const v=j*Math.PI/6;choices.push(new T.Vector3(target.x+Math.cos(v)*1.12,1.55,target.z+Math.sin(v)*1.12));}
   const from=choices.find(v=>valid(v))||camera.position.clone();aim(from,target,false);camera.fov=52;camera.updateProjectionMatrix();camera.updateMatrixWorld(true);r.shadowMap.needsUpdate=true;render368();
@@ -98,7 +98,7 @@ window.roomPhysicsQA145=(()=>{
 
 `;
 const src=await fs.readFile(path.join(root,'wardrobe-candidate','room.html'),'utf8'),anchor='start277().catch(e=>';
-if(crypto.createHash('sha256').update(src).digest('hex')!=='2b3d9f084d095b7098070f66ce40868363de52a3581028aa0121af71b0e684a9')throw Error('wrong exact wardrobe candidate');
+if(crypto.createHash('sha256').update(src).digest('hex')!=='da27a383d402045cc9db515a14dcc15e5de5ddacea2062b3d162af6b901080fd')throw Error('wrong exact wardrobe candidate');
 if(src.split(anchor).length!==2)throw Error('Missing startup anchor');
 await fs.writeFile(path.join(root,'wardrobe-candidate','interaction.html'),src.replace(anchor,hook+'\n'+anchor));
 const server=http.createServer(async(req,res)=>{try{
@@ -129,7 +129,7 @@ try{
 
 
  report.geometry=await page.evaluate(()=>window.roomPhysicsQA145.wardrobeStats());
- report.geometryPass=report.geometry.propCount===15&&report.geometry.rootCount===15&&report.geometry.audit.length===3&&report.geometry.detail.length===15&&report.geometry.detail.every(r=>!r.overlap.length&&r.items.every(i=>i.lo[0]>=-r.w/2+.0195&&i.hi[0]<=r.w/2-.0195&&i.lo[1]>=r.shelf[0]-.003&&i.hi[1]<=r.shelf[1]+.003&&i.lo[2]>=-r.dep+.009&&i.hi[2]<=.001));
+ report.geometryPass=report.geometry.propCount===15&&report.geometry.rootCount===15&&report.geometry.audit.length===3&&report.geometry.detail.length===15&&report.geometry.hanging.items.length===14&&!report.geometry.hanging.overlap.length&&report.geometry.hanging.items.every(i=>i.lo[0]>=-report.geometry.hanging.w/2+.0195&&i.hi[0]<=report.geometry.hanging.w/2-.0195&&i.lo[2]>=-report.geometry.hanging.dep+.009&&i.hi[2]<=.001)&&report.geometry.detail.every(r=>!r.overlap.length&&r.items.every(i=>i.lo[0]>=-r.w/2+.0195&&i.hi[0]<=r.w/2-.0195&&i.lo[1]>=r.shelf[0]-.003&&i.hi[1]<=r.shelf[1]+.003&&i.lo[2]>=-r.dep+.009&&i.hi[2]<=.001));
  report.doors=[];report.views=[];report.pickups=[];
  const write=()=>fs.writeFile(path.join(root,'wardrobe-report.json'),JSON.stringify(report,null,2));
  async function door(idx,want){const aim=await page.evaluate(idx=>window.roomPhysicsQA145.findWardFront(idx),idx);if(!aim)throw Error('Actual door unreachable '+idx);await tapReal('#action341');const q=await page.evaluate(idx=>window.roomPhysicsQA145.settleWardFront(idx),idx);report.doors.push({aim,...q});await write();if(q.target!==want||q.error>.006)throw Error('Door did not attain physical target '+JSON.stringify(q));return q;}
