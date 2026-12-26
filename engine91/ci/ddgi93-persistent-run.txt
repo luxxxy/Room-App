@@ -1,1 +1,1 @@
-retry exact scene with owned static packet; QA clone only
+corrected QA harness current owned packet clone; exact source unchanged
