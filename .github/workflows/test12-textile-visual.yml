@@ -1,0 +1,86 @@
+name: TEST12 textile remaining surfaces actual QA
+on:
+  push:
+    branches: [qa/test11-materials]
+    paths: [engine91/ci/test12-textile-run.txt]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  textile:
+    if: github.ref == 'refs/heads/qa/test11-materials'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [preview, full]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: room91-tested-apk-d7d1c429d0c547585d874a2b39a0b35c51d5dc3c
+          run-id: 51983731548
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: .room91qa/tested-apk
+      - name: Restore exact verified delivered stage65 and patch
+        run: |
+          set -o pipefail
+          mkdir -p .room91qa/candidate .room91qa/remaining
+          python - <<'PYCODE'
+          import hashlib,zipfile
+          from pathlib import Path
+          q=Path('.room91qa');apk=next(q.glob('tested-apk/**/*.apk'))
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha(apk.read_bytes())=='1e58f62c36ff1b0900af04aa9a695ed22cc7404d5aa0e242be9d4dd886f231ef'
+          with zipfile.ZipFile(apk) as z:
+              raw=z.read('assets/room.html')
+              assert sha(raw)=='f1243f5a4049ff1d887763c21cdfbdae00bec9a29e094279677c978bc79113ec'
+              assert sha(z.read('assets/gi-seed91.json'))=='b57c508bf77ace12e8197f5f7742afee9aad5031bf91daf8e46111d3192f9c1d'
+              (q/'candidate/room.html').write_bytes(raw)
+              for n in z.namelist():
+                  if n.startswith('assets/three/') and n.endswith('.js'):
+                      p=q/'candidate'/n.removeprefix('assets/')
+                      p.parent.mkdir(parents=True,exist_ok=True)
+                      p.write_bytes(z.read(n))
+          PYCODE
+          python engine91/ci/test12-textile-patch.py .room91qa/candidate/room.html .room91qa/remaining/room.html
+          sha256sum .room91qa/remaining/room.html
+          python - <<'PYCODE'
+          from pathlib import Path
+          import re
+          p=Path('.room91qa/remaining/room.html')
+          s=re.findall(r'<script type="module">(.*?)</script>',p.read_text(),re.S)
+          assert len(s)==1;p.with_suffix('.mjs').write_text(s[0])
+          PYCODE
+          node --check .room91qa/remaining/room.mjs
+      - name: Actual paired renderer
+        run: |
+          pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+          export QA_APK="$(find .room91qa/tested-apk -name '*.apk' -print -quit)"
+          if [ '${{ matrix.profile }}' = preview ]; then export QA_FAST=1; fi
+          python -u engine91/ci/test12-textile-qa.py
+      - name: Authenticate encrypted actual scene frames only
+        if: always()
+        run: |
+          set -o pipefail
+          if test -d .room91qa/visuals; then
+            tar -C .room91qa/visuals -czf - . | openssl cms -encrypt -aes-256-gcm -binary -outform DER -out .room91qa/test12-textile-visuals.cms -recip engine91/ci/test11-qa-public.crt -keyopt rsa_padding_mode:oaep -keyopt rsa_oaep_md:sha256
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test12-textile-${{ matrix.profile }}-${{ github.sha }}
+          path: |
+            .room91qa/test12-textile-visuals.cms
+            .room91qa/remaining-textile-report.json
+          include-hidden-files: true
+          retention-days: 7
