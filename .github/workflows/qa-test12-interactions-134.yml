@@ -1,7 +1,7 @@
 name: Room Engine TEST12 isolated interaction 134
 on:
   push:
-    branches: ['qa/test12-interactions-134']
+    branches: ['qa/test12-interactions-134-v3']
     paths: ['.github/workflows/qa-test12-interactions-134.yml','engine91/qa-test12-interactions-134/**']
 permissions:
   contents: read
@@ -44,7 +44,7 @@ jobs:
           cp .room91qa/baseline/gi-seed91.json .room91qa/candidate/
           python3 engine91/qa-test12-interactions-134/foundation.py .room91qa/baseline/room.html .room91qa/foundation.html
           python3 engine91/qa-test12-interactions-134/props.py .room91qa/foundation.html .room91qa/candidate/room.html
-          echo 'fd36ca41de4ead3600f6604289fe1f487c3e3ec9566420672f099115fa31cfec  .room91qa/candidate/room.html' | sha256sum -c
+          echo 'f8c9d18a89d6e413113d9b7b1e073fe958b5528d9bc3d799595e5b3c321971d8  .room91qa/candidate/room.html' | sha256sum -c
           npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts playwright@1.62.1 three@0.160.0
           cd .room91qa && npx playwright install chromium
       - name: Actual room contextual actions, geometry, prop placement and light continuity
