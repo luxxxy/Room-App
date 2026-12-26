@@ -3,15 +3,15 @@
  * object/instance, not a side-culling or coarse material approximation.
  * Local ray direction is NOT normalized; world t and thresholds are preserved.
  */
-export function indexedTransport93(input,reflect,clip={lo:[-2.7,-.1,-3.28],hi:[2.7,2.8,3.1]}){
+export function indexedTransport93(input,reflect,clip={lo:[-2.7,-.1,-3.28],hi:[2.7,2.8,3.1]},limits={}){
  const started=performance.now(),geos=new Map(),objects=[],materials=input.materials;
- let geometryBytes=0,activeBytes=0,blasNodes=0,tlasNodes=0;
+ let geometryBytes=0,activeBytes=0,blasNodes=0,tlasNodes=0;const maxNodes=limits.maxNodes??Infinity,tempBytes=limits.tempBytes??Infinity;function nodeBudget(){if(blasNodes+tlasNodes>maxNodes)throw Error('indexed node cap');}
  function vertex(g,j){return 3*(g.index?g.index[j]:j);}
  function buildGeo(g){
   const N=Math.floor((g.index?.length??g.p.length/3)/3),ids=new Uint32Array(N);for(let i=0;i<N;i++)ids[i]=i;
   if(!N||g.p.length%3||g.index&&g.index.length%3)throw Error('indexed geometry shape');
-  const tri=new Float64Array(N*6);for(let i=0;i<N;i++){const a=vertex(g,i*3),b=vertex(g,i*3+1),c=vertex(g,i*3+2);for(let k=0;k<3;k++){const x=g.p[a+k],y=g.p[b+k],z=g.p[c+k];if(![x,y,z].every(Number.isFinite))throw Error('indexed invalid vertex');tri[i*6+k]=Math.min(x,y,z);tri[i*6+k+3]=Math.max(x,y,z);}}
-  function split(lo,hi,depth){const b=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity];for(let q=lo;q<hi;q++){const i=ids[q]*6;for(let k=0;k<3;k++){if(tri[i+k]<b[k])b[k]=tri[i+k];if(tri[i+k+3]>b[k+3])b[k+3]=tri[i+k+3];}}const n={b,lo,hi};blasNodes++;if(hi-lo<=16||depth>=30)return n;let k=0;for(let j=1;j<3;j++)if(b[j+3]-b[j]>b[k+3]-b[k])k=j;const center=b[k]+b[k+3];let mid=lo;for(let q=lo;q<hi;q++){const i=ids[q]*6;if(tri[i+k]+tri[i+k+3]<center){const v=ids[mid];ids[mid++]=ids[q];ids[q]=v;}}if(mid===lo||mid===hi)mid=(lo+hi)>>1;n.left=split(lo,mid,depth+1);n.right=split(mid,hi,depth+1);return n;}
+  if(N*48>tempBytes)throw Error('indexed temporary geometry cap');const tri=new Float64Array(N*6);for(let i=0;i<N;i++){const a=vertex(g,i*3),b=vertex(g,i*3+1),c=vertex(g,i*3+2);for(let k=0;k<3;k++){const x=g.p[a+k],y=g.p[b+k],z=g.p[c+k];if(![x,y,z].every(Number.isFinite))throw Error('indexed invalid vertex');tri[i*6+k]=Math.min(x,y,z);tri[i*6+k+3]=Math.max(x,y,z);}}
+  function split(lo,hi,depth){const b=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity];for(let q=lo;q<hi;q++){const i=ids[q]*6;for(let k=0;k<3;k++){if(tri[i+k]<b[k])b[k]=tri[i+k];if(tri[i+k+3]>b[k+3])b[k+3]=tri[i+k+3];}}const n={b,lo,hi};blasNodes++;nodeBudget();if(hi-lo<=16||depth>=30)return n;let k=0;for(let j=1;j<3;j++)if(b[j+3]-b[j]>b[k+3]-b[k])k=j;const center=b[k]+b[k+3];let mid=lo;for(let q=lo;q<hi;q++){const i=ids[q]*6;if(tri[i+k]+tri[i+k+3]<center){const v=ids[mid];ids[mid++]=ids[q];ids[q]=v;}}if(mid===lo||mid===hi)mid=(lo+hi)>>1;n.left=split(lo,mid,depth+1);n.right=split(mid,hi,depth+1);return n;}
   const root=split(0,N,0);geometryBytes+=g.p.byteLength+(g.index?.byteLength||0)+(g.uv?.byteLength||0)+ids.byteLength;return {...g,N,ids,root};
  }
  for(const g of input.geometries){if(geos.has(g.id))throw Error('duplicate geometry');geos.set(g.id,buildGeo(g));}
@@ -25,7 +25,7 @@ export function indexedTransport93(input,reflect,clip={lo:[-2.7,-.1,-3.28],hi:[2
  if(!objects.length)throw Error('empty indexed transport');
  const ids=objects.map((_,i)=>i),byId=new Map(objects.map(o=>[o.id,o]));
  function combine(a,b){return [Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.min(a[2],b[2]),Math.max(a[3],b[3]),Math.max(a[4],b[4]),Math.max(a[5],b[5])];}
- function tlas(list){tlasNodes++;if(list.length===1){const o=objects[list[0]];return {o,b:o.b};}let b=objects[list[0]].b;for(let i=1;i<list.length;i++)b=combine(b,objects[list[i]].b);let k=0;for(let i=1;i<3;i++)if(b[i+3]-b[i]>b[k+3]-b[k])k=i;list.sort((i,j)=>(objects[i].b[k]+objects[i].b[k+3])-(objects[j].b[k]+objects[j].b[k+3]));const n=list.length>>1,left=tlas(list.slice(0,n)),right=tlas(list.slice(n));return {b,left,right};}
+ function tlas(list){tlasNodes++;nodeBudget();if(list.length===1){const o=objects[list[0]];return {o,b:o.b};}let b=objects[list[0]].b;for(let i=1;i<list.length;i++)b=combine(b,objects[list[i]].b);let k=0;for(let i=1;i<3;i++)if(b[i+3]-b[i]>b[k+3]-b[k])k=i;list.sort((i,j)=>(objects[i].b[k]+objects[i].b[k+3])-(objects[j].b[k]+objects[j].b[k+3]));const n=list.length>>1,left=tlas(list.slice(0,n)),right=tlas(list.slice(n));return {b,left,right};}
  const top=tlas(ids);let revision=0;
  function refit(n){if(n.o)return n.b=n.o.b;return n.b=combine(refit(n.left),refit(n.right));}
  function update(next,entries){if(!Number.isInteger(next)||next<=revision||!Array.isArray(entries))return false;const staged=[],seen=new Set();for(const e of entries){const o=byId.get(e.id);if(!o||seen.has(o)||!o.movable||!o.fullyInside||!pairOK(e.matrix,e.inv))return false;seen.add(o);const now=gram(e.matrix);if(now.some((v,i)=>Math.abs(v-o.gram[i])>1e-8))return false;const b=worldBox(o.g,e.matrix);if(!inside(b))return false;staged.push([o,{matrix:Array.from(e.matrix),inv:Array.from(e.inv),b,det:Math.abs(determinant(e.matrix))}]);}for(const [o,a] of staged)Object.assign(o,a);refit(top);revision=next;return true;}
