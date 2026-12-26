@@ -1,7 +1,7 @@
 name: Room Engine TEST13 isolated physics extra props
 on:
   push:
-    branches: ['qa/test13-physics-props-145']
+    branches: ['qa/test13-physics-props-145-v2']
     paths: ['.github/workflows/qa-test13-physics-props-145.yml','engine91/qa-test13-physics-props-145/**']
 permissions:
   contents: read
