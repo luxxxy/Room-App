@@ -31,7 +31,52 @@ const hook=`window.roomVisualQA112=()=>{
 window.roomLocalDoor114=(()=>{
  let prior=null,region=null,start=0,priorDay=null,priorLamp=null,priorTV=null;const state=()=>window.roomContact108();
  function open(){const f=furniture34.find(f=>f.label==='Шкаф'&&!f.slide);prior=contactData108.slice();priorDay=atlas313.slice();priorLamp=lampData374.slice();priorTV=tvData376.slice();start=performance.now();f.target=1;f.g.rotation.y=f.angle;scene.updateMatrixWorld(true);updateContact108();region=state().dirtyRegion;return {state:state(),region,angle:f.g.rotation.y};}
- function settled(){const sp=contactSpec108,n=sp.nx*sp.ny*sp.nz;let changedOutside=0,changedInside=0,inside=0;for(let z=0;z<sp.nz;z++)for(let y=0;y<sp.ny;y++)for(let x=0;x<sp.nx;x++){const q=[sp.lo[0]+(sp.hi[0]-sp.lo[0])*x/(sp.nx-1),sp.lo[1]+(sp.hi[1]-sp.lo[1])*y/(sp.ny-1),sp.lo[2]+(sp.hi[2]-sp.lo[2])*z/(sp.nz-1)],inRegion=q.every((v,k)=>v>=region.lo[k]&&v<=region.hi[k]);if(inRegion)inside++;const i=4*(x+sp.nx*4*(y+sp.ny*z));for(let a=0;a<4;a++)for(let k=0;k<4;k++){const j=i+a*sp.nx*4+k;if(prior[j]!==contactData108[j]){if(inRegion)changedInside++;else changedOutside++;}}}return {changedOutside,changedInside,inside,n,local:window.roomContactLocal114,stage:window.roomLightingProgress800?.stage,timeFromOpen:performance.now()-start,state:state(),ok:changedOutside===0&&changedInside>0&&inside<n&&state().valid};}
+ function settled(){
+  const sp=contactSpec108,n=sp.nx*sp.ny*sp.nz,st=state(),surface=st.key?.includes('|surface124|');
+  const insideRegion=q=>q.every((v,k)=>v>=region.lo[k]&&v<=region.hi[k]);
+  let changedOutsideRGB=0,changedInsideRGB=0,inside=0,legacyOutside=0,legacyInside=0,legacyOutsideAlpha=0;
+  let boundaryTotal=0,boundaryInside=0,boundaryChangedInside=0,boundaryChangedOutside=0,unusedAlphaChanged=0;
+  // Alpha bytes are storage-addressed by receiver plane, NOT the RGB volume
+  // world coordinate. Class independently using the exact producer layout.
+  const alphaClass=surface?new Uint8Array(contactData108.length/4):null;
+  if(surface){
+   if(sp.nx!==51||sp.ny!==28||sp.nz!==61)throw Error('Unexpected surface124 contact atlas dimensions');
+   const faces=[
+    {row:0,w:51,h:61,point:(u,v)=>[-2.44+4.88*u,2.642,-2.79+5.58*v]},
+    {row:61,w:28,h:61,point:(u,v)=>[2.442,.008+2.634*u,-2.79+5.58*v]},
+    {row:122,w:28,h:61,point:(u,v)=>[-2.442,.008+2.634*u,-2.79+5.58*v]},
+    {row:183,w:51,h:28,point:(u,v)=>[-2.44+4.88*u,.008+2.634*v,2.792]},
+    {row:211,w:51,h:28,point:(u,v)=>[-2.44+4.88*u,.008+2.634*v,-2.792]}
+   ];
+   for(const f of faces)for(let y=0;y<f.h;y++)for(let x=0;x<f.w;x++){
+    const physical=f.point(x/(f.w-1),y/(f.h-1)),allowed=insideRegion(physical);
+    boundaryTotal++;if(allowed)boundaryInside++;
+    for(let panel=0;panel<4;panel++){
+     const pixel=x+panel*sp.nx+sp.nx*4*(f.row+y);
+     if(alphaClass[pixel])throw Error('Overlapping receiver alpha address');
+     alphaClass[pixel]=allowed?2:1;
+    }
+   }
+  }
+  for(let z=0;z<sp.nz;z++)for(let y=0;y<sp.ny;y++)for(let x=0;x<sp.nx;x++){
+   const q=[sp.lo[0]+(sp.hi[0]-sp.lo[0])*x/(sp.nx-1),sp.lo[1]+(sp.hi[1]-sp.lo[1])*y/(sp.ny-1),sp.lo[2]+(sp.hi[2]-sp.lo[2])*z/(sp.nz-1)],inRegion=insideRegion(q);
+   if(inRegion)inside++;const i=4*(x+sp.nx*4*(y+sp.ny*z));
+   for(let a=0;a<4;a++)for(let k=0;k<4;k++){
+    const j=i+a*sp.nx*4+k;if(prior[j]===contactData108[j])continue;
+    if(inRegion)legacyInside++;else legacyOutside++;
+    if(k<3||!surface){if(inRegion)changedInsideRGB++;else changedOutsideRGB++;continue;}
+    if(!inRegion)legacyOutsideAlpha++;
+    const cls=alphaClass[j>>2];if(cls===2)boundaryChangedInside++;else if(cls===1)boundaryChangedOutside++;else unusedAlphaChanged++;
+   }
+  }
+  const changedOutside=changedOutsideRGB+boundaryChangedOutside+unusedAlphaChanged,
+   changedInside=changedInsideRGB+boundaryChangedInside,stats=st.stats,local=window.roomContactLocal114,
+   volumeCountsOK=local?.updated===inside&&stats?.updated===inside&&stats?.partial===true,
+   boundaryCountsOK=!surface||(boundaryTotal===9383&&boundaryInside<boundaryTotal&&stats?.boundaryTotal123===boundaryTotal&&stats?.boundaryUpdated123===boundaryInside&&stats?.boundaryRays123===boundaryInside*(stats?.boundaryDirections123+1)),
+   schemaOK=!surface||(prior[prior.length-1]===124&&contactData108[contactData108.length-1]===124),
+   ok=changedOutside===0&&changedInsideRGB>0&&(!surface||boundaryChangedInside>0)&&inside<n&&st.valid&&volumeCountsOK&&boundaryCountsOK&&schemaOK;
+  return {changedOutside,changedInside,changedOutsideRGB,changedInsideRGB,boundaryChangedInside,boundaryChangedOutside,unusedAlphaChanged,boundaryInside,boundaryTotal,inside,n,legacyOutside,legacyInside,legacyOutsideAlpha,legacyOutsideRGB:changedOutsideRGB,volumeCountsOK,boundaryCountsOK,schemaOK,local,stage:window.roomLightingProgress800?.stage,timeFromOpen:performance.now()-start,state:st,ok};
+ }
  function lightProgress(){let day=0,lamp=0,tv=0;for(let i=0;i<atlas313.length;i++)if(i%4&&atlas313[i]!==priorDay[i])day++;for(let i=0;i<lampData374.length;i++){if(lampData374[i]!==priorLamp[i])lamp++;if(tvData376[i]!==priorTV[i])tv++;}return {changed:{day,lamp,tv},record:window.roomDDGI115,stage:window.roomLightingProgress800?.stage,busy:busy348,ready:[daylightReady832.value,lampReady374.value,tvReady840.value]};}return {open,settled,lightProgress};
 })();`;
 const original=path.join(root,'candidate','room.html'),file=path.join(root,'candidate','bvh-qa.html');execFileSync('python',['engine91/ci/bvh_scene_audit.py',original,file]);const s=await fs.readFile(file,'utf8'),anchor='start277().catch(e=>';if(s.split(anchor).length!==2)throw Error('Missing unique hook');await fs.writeFile(path.join(root,'candidate','visual-qa.html'),s.replace(anchor,hook+'\n'+anchor));
@@ -41,3 +86,4 @@ try{const context=await browser.newContext({viewport:{width:720,height:480},devi
  if(result.build.stage>=37){result.doorOpen=await page.evaluate(()=>window.roomLocalDoor114.open());await page.waitForFunction(()=>window.roomContactLocal114?.updated>0&&window.roomContact108?.().valid,null,{timeout:240000});result.doorLocal=await page.evaluate(()=>window.roomLocalDoor114.settled());result.ok=result.ok&&result.doorOpen.state.strength>.6&&result.doorOpen.state.shelterReady===1&&result.doorLocal.ok;
  if(result.build.stage>=39){await page.waitForFunction(()=>window.roomDDGI115?.dayCells>0,null,{timeout:240000});result.liveDay=await page.evaluate(()=>window.roomLocalDoor114.lightProgress());await page.waitForFunction(()=>window.roomDDGI115?.artificialCells>0,null,{timeout:240000});result.liveArtificial=await page.evaluate(()=>window.roomLocalDoor114.lightProgress());result.bvhAudit=await page.evaluate(()=>window.roomBVHSceneAudit117);if(result.build.stage>=40){const [a,b]=result.bvhAudit||[];result.ok=result.ok&&a?.ok===true&&b?.ok===true&&a.angle!==b.angle&&a.results.some((v,i)=>v.name.startsWith('front')&&v.direct!==b.results[i].direct);}result.ok=result.ok&&result.liveDay.changed.day>0&&result.liveDay.record.dayBatches>0&&result.liveArtificial.changed.lamp>0&&result.liveArtificial.changed.tv>0&&result.liveArtificial.record.artificialBatches>0;}}
 result.gpu=await page.evaluate(()=>window.roomGPUHealth42?.());result.errors=errors;result.ok=result.ok&&!errors.length&&result.gpu?.shaderErrors===0;console.log(JSON.stringify({ok:result.ok,build:result.build,before:result.before,after:result.after,doorLocal:result.doorLocal,doorOpen:result.doorOpen,liveDay:result.liveDay,liveArtificial:result.liveArtificial,bvhAudit:result.bvhAudit,views:result.views,errors}));if(!result.ok)process.exitCode=1;await context.close();}catch(e){result.failure=String(e);result.errors=errors;console.error(String(e));process.exitCode=1;}finally{await fs.writeFile(path.join(dest,'report.json'),JSON.stringify(result,null,2));await browser.close();await new Promise(r=>server.close(r));}
+
