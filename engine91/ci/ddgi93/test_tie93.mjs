@@ -1,0 +1,8 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import {indexedTransport93} from './indexed_transport_tie93.mjs';
+const s=fs.readFileSync('room92/next-integrated/candidate.html','utf8'),start=s.indexOf('function makePackedRay91('),end=s.indexOf('/** World-space short-range',start),makePackedRay=new Function(s.slice(start,end)+';return makePackedRay91;')();
+const geom={id:1,p:new Float32Array([0,0,0,1,0,0,0,1,0]),index:new Uint16Array([0,1,2]),uv:null},mats=[{mat:[.1,.2,.3],base:[.1,.2,.3],tex:null,data:null},{mat:[.7,.8,.9],base:[.7,.8,.9],tex:null,data:null}],reflect=t=>t.mat,m=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+const bounds=new Float64Array([0,0,0,1,1,0,0,0,0,1,1,0,0,0,0,1,1,0]),links=new Int32Array([1,2,-1,0,-1,-1,0,1,-1,-1,1,1]),parent=new Int32Array([-1,0,0]),side=new Uint8Array([0,0,1]),geomArray=new Float64Array([0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1]),ref=makePackedRay({bounds,links,geom:geomArray,uvs:new Float64Array(0),refs:new Int32Array([0,-1,1,-1]),materials:mats},reflect);
+// Local tree sees material1 first, original left leaf holds material0.
+const o=[{id:'later',gid:1,active:new Int32Array([1]),matrix:m,inv:m,tieCode:new Int32Array([32])},{id:'earlier',gid:1,active:new Int32Array([0]),matrix:m,inv:m,tieCode:new Int32Array([16])}],svc=indexedTransport93({geometries:[geom],objects:o,materials:mats,tieMeta:{bounds,parent,side}},reflect);
+for(let i=0;i<100;i++){const p=[.1+i*.001,.2,1],d=[0,0,-1];assert.deepEqual(svc.ray(p,d,2,true).mat,ref(p,d,2,true).mat);assert.equal(svc.ray(p,d,2,3).albedo,ref(p,d,2,3).albedo);}
+assert(svc.stats.exactTies>0&&svc.stats.tieReplaced>0);console.log(JSON.stringify({pass:true,queries:200,stats:svc.stats}));
