@@ -1,0 +1,34 @@
+name: Room Engine 9.1 sheltered wall GI QA
+on:
+  push:
+    branches: [room-engine-9.1]
+    paths:
+      - 'engine91/ci/shelter-token*.txt'
+permissions:
+  contents: read
+jobs:
+  shelter:
+    if: github.ref == 'refs/heads/room-engine-9.1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned browser and renderer
+        run: |
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts playwright@1.62.1 three@0.160.0
+          .room91qa/node_modules/.bin/playwright install --with-deps chromium
+      - name: Verify exact scene
+        run: bash engine91/ci/prepare_qa.sh
+      - name: Measure sheltered and exposed actual wall irradiance
+        run: node engine91/ci/shelter.mjs
+      - name: Retain diagnostic JSON only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: room91-shelter-${{ github.sha }}
+          path: .room91qa/shelter-report.json
+          retention-days: 7
