@@ -1,0 +1,85 @@
+name: TEST11 final stage65 actual material coverage and room preview
+on:
+  push:
+    branches: [qa/test11-materials]
+    paths:
+      - '.github/workflows/test11-stage65-preview.yml'
+      - 'engine91/ci/test11-stage65-coverage-qa.py'
+      - 'engine91/ci/test11-stage65-preview-qa.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/qa/test11-materials'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout exact stage65 separately
+        uses: actions/checkout@v4
+        with:
+          ref: 787a1cc6ea0c1ba356784821a58c22736d5fb86a
+          path: final-source
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned renderer and Chromium
+        working-directory: final-source
+        run: |
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0
+          pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Reconstruct and verify exact stage65
+        working-directory: final-source
+        run: |
+          bash engine91/ci/prepare_qa.sh
+          echo 'f1243f5a4049ff1d887763c21cdfbdae00bec9a29e094279677c978bc79113ec  .room91qa/candidate/room.html' | sha256sum -c
+      - name: Actual scene shared material coverage
+        working-directory: final-source
+        run: python -u ../engine91/ci/test11-stage65-coverage-qa.py
+      - name: Publish early numeric material coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test11-stage65-material-coverage-${{ github.sha }}
+          path: final-source/.room91qa/stage65-coverage-report.json
+          include-hidden-files: true
+          retention-days: 7
+      - name: Retrieve old exact tested APK to challenge fresh actual GI
+        if: always()
+        uses: actions/download-artifact@v4
+        with:
+          name: room91-tested-apk-ad37f3027d61ca73cb50715f6132c9be8dedf12d
+          run-id: 51967338861
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: final-source/.room91qa/tested-apk
+      - name: Exact final day and lamp room plus desk after fresh GI
+        if: always()
+        working-directory: final-source
+        run: |
+          set -o pipefail
+          export QA_APK=.room91qa/tested-apk/Room-Engine-9.1-TEST-10.apk
+          python -u ../engine91/ci/test11-stage65-preview-qa.py
+      - name: Authenticate and encrypt actual private scene frames
+        if: always()
+        run: |
+          set -o pipefail
+          if test -d final-source/.room91qa/stage65-visuals; then
+            tar -C final-source/.room91qa/stage65-visuals -czf - . | openssl cms -encrypt -aes-256-gcm -binary -outform DER -out final-source/.room91qa/stage65-visuals.cms -recip engine91/ci/test11-qa-public.crt -keyopt rsa_padding_mode:oaep -keyopt rsa_oaep_md:sha256
+          fi
+      - name: Retain final encrypted actual preview and numeric diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test11-stage65-final-preview-${{ github.sha }}
+          path: |
+            final-source/.room91qa/stage65-visuals.cms
+            final-source/.room91qa/stage65-preview-report.json
+          include-hidden-files: true
+          retention-days: 7
