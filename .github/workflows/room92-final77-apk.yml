@@ -1,0 +1,170 @@
+name: Room Engine 9.2 Realism revised final Android verification
+on:
+  push:
+    branches: [qa/realism-final-77]
+    paths: [engine91/ci/realism-final-77-apk-token.txt]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test-apk:
+    if: github.ref == 'refs/heads/qa/realism-final-77'
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Verify source and prepare separate test application
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0 playwright@1.62.1
+          bash engine91/ci/prepare_qa.sh
+          echo 'a7a4882354711ac02c6c8ba0e6778241eb13fdf8342bcafe5eaee3ed83ca9dba  .room91qa/candidate/room.html' | sha256sum -c
+          .room91qa/node_modules/.bin/playwright install --with-deps chromium
+          # Wait briefly for the earlier exact transport proof if available.
+          # Reuse never bypasses fresh actual stage77 warm validation.
+          mkdir -p .room91qa/retained76
+          for i in $(seq 1 36); do
+            if gh run download 52010374297 --repo luxxxy/Room-App --name room92-seed-quarantine-3a1095eeb9b15699cc43759106926bbdee5bb665 --dir .room91qa/retained76 >/dev/null 2>&1; then break; fi
+            sleep 5
+          done
+          if test -s .room91qa/retained76/gi-seed91.json && test -s .room91qa/retained76/gi-seed-report.json; then
+            if ! ROOM92_RETAINED_STAGE76_DIR=.room91qa/retained76 node engine91/ci/seed77.mjs; then
+              cp .room91qa/gi-seed-report.json .room91qa/reuse-validation-failure.json
+              node engine91/ci/seed77.mjs
+            fi
+          else
+            node engine91/ci/seed77.mjs
+          fi
+          python3 engine91/apk/prepare_test_apk.py
+      - name: Retain cold persisted seed and proof even if later gate fails (quarantined)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: room92-final77-seed-quarantine-${{ github.sha }}
+          path: |
+            .room91qa/gi-seed-candidate91.json
+            .room91qa/gi-seed91.json
+            .room91qa/gi-seed-report.json
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Build signed debug test APK, not a release
+        run: |
+          gradle :app:assembleDebug
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          cmp .room91qa/candidate/room.html <(unzip -p "$APK" assets/room.html)
+          cmp .room91qa/gi-seed91.json <(unzip -p "$APK" assets/gi-seed91.json)
+          BT="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)"
+          "$BT" verify --verbose --print-certs "$APK"
+          "$(dirname "$BT")/aapt" dump badging "$APK" | head -6
+          mkdir -p .room91qa/test-apk
+          cp .room91qa/gi-seed-report.json .room91qa/test-apk/gi-seed-report.json
+          cp "$APK" .room91qa/test-apk/Room-Engine-9.2-Realism-test.apk
+          sha256sum .room91qa/test-apk/Room-Engine-9.2-Realism-test.apk
+          python3 - <<'PYMETA'
+          import hashlib,json
+          from pathlib import Path
+          sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+          m={'sourceSha256':sha('.room91qa/candidate/room.html'),'seedSha256':sha('.room91qa/gi-seed91.json'),'apkSha256':sha('.room91qa/test-apk/Room-Engine-9.2-Realism-test.apk'),'wrapperSha256':sha('engine91/apk/MainActivity.java')}
+          Path('.room91qa/test-apk/precheck-manifest.json').write_text(json.dumps(m,indent=2))
+          PYMETA
+      - name: Retain signed precheck APK and exact seed for Android-only retry (NOT tested or released)
+        uses: actions/upload-artifact@v4
+        with:
+          name: room92-final77-precheck-apk-${{ github.sha }}
+          path: |
+            .room91qa/test-apk/Room-Engine-9.2-Realism-test.apk
+            .room91qa/test-apk/gi-seed-report.json
+            .room91qa/test-apk/precheck-manifest.json
+            .room91qa/gi-seed91.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Set up Android emulator
+        run: |
+          test -e /dev/kvm
+          sudo chmod 666 /dev/kvm
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          "$SDK/sdkmanager" "platform-tools" "emulator" "system-images;android-35;google_apis;x86_64"
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          command -v adb
+          adb version
+          export ANDROID_USER_HOME="$RUNNER_TEMP/room91-android"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          unset ANDROID_SDK_HOME
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo "ANDROID_USER_HOME=$ANDROID_USER_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          printf 'no\n' | "$SDK/avdmanager" create avd -n room91 -k "system-images;android-35;google_apis;x86_64" -p "$ANDROID_AVD_HOME/room91.avd" -f
+          test -f "$ANDROID_AVD_HOME/room91.avd/config.ini"
+          # Some SDK versions write .ini elsewhere even when -p was supplied.
+          # Explicitly register only the newly created and verified AVD.
+          if [ ! -f "$ANDROID_AVD_HOME/room91.ini" ]; then
+            printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-35\n' "$ANDROID_AVD_HOME/room91.avd" > "$ANDROID_AVD_HOME/room91.ini"
+          fi
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx room91
+          adb start-server
+          "$ANDROID_HOME/emulator/emulator" -avd room91 -no-window -gpu swangle -memory 4096 -cores 4 -noaudio -no-boot-anim -no-snapshot -wipe-data > .room91qa/emulator.log 2>&1 &
+          export EMU_PID=$!
+          timeout 360 bash -ec 'until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do if ! kill -0 "$EMU_PID" 2>/dev/null; then cat .room91qa/emulator.log; exit 1; fi; sleep 3; done'
+          adb shell input keyevent 82
+          adb shell wm size 480x800
+      - name: Install and verify actual Android WebView first paint
+        run: |
+          adb install .room91qa/test-apk/Room-Engine-9.2-Realism-test.apk
+          adb logcat -c
+          adb shell am start -n com.room.app.engine92realism/com.room.app.MainActivity --ez room91MixedSmoke true --ez room91PlayerSmoke false
+          wait_ready() {
+            timeout "$1" bash -c 'until adb logcat -d -s Room91Smoke | grep -q ROOM91_SMOKE_READY; do if adb logcat -d -s Room91Smoke | grep -E "ROOM91_SMOKE_ERROR|ROOM91_GI_ERROR|ROOM91_DYNAMIC_ERROR|MAIN_ERROR|RENDERER_GONE|ASSET_ERROR"; then exit 1; fi; sleep 4; done'
+          }
+          wait_ready 360
+          timeout 360 bash -c 'until adb logcat -d -s Room91Smoke | grep -q ROOM91_GI_READY; do if adb logcat -d -s Room91Smoke | grep -E "ROOM91_SMOKE_ERROR|ROOM91_GI_ERROR|ROOM91_DYNAMIC_ERROR|MAIN_ERROR|RENDERER_GONE|ASSET_ERROR"; then exit 1; fi; sleep 6; done'
+          timeout 360 bash -c 'until adb logcat -d -s Room91Smoke | grep -q ROOM91_DYNAMIC_READY; do if adb logcat -d -s Room91Smoke | grep -E "ROOM91_SMOKE_ERROR|ROOM91_GI_ERROR|ROOM91_DYNAMIC_ERROR|MAIN_ERROR|RENDERER_GONE|ASSET_ERROR"; then exit 1; fi; sleep 6; done'
+          timeout 360 bash -c 'until adb logcat -d -s Room91Smoke | grep -q ROOM91_MIXED_READY; do if adb logcat -d -s Room91Smoke | grep -E "ROOM91_SMOKE_ERROR|ROOM91_GI_ERROR|ROOM91_DYNAMIC_ERROR|MAIN_ERROR|RENDERER_GONE|ASSET_ERROR"; then exit 1; fi; sleep 6; done'
+          sleep 15
+          echo "Android first paint, exact shipped GI seed, dynamic-source setup and mixed day/lamp/TV shader validation completed; profile=default" > .room91qa/test-apk/device-result.txt
+          adb logcat -d -s Room91Smoke > .room91qa/test-apk/device-smoke.txt
+          grep ROOM91_SMOKE_READY .room91qa/test-apk/device-smoke.txt
+          grep -E 'ROOM91_GI_READY .*fullCache=true shippedSeed=true worldContact=true shelter=true' .room91qa/test-apk/device-smoke.txt
+          grep -E 'ROOM91_DYNAMIC_READY clock=true ddgi=true motion=true solarSupported=true solarWorker=true solarBytes=[1-9][0-9]* motionSupported=true motionWorker=true motionBytes=[1-9][0-9]*' .room91qa/test-apk/device-smoke.txt
+          grep 'ROOM91_MIXED_READY day=true lamp=true tv=true shaderErrors=0' .room91qa/test-apk/device-smoke.txt
+          ! grep -E 'ROOM91_PLAYER_INPUT_ERROR|ROOM91_SMOKE_ERROR|ROOM91_GI_ERROR|ROOM91_DYNAMIC_ERROR|MAIN_ERROR|RENDERER_GONE|ASSET_ERROR' .room91qa/test-apk/device-smoke.txt
+          if [ -f .room91qa/device-default.txt ]; then cp .room91qa/device-default.txt .room91qa/test-apk/device-default.txt; fi
+      - name: Collect failure device diagnostics
+        if: failure()
+        run: |
+          mkdir -p .room91qa
+          timeout 20 adb logcat -d -s Room91Smoke AndroidRuntime chromium | sed -E 's#data:[^ ]+#[embedded image omitted]#g' | tail -300 > .room91qa/device-failure.txt || true
+          timeout 10 adb shell dumpsys webviewupdate >> .room91qa/device-failure.txt || true
+          timeout 10 adb shell pidof com.room.app.engine92realism >> .room91qa/device-failure.txt || true
+      - name: Save emulator failure diagnostics only
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: room92-final77-emulator-diagnostics-${{ github.sha }}
+          path: |
+            .room91qa/emulator.log
+            .room91qa/device-failure.txt
+            .room91qa/device-default.txt
+            .room91qa/gi-seed-report.json
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Retain tested APK and smoke log (not a release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: room92-final77-tested-apk-${{ github.sha }}
+          path: .room91qa/test-apk/
+          retention-days: 7
+
