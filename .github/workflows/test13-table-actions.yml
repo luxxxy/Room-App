@@ -1,0 +1,51 @@
+name: TEST13 exact bedside contextual place and return QA
+on:
+  push:
+    branches: [qa/test11-materials]
+    paths:
+      - '.github/workflows/test13-table-actions.yml'
+      - 'engine91/ci/test13-table-actions/actions_qa.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  room:
+    if: github.ref == 'refs/heads/qa/test11-materials'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: a988f2dcf4cdadabf2efafd17b6386e211eeca82
+          path: prod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install exact Three and chromium
+        run: |
+          mkdir -p prod/.room91qa
+          npm install --prefix prod/.room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0
+          pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Reconstruct exact stage74 and candidate
+        run: |
+          (cd prod && bash engine91/ci/prepare_qa.sh)
+          echo '3088ea3a5024995482a443291a63a9bfc11d703f47833a684f316bc8453d2e1a  prod/.room91qa/candidate/room.html' | sha256sum -c
+          mkdir -p .room91qa/room-out
+          python engine91/ci/test13-table-room/patch_table_props136.py prod/.room91qa/candidate/room.html .room91qa/room.html
+      - name: Actual room HDR and interaction regression
+        run: |
+          export QA_BASE=prod/.room91qa/candidate/room.html QA_CANDIDATE=.room91qa/room.html QA_ASSETS=prod/.room91qa/candidate QA_OUT=.room91qa/room-out
+          python -u engine91/ci/test13-table-actions/actions_qa.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test13-table-actions-${{ github.sha }}
+          path: |
+            .room91qa/room-out/room-report.json
+          include-hidden-files: true
+          retention-days: 7
