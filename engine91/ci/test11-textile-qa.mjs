@@ -7,12 +7,13 @@ const beforeFile=path.join(qa,'textile-before.html'),afterFile=path.join(qa,'tex
 const originals={before:await fs.readFile(beforeFile,'utf8'),after:await fs.readFile(afterFile,'utf8')},digest=s=>crypto.createHash('sha256').update(s).digest('hex');
 if(digest(originals.before)!=='66e1a4dfd93e1a8c844e21084df781a4dd85e8c9f69a0c8c679fb63b84b79958')throw Error('Incorrect baseline hash');
 if(digest(originals.after)!=='f3f8e586ac8fd55309c9276fa26c2873941063b8fb0e6b5c3305d5f51fac8257')throw Error('Incorrect optimized textile candidate hash');
-const actualSettings={scale:50,sun:512,lamp:256,mirrorSize:128,mirrorMSAA:0,volume:0,wet:0,probe:1,probeSize:64,geometryDetail:1,textureDetail:1,relief:100,aniso:4,textureFilter:2,giAtlas:50,giGrid:50,giSamples:.25,giBounces:2,lampAtlas:50,diagnostics:true,fpsLimit:30,adaptive:false,horizonAO:true,volumeDepth:false,giIdle:false};
+const seedBytes=await fs.readFile(path.join(qa,'textile-seed.json'));if(crypto.createHash('sha256').update(seedBytes).digest('hex')!=='2d6024c061621d40e3a3d154351612802d7db4101d0a3302e9209f6bbbe5baf7')throw Error('wrong baseline cache');const seed=JSON.parse(seedBytes);
+const actualSettings={scale:50,sun:512,lamp:256,mirrorSize:128,mirrorMSAA:0,volume:0,wet:0,probe:1,probeSize:64,geometryDetail:1,textureDetail:1,relief:100,aniso:4,textureFilter:2,diagnostics:true,fpsLimit:30,adaptive:false,horizonAO:true,volumeDepth:false,giIdle:false};
 const hook=`
 window.qaFixedWeather129=true;
 window.qaTextile132=(()=>{
  const W=800,H=544;
- function status(){return {hour:hour361,season:season362,auto:auto361,on,tv:tvOn292,day:day.intensity,lamp:light.intensity,sky:skyPower,exposure:r.toneMappingExposure,gi:window.roomGICacheAudit64(),contact:window.roomContact108()?.valid,probe:probeActive355.value,detail:gfx610.relief,stage:window.roomEngineBuild?.stage};}
+ function status(){return {hour:hour361,season:season362,auto:auto361,on,tv:tvOn292,day:day.intensity,lamp:light.intensity,sky:skyPower,exposure:r.toneMappingExposure,gi:window.roomGICacheAudit64(),contact:window.roomContact108()?.valid,probe:probeActive355.value,seed:window.roomGISeed104,detail:gfx610.relief,stage:window.roomEngineBuild?.stage};}
  function setUI(id,v){const el=document.getElementById(id);if(!el)throw Error('missing UI '+id);el.value=String(v);el.dispatchEvent(new Event('input',{bubbles:true}));}
  function mode(hour,lamp,tv=false){
   auto361=false;setUI('hour361',hour*60);setUI('moon362',0);
@@ -38,7 +39,7 @@ window.qaTextile132=(()=>{
    return {png:canvas.toDataURL('image/png').split(',')[1],mean:mean/(W*H*255),bright:bright/(W*H),low:low/(W*H)};
   }finally{for(const [o,v] of hidden)o.visible=v;lightView840.value=saved.mode;r.toneMapping=saved.tone;r.toneMappingExposure=saved.exp;r.shadowMap.autoUpdate=saved.shadow;r.shadowMap.needsUpdate=true;r.setRenderTarget(saved.target);for(const [l,a,p] of lights){l.shadow.autoUpdate=a;l.shadow.needsUpdate=l.castShadow||p;}target.dispose();}
  }
- function compile(){r.compile(scene,camera);return {programs:r.info.programs?.length||0,health:window.roomGPUHealth42?.()};}
+ function compile(){return {programs:r.info.programs?.length||0,health:window.roomGPUHealth42?.()};}
  return {status,mode,frame,compile,inspect:()=>({materials:window.roomTextileAudit132?.()||[],gpu:window.roomGPUHealth42?.(),renderer:window.roomGPUReport549?.()})};
 })();`;
 const views={
@@ -52,7 +53,7 @@ const views={
  'dresser-textile':{p:[.23,1.52,1.65],q:[.23,1.26,2.50],fov:51}
 };
 // Early actual room and sofa/bed images, then the remaining close-ups.
-let selected='before';const sources=Object.fromEntries(Object.entries(originals).map(([k,s])=>{if(s.split('start277().catch(e=>').length!==2)throw Error('bad hook');return [k,s.replace('start277().catch(e=>',hook+'\nstart277().catch(e=>')];}));
+let selected='before';const sources=Object.fromEntries(Object.entries(originals).map(([k,s])=>{if(s.split('start277().catch(e=>').length!==2)throw Error('bad hook');return [k,s.replace('start277().catch(e=>',hook+'\nstart277().catch(e=>').replace('weatherClock363+=Math.min(dt,.1)*wind363;','if(!window.qaFixedWeather129)weatherClock363+=Math.min(dt,.1)*wind363;').replace('if(r.compileAsync)await r.compileAsync(scene,camera);else r.compile(scene,camera);','/* QA: actual first draws link used programs, skip unrelated warmup */').replace('reflections350(t);render368();','reflections350(t);if(!window.qaFixedWeather129)render368();')];}));
 const server=http.createServer(async(req,res)=>{try{
  const u=new URL(req.url,'http://127.0.0.1').pathname;if(u==='/room.html'){res.writeHead(200,{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store'});res.end(sources[selected]);return;}
  if(!u.startsWith('/three/')||u.includes('..'))throw Error('not found');const f=path.join(qa,'candidate',u.slice(1));res.writeHead(200,{'Content-Type':'text/javascript','Cache-Control':'no-store'});res.end(await fs.readFile(f));
@@ -61,8 +62,8 @@ const browser=await chromium.launch({headless:true,args:['--no-sandbox','--disab
 const context=await browser.newContext({viewport:{width:720,height:480},deviceScaleFactor:1});
 const page=await context.newPage();const report={scope:'Actual stage59 engine rendered at identical fixed QA settings. Software GPU, not phone FPS. No raw image data in report.',beforeSHA256:digest(originals.before),afterSHA256:digest(originals.after),settings:actualSettings,runs:{},errors:[]};
 const out=path.join(qa,'visuals','textiles');await fs.mkdir(out,{recursive:true});
-await page.addInitScript(settings=>{
- localStorage.setItem('room.graphics610',JSON.stringify(settings));
+await page.addInitScript(({settings,seed})=>{
+ window.roomGITestSeed104=seed;localStorage.setItem('room.graphics610',JSON.stringify(settings));
  // Actual linked-program sampler count, conservative upper bound = all active
  // sampler uniforms (fragment and vertex total). Ignore no programs.
  const proto=WebGL2RenderingContext.prototype,old=proto.linkProgram;
@@ -76,7 +77,7 @@ await page.addInitScript(settings=>{
   rows.push({ok:!!ok,count,active});
  };
  window.actualSamplerQA132=()=>({programs:rows.length,failed:rows.filter(x=>!x.ok).length,maxActive:Math.max(0,...rows.map(x=>x.count)),over16:rows.filter(x=>x.count>16).length,counts:rows.reduce((a,x)=>(a[x.count]=(a[x.count]||0)+1,a),{})});
-},actualSettings);
+},{settings:actualSettings,seed});
 const sanitize=s=>String(s).replace(/data:[^\s]+/g,'[data omitted]').slice(0,600);
 page.on('pageerror',e=>report.errors.push({run:selected,error:sanitize(e.message)}));page.on('console',m=>{if(m.type()==='error')report.errors.push({run:selected,error:sanitize(m.text())});});
 await page.route('**/*',r=>r.request().url().startsWith(url)||r.request().url().startsWith('data:')||r.request().url().startsWith('blob:')?r.continue():r.abort());
@@ -87,11 +88,11 @@ try{
   await page.waitForFunction(()=>window.qaTextile132&&window.roomGICacheAudit64?.().dayValid&&window.roomGICacheAudit64?.().artificialValid&&!window.roomGICacheAudit64?.().busy&&window.roomContact108?.().valid,null,{timeout:420000,polling:1000});
   const data={elapsedMs:Math.round(performance.now()-start),initial:await page.evaluate(()=>window.qaTextile132.status()),views:{},modes:[]};report.runs[run]=data;
   for(const [mode,hour,lamp,names] of [['day',12,false,['room','sofa','bed','sofa-close','bed-close','window-textile','dresser-textile','sofa-macro']],['lamp',0,true,['room','sofa','bed-close']],['mixed',12,true,['room']]]){
-   const state=await page.evaluate(([h,l])=>window.qaTextile132.mode(h,l),[hour,lamp]);data.modes.push({mode,state});
+   const state=await page.evaluate(([h,l,t])=>window.qaTextile132.mode(h,l,t),[hour,lamp,mode==='mixed']);data.modes.push({mode,state}); console.log('MODE',run,mode,JSON.stringify({seed:state.seed,day:state.day,lamp:state.lamp}));
    if(run==='before'&&mode==='day')exposure=state.exposure;
    for(let i=0;i<names.length;i++){
     const name=names[i],frame=await page.evaluate(v=>window.qaTextile132.frame(v),{...views[name],shadow:i===0,exposure});
-    await fs.writeFile(path.join(out,run+'-'+mode+'-'+name+'.png'),Buffer.from(frame.png,'base64'));delete frame.png;data.views[mode+'-'+name]=frame;
+    await fs.writeFile(path.join(out,run+'-'+mode+'-'+name+'.png'),Buffer.from(frame.png,'base64'));delete frame.png;data.views[mode+'-'+name]=frame; console.log('FRAME',run,mode,name,frame.mean);
    }
    data.modes.at(-1).compiled=await page.evaluate(()=>window.qaTextile132.compile());
   }
