@@ -1,1 +1,2 @@
-TEST8 final candidate stage47 1bcfa4667ab6ba8df27fe57d2b9bfdabc9bff4c70f78f8be74e99ea23b1623b3. Actual all-combination sampler audit found worst mixed mode 19 stage45 and 18 stage46 despite default stage46 <=16. Pack direction/solar/lamp/TV into same exact RGBA16F texture horizontally, save 3 samplers. Seed unchanged CPU schema, test actual Android default and simultaneously active day/lamp/TV. No production or unverified delivery.
+TEST9 stage53 final combined validation 2026-12-26 14:09 UTC
+source SHA256 0ac0ca3a76f93ff86ce2816316f06fc032b9da33e0e0a07ef98ef1c118d00949
