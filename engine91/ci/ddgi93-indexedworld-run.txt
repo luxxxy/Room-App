@@ -1,0 +1,1 @@
+stage78 exact baseline artifact17942507779 vs candidate0f426e2d; strict fields; numeric only
