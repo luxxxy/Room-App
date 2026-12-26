@@ -1,0 +1,1 @@
+stage78 exact ray queries, two real door states, numeric only; no release
