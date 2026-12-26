@@ -15,7 +15,7 @@ window.roomContactMotionCI108=()=>{
   const pan=window.roomContact108();
   device.get().run();animate342(.20);updateContact108();
   const moved=window.roomContact108();
-  return {beforeValid:before.valid,beforeStrength:before.strength,beforeShelterReady:before.shelterReady,panValid:pan.valid,panStrength:pan.strength,panShelterReady:pan.shelterReady,panSameKey:pan.key===before.key,movedValid:moved.valid,movedStrength:moved.strength,movedShelterReady:moved.shelterReady,ok:before.valid&&before.strength>0&&pan.valid&&pan.key===before.key&&pan.strength===before.strength&&!moved.valid&&moved.strength===0&&(before.shelterReady===undefined||(before.shelterReady===1&&pan.shelterReady===1&&moved.shelterReady===0))};
+  return {beforeValid:before.valid,beforeStrength:before.strength,beforeShelterReady:before.shelterReady,panValid:pan.valid,panStrength:pan.strength,panShelterReady:pan.shelterReady,panSameKey:pan.key===before.key,movedValid:moved.valid,movedStrength:moved.strength,movedShelterReady:moved.shelterReady,movedRegion:moved.dirtyRegion,ok:before.valid&&before.strength>0&&pan.valid&&pan.key===before.key&&pan.strength===before.strength&&!moved.valid&&moved.strength===before.strength&&moved.dirtyRegion?.changed>0&&before.shelterReady===1&&pan.shelterReady===1&&moved.shelterReady===1};
  }finally{camera.position.copy(cameraSave);yaw=oldYaw;pitch=oldPitch;orient();cloth.scale.copy(scale);cloth.position.copy(pos);tulleOpen342=oldOpen;updateContact108();}
 };
 window.roomCancelCI113=async()=>{
