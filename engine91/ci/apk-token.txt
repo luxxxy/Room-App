@@ -1,2 +1,2 @@
-stage22 exact e7e76f224cdb13aba9d7bedd5d470a569e08649fbbf228eb002aa13925bf59f9 passed actual browser source, whole-scene, thin rack daylight, mobile, depth cache and all interaction tests; build isolated TEST 2 APK and validate Android default settings
-2026-12-26T07:09Z
+TEST3 isolated validation candidate stage24 753833e76a4ec6ef833cac412dd78de02a2f6ddeb5b929a8bb18d2389e53e0a7; stage23 verified actual exact batch equivalent and edge mask; generate physical GI seed and require default Android launch with exact seed. No release, no delivery until browser and interaction QA complete.
+2026-12-26T07:56Z
