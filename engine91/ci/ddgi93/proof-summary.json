@@ -1,0 +1,311 @@
+{
+  "releaseSource": "388ad62e10602f3a628639574e6a83d4d03f676815a0b27a56aa6e27d0437220",
+  "derivedReuse": "f6617d951b95ac5b3cbf95b6374b2b608a089db259e015f53fb6b4c801b43e5d",
+  "rebasePatch": "c5395d1b4c0a06e58d3ef6e2593711db474778ba092f0f5c20e3d2e95e3d8a21",
+  "rebaseSource": "04ba63e4d8c054f5611fdeec69544d9f7417e8efd7a62ddf4a2c516d7056e6c8",
+  "actualSelective": {
+    "run": 52025227536,
+    "variants": [
+      {
+        "variant": "base",
+        "closed": {
+          "meter": null,
+          "timing": {
+            "start": 19049.199999999983,
+            "elapsed": 9379.800000000017
+          },
+          "sha": {
+            "day": "9a78ef8eef889f0109bf861b92f30444d622e2a4fc4425314696ae2b751bdb44",
+            "dir": "635e4e4432ee2a31ca2b01ff7db6e4b017d915a45700b3e4f36467bd6a7991c6",
+            "lamp": "6a028026f9913c99934b72c2e85d8102dcb2f4aea4bfcf41ff647102df419ce2",
+            "tv": "1eca3421402036bbb2811e4cf12bc1d24e5a3e8cf044ff8c781b4a80a4c4a665",
+            "visibility": "87b4528529962190b796ace97f944cfaf4cb89de2f71c7e97ad244df39a81fb5",
+            "contact": "481209c85593c632ad01721ac002d276f4a3bc6538e06ef7ff7199b05184899a",
+            "rawRGB": "860f0d5fd1d68d0c26e481aaffe179a4095fe96de756821397bcbf4ba05efbc3",
+            "rawMom": "283c0a5ceac5aa867971d67e60847f110f23053a4472385cc4fc2a675e9cdc84"
+          }
+        },
+        "opened": {
+          "meter": null,
+          "timing": {
+            "start": 58950,
+            "elapsed": 9490.799999999988
+          },
+          "sha": {
+            "day": "33fbbd7f369fb29c40904ad6696f2886661114c32f32a1a57e9c3fc95717a019",
+            "dir": "5dffd5abb9bd7082a4b6c593fc5af037e063938bf97083e6a546c8b7956c996f",
+            "lamp": "7670e49ad12a8190efdad488a63705313ec1231cf8ff9f99ef0a0627b5553e20",
+            "tv": "78e298bad7c15d3eeb916f4ac51306f0ae975ca3ff49ca4d561f753cbff73db3",
+            "visibility": "87b4528529962190b796ace97f944cfaf4cb89de2f71c7e97ad244df39a81fb5",
+            "contact": "1ea348b6e948cb5ee8cdf5ea10bb04ea93d75c69c97d4a56d41b9be02ebd952b",
+            "rawRGB": "967f00f348003452c60f2b910f1eacbe6647a246b68c8aba35825445f95b974c",
+            "rawMom": "bfa1e4b80320f1f35282f8ba2a4e9c83a21359fe999f111b838f0041d8694361"
+          }
+        },
+        "checks": {
+          "complete": true,
+          "source": true,
+          "reused": true,
+          "gpu": true
+        },
+        "total": [
+          35409,
+          16438
+        ]
+      },
+      {
+        "variant": "candidate",
+        "closed": {
+          "meter": {
+            "enabled": true,
+            "valid": 2623,
+            "reused": 0,
+            "dirty": 2623,
+            "reason": "cold",
+            "chunks": null,
+            "cacheBytes": 2397648,
+            "sourceBytes": 99632224,
+            "snapshotAndDeltaMs": 220.69999999998254,
+            "completed": true,
+            "traceMs": 9489.400000000023
+          },
+          "timing": {
+            "start": 19146.899999999994,
+            "elapsed": 9710.300000000017
+          },
+          "sha": {
+            "day": "9a78ef8eef889f0109bf861b92f30444d622e2a4fc4425314696ae2b751bdb44",
+            "dir": "635e4e4432ee2a31ca2b01ff7db6e4b017d915a45700b3e4f36467bd6a7991c6",
+            "lamp": "6a028026f9913c99934b72c2e85d8102dcb2f4aea4bfcf41ff647102df419ce2",
+            "tv": "1eca3421402036bbb2811e4cf12bc1d24e5a3e8cf044ff8c781b4a80a4c4a665",
+            "visibility": "87b4528529962190b796ace97f944cfaf4cb89de2f71c7e97ad244df39a81fb5",
+            "contact": "481209c85593c632ad01721ac002d276f4a3bc6538e06ef7ff7199b05184899a",
+            "rawRGB": "860f0d5fd1d68d0c26e481aaffe179a4095fe96de756821397bcbf4ba05efbc3",
+            "rawMom": "283c0a5ceac5aa867971d67e60847f110f23053a4472385cc4fc2a675e9cdc84"
+          }
+        },
+        "opened": {
+          "meter": {
+            "enabled": true,
+            "valid": 2623,
+            "reused": 386,
+            "dirty": 2237,
+            "reason": "signature",
+            "chunks": 238,
+            "cacheBytes": 2397648,
+            "sourceBytes": 99632224,
+            "snapshotAndDeltaMs": 230.89999999996508,
+            "completed": true,
+            "traceMs": 8781.700000000012
+          },
+          "timing": {
+            "start": 59513.90000000002,
+            "elapsed": 9012.599999999977
+          },
+          "sha": {
+            "day": "33fbbd7f369fb29c40904ad6696f2886661114c32f32a1a57e9c3fc95717a019",
+            "dir": "5dffd5abb9bd7082a4b6c593fc5af037e063938bf97083e6a546c8b7956c996f",
+            "lamp": "7670e49ad12a8190efdad488a63705313ec1231cf8ff9f99ef0a0627b5553e20",
+            "tv": "78e298bad7c15d3eeb916f4ac51306f0ae975ca3ff49ca4d561f753cbff73db3",
+            "visibility": "87b4528529962190b796ace97f944cfaf4cb89de2f71c7e97ad244df39a81fb5",
+            "contact": "1ea348b6e948cb5ee8cdf5ea10bb04ea93d75c69c97d4a56d41b9be02ebd952b",
+            "rawRGB": "967f00f348003452c60f2b910f1eacbe6647a246b68c8aba35825445f95b974c",
+            "rawMom": "bfa1e4b80320f1f35282f8ba2a4e9c83a21359fe999f111b838f0041d8694361"
+          }
+        },
+        "checks": {
+          "complete": true,
+          "source": true,
+          "reused": true,
+          "gpu": true
+        },
+        "total": [
+          35820,
+          16329
+        ]
+      }
+    ]
+  },
+  "actualPersistent": {
+    "run": 52025230451,
+    "staticBytes": 112215088,
+    "localBytes": 887424,
+    "localTriangles": 6448,
+    "initMs": 197.20000000001164,
+    "results": [
+      {
+        "rays": 2200,
+        "hits": 1690,
+        "localHits": 330,
+        "hitMismatch": 0,
+        "visMismatch": 0,
+        "normalMismatch": 0,
+        "materialMismatch": 0,
+        "maxT": 2.6645352591003757e-15,
+        "maxMat": 2.7269853042355408e-15,
+        "fullMs": 81.59999999999127,
+        "persistentMs": 89
+      },
+      {
+        "rays": 2200,
+        "hits": 1589,
+        "localHits": 359,
+        "hitMismatch": 0,
+        "visMismatch": 0,
+        "normalMismatch": 0,
+        "materialMismatch": 0,
+        "maxT": 1.7763568394002505e-15,
+        "maxMat": 1.0963452368173421e-14,
+        "fullMs": 96.20000000001164,
+        "persistentMs": 98.39999999999418
+      }
+    ],
+    "checks": {
+      "real": true,
+      "rays": true,
+      "gpu": true
+    }
+  },
+  "compactOracle": {
+    "run": 52024251095,
+    "counts": {
+      "total": 2880,
+      "validSame": 2623,
+      "maskChanged": 0,
+      "clean": 386,
+      "dirty": 2237,
+      "cleanChanged": 0,
+      "dirtyChanged": 952,
+      "changed": 952
+    },
+    "snapshot": {
+      "cache": 2014608,
+      "source": 99632224,
+      "ms": 185.60000000000582
+    },
+    "newSnapshot": {
+      "bytes": 2014608,
+      "sourceBytes": 99632224,
+      "ms": 208.89999999999418
+    },
+    "changedChunks": 238,
+    "checks": {
+      "region": true,
+      "actual": true,
+      "conservative": true,
+      "selective": true,
+      "gpu": true
+    }
+  },
+  "doorOracle": {
+    "run": 52023124175,
+    "counts": {
+      "total": 2880,
+      "validSame": 2623,
+      "maskChanged": 0,
+      "clean": 889,
+      "dirty": 1734,
+      "cleanChanged": 0,
+      "dirtyChanged": 952,
+      "changed": 952
+    },
+    "checks": {
+      "region": true,
+      "actual": true,
+      "conservative": true,
+      "gpu": true
+    }
+  },
+  "priorityCohort": {
+    "run": 52023441653,
+    "hashes": {
+      "day": 392196682,
+      "dir": 4070307019,
+      "lamp": 1856978120,
+      "tv": 3966587604,
+      "visibility": 2070836446,
+      "contact": 353650455
+    },
+    "base": {
+      "ddgi": {
+        "sequence": 1,
+        "started": 14031,
+        "dayBatches": 6,
+        "dayCells": 351,
+        "artificialBatches": 0,
+        "artificialCells": 0,
+        "firstMs": 3917,
+        "firstSource": "daylight",
+        "lastMs": 9677
+      },
+      "elapsed": 28302
+    },
+    "candidate": {
+      "ddgi": {
+        "sequence": 1,
+        "started": 13625.600000000006,
+        "dayBatches": 7,
+        "dayCells": 190,
+        "artificialBatches": 0,
+        "artificialCells": 0,
+        "firstMs": 4771,
+        "firstSource": "daylight",
+        "lastMs": 9312
+      },
+      "elapsed": 28141
+    }
+  },
+  "artifacts": {
+    "52025227536": [
+      {
+        "id": 17942481016,
+        "name": "ddgi93-reuse-numeric",
+        "digest": "sha256:eb05f6ee39094c84842ca83bf635e250409200840fa64a584b111e97d362fc9c",
+        "size": 8976,
+        "expires": "2027-01-02T23:34:54Z"
+      }
+    ],
+    "52025230451": [
+      {
+        "id": 17941874309,
+        "name": "ddgi93-persistent-numeric",
+        "digest": "sha256:8b405d5dad927f998bee1c25e9d35ece19afbac79cedba931e4c2ddcd6505207",
+        "size": 3173,
+        "expires": "2027-01-02T23:32:21Z"
+      }
+    ],
+    "52024251095": [
+      {
+        "id": 17941507689,
+        "name": "ddgi93-digest-numeric",
+        "digest": "sha256:8b040e5fabd653528f86ca6218bf88113dc3e2a37380c80384494c31fc116972",
+        "size": 3248,
+        "expires": "2027-01-02T23:23:52Z"
+      }
+    ],
+    "52023124175": [
+      {
+        "id": 17941097736,
+        "name": "ddgi93-dependencies-numeric",
+        "digest": "sha256:a4f8adfaea693131925e2075cc9aaa0e3b120800edc34c9f9af7e420f784e2a5",
+        "size": 3003,
+        "expires": "2027-01-02T23:14:14Z"
+      }
+    ],
+    "52023441653": [
+      {
+        "id": 17941048768,
+        "name": "ddgi93-cohort-numeric",
+        "digest": "sha256:0bbd4fa7ecbf288325eb953bc6bb452e82f29a2f9b75a8d2f190499fd277a4fe",
+        "size": 8487,
+        "expires": "2027-01-02T23:17:53Z"
+      }
+    ]
+  },
+  "limitations": [
+    "Software Chromium QA, not device FPS.",
+    "Selective reuse verified daylight worker after geometry motion settles; no continuous worker integration yet.",
+    "Persistent static+local packed ray oracle uses QA-only owned packet clone, not mobile memory architecture.",
+    "Priority cohort proved final field exact but no performance gain claimed; first exact filtered update slower than raw baseline."
+  ]
+}
