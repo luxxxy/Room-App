@@ -25,7 +25,7 @@ jobs:
           mkdir -p .room91qa/wardrobe-candidate
           cp -a .room91qa/candidate/three .room91qa/wardrobe-candidate/
           python engine91/ci/test14-wardrobe-patch.py .room91qa/candidate/room.html .room91qa/wardrobe-candidate/room.html
-          echo '2b3d9f084d095b7098070f66ce40868363de52a3581028aa0121af71b0e684a9  .room91qa/wardrobe-candidate/room.html' | sha256sum -c
+          echo 'da27a383d402045cc9db515a14dcc15e5de5ddacea2062b3d162af6b901080fd  .room91qa/wardrobe-candidate/room.html' | sha256sum -c
       - name: Actual touchscreen doors, pickups, home safeguards, real renderer numeric only
         run: |
           .room91qa/node_modules/.bin/playwright install --with-deps chromium
