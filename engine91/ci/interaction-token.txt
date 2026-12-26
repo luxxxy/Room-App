@@ -1,1 +1,1 @@
-stage33 exact 8992cafb5b8a865096273737117457fc58c987ae32a9702fc5fe1579544f8878; actual mobile controls, real door motion, lighting, room contact and shelter invariance/invalidation.
+stage36 exact e79525c8e861b6146b8b3c388e05260e92e2fd837688fccf487c6c49811c46d0; Actual cancellation of stale GI and interactions.
