@@ -9,17 +9,18 @@ const {chromium}=require('playwright');
 const settings={scale:50,sun:512,lamp:256,mirrorSize:128,mirrorMSAA:0,volume:0,wet:0,probe:0,geometryDetail:1,textureDetail:1,giAtlas:50,giGrid:50,giSamples:.25,giBounces:2,lampAtlas:50,diagnostics:true,fpsLimit:30,adaptive:false,horizonAO:false,volumeDepth:false,giIdle:false};
 const hook=`
 window.roomCI91={
+ frame(){return mirrorFrame534;},
  view(pos,target){camera.position.fromArray(pos);camera.lookAt(new T.Vector3(...target));yaw=camera.rotation.y;pitch=camera.rotation.x;},
- materialAudit(){
+ materialAudit(kind="floral"){
   // Actual scene/Three renderer, linear diagnostic target, no image export.
   // Mask upholstery by mesh material while respecting opaque occluders.
   const width=320,height=200,cam=camera.clone();
-  cam.position.set(.1,1.35,.8);cam.lookAt(new T.Vector3(-2.05,.78,.28));
+  if(kind==="plain"){cam.position.set(0,1.40,.75);cam.lookAt(new T.Vector3(-.25,.40,-1.7));}else{cam.position.set(.1,1.35,.8);cam.lookAt(new T.Vector3(-2.05,.78,.28));}
   cam.aspect=width/height;cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
   const target=new T.WebGLRenderTarget(width,height,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:true});
   target.texture.colorSpace=T.LinearSRGBColorSpace;
   const oldTarget=r.getRenderTarget(),oldBackground=scene.background,oldMode=lightView840.value,oldAuto=r.shadowMap.autoUpdate,oldPending=r.shadowMap.needsUpdate;
-  const reflectors=[],changed=[],maskMats=new Map(),profile=(m)=>m?.userData.roomMaterialProfile==='upholstery'||m?.userData.roomFloralUpholstery===true;
+  const reflectors=[],changed=[],maskMats=new Map(),profile=(m)=>kind==='plain'?!!m?.isMeshStandardMaterial&&(m.userData.roomPlainUpholstery===true||(!m.map&&(m===dark||[0x302725,0x282320].includes(m.color.getHex())))):m?.userData.roomMaterialProfile==='upholstery'||m?.userData.roomFloralUpholstery===true;
   let upholsteryMeshes=0,covered=0,profileCount=0;const actual=new Set();
   const white=m=>profile(m);
   const maskMat=m=>{
@@ -47,7 +48,7 @@ window.roomCI91={
     const q=v=>values[Math.min(values.length-1,Math.floor(values.length*v))]??null;
     return {median:q(.5),p10:q(.1),p90:q(.9),mean:values.length?values.reduce((a,b)=>a+b,0)/values.length:null,nearBlack:values.length?values.filter(v=>v<.008).length/values.length:null};
    };
-   return {scope:'opaque floral upholstery; linear render target; no image retained',pixels:pixels.length,upholsteryMeshes,profileCount,covered,lit:stats(frames.lit),indirect:stats(frames.indirect),albedo:stats(frames.albedo)};
+   return {scope:kind+' upholstery; linear render target; no image retained',pixels:pixels.length,upholsteryMeshes,profileCount,covered,lit:stats(frames.lit),indirect:stats(frames.indirect),albedo:stats(frames.albedo)};
   }finally{restore();scene.background=oldBackground;lightView840.value=oldMode;r.shadowMap.autoUpdate=oldAuto;r.shadowMap.needsUpdate=oldPending;r.setRenderTarget(oldTarget);for(const [o,v] of reflectors)o.visible=v;for(const m of maskMats.values())m.dispose();target.dispose();}
  },
  rackShadowAudit(){
@@ -87,10 +88,13 @@ window.roomCI91={
   scene.traverse(o=>{if(o.isMesh){mesh++;casters+=Number(o.castShadow);receivers+=Number(o.receiveShadow);if(o.isInstancedMesh)instances+=o.count;}});
   let rackMeshes=0,rackCasters=0,rackReceivers=0;
   rack.traverse(o=>{if(o.isMesh){rackMeshes++;rackCasters+=Number(o.castShadow);rackReceivers+=Number(o.receiveShadow);}});
-  return {renderer,mesh,casters,receivers,instances,rackMeshes,rackCasters,rackReceivers,kernel:window.roomShadowKernel91??false,shadowDispatch:window.roomShadowDispatch91??null,perf:window.roomPerformance31??null,passes:window.roomRenderPasses894??null,gi:window.roomLightingProgress800??null,giValid:window.roomGI870??null,gpu:window.roomGPUHealth42?.()??null,geometryGI:window.roomGIGeometry91??null,fastCache:window.roomGIFast91??null,persist:window.roomGICompletePersist91??null,packet:window.roomGIPacket91??null,spatialCoverage:window.roomSpatialCoverage91??null,reflection:window.roomReflectionLOD91??null,build:window.roomEngineBuild??null};
+  return {renderer,frame:mirrorFrame534,mesh,casters,receivers,instances,rackMeshes,rackCasters,rackReceivers,kernel:window.roomShadowKernel91??false,shadowDispatch:window.roomShadowDispatch91??null,perf:window.roomPerformance31??null,passes:window.roomRenderPasses894??null,gi:window.roomLightingProgress800??null,giValid:window.roomGI870??null,gpu:window.roomGPUHealth42?.()??null,geometryGI:window.roomGIGeometry91??null,fastCache:window.roomGIFast91??null,persist:window.roomGICompletePersist91??null,packet:window.roomGIPacket91??null,spatialCoverage:window.roomSpatialCoverage91??null,reflection:window.roomReflectionLOD91??null,build:window.roomEngineBuild??null};
  }
 };
 `;
+const candidateStage=(await fs.readFile(path.join(root,"candidate-stage.txt"),"utf8")).trim();
+// Compare follow-up work against the exact delivered TEST stage rather than 9.0.
+if(Number(candidateStage.replace("stage",""))>=13)await fs.copyFile(path.join(root,"stage12","room.html"),path.join(root,"baseline","room.html"));
 for(const version of ['baseline','candidate']){
  const p=path.join(root,version,'room.html'),s=await fs.readFile(p,'utf8');
  const anchor='start277().catch(e=>';
@@ -109,7 +113,6 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.
 const browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
 function clean(s){return String(s).replace(/data:[^\s]+/g,'[data omitted]').slice(0,700);}
 const results=[];
-const candidateStage=(await fs.readFile(path.join(root,"candidate-stage.txt"),"utf8")).trim();
 const versions=process.env.ROOM91_QA_CANDIDATE_ONLY==='1'?['candidate']:['baseline','candidate'];
 for(const version of versions){
  const context=await browser.newContext({viewport:{width:720,height:480},deviceScaleFactor:1});
@@ -139,8 +142,17 @@ for(const version of versions){
   if(report.bakeCompleted){
    try{report.materialAudit=await page.evaluate(()=>window.roomCI91.materialAudit());}
    catch(e){report.materialAudit={failure:clean(e.message)};}
+   try{report.plainUpholsteryAudit=await page.evaluate(()=>window.roomCI91.materialAudit("plain"));}catch(e){report.plainUpholsteryAudit={failure:clean(e.message)};}
    try{report.rackShadowAudit=await page.evaluate(()=>window.roomCI91.rackShadowAudit());}
    catch(e){report.rackShadowAudit={failure:clean(e.message)};}
+  }
+  // Sample unique completed animation frames with stationary camera after GI.
+  // Use total calls and per-pass counts rather than misleading CPU submit time.
+  if(report.bakeCompleted){
+   try{await page.evaluate(()=>window.roomCI91.view([-.25,1.5,-1.0],[2.08,1.3,-1.75]));
+    report.steady=[];let last=await page.evaluate(()=>window.roomCI91.frame());
+    for(let i=0;i<8;i++){await page.waitForFunction(f=>window.roomCI91.frame()>f,last,{timeout:60000});const st=await page.evaluate(()=>window.roomCI91.status());last=st.frame;report.steady.push({frame:st.frame,passes:st.passes,perf:st.perf});}
+   }catch(e){report.steadyFailure=clean(e.message);}
   }
   report.final=await page.evaluate(()=>window.roomCI91.status());
   if(version==='candidate'&&Number(candidateStage.replace('stage',''))>=5&&report.bakeCompleted){
@@ -167,5 +179,5 @@ for(const version of versions){
  results.push(report);await context.close();
 }
 await browser.close();await new Promise(r=>server.close(r));
-await fs.writeFile(path.join(root,'report.json'),JSON.stringify({candidateStage,versions,scope:'Desktop Chromium software Vulkan/SwiftShader; reduced fixed QA settings, not physical Android FPS',results},null,2));
+await fs.writeFile(path.join(root,'report.json'),JSON.stringify({candidateStage,baselineStage:Number(candidateStage.replace('stage',''))>=13?'stage12':'9.0',versions,scope:'Desktop Chromium software Vulkan/SwiftShader; reduced fixed QA settings, not physical Android FPS',results},null,2));
 if(results.some(r=>!r.ok||!r.bakeCompleted)||(Number(candidateStage.replace("stage",""))>=5&&results.find(r=>r.version==="candidate")?.warmCachePass!==true))process.exitCode=1;
