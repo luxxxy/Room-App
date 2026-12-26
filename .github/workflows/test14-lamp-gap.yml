@@ -1,0 +1,40 @@
+name: Stage77 actual lamp gap and GI source state
+on:
+  push:
+    branches: [qa/test14-lamp-gap]
+    paths: [engine91/ci/test14-lamp-gap-run.txt]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  gap:
+    if: github.ref == 'refs/heads/qa/test14-lamp-gap'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore exact source and shipped GI seed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .room91qa/retained77
+          gh run download 52011568000 --repo luxxxy/Room-App --name room92-final77-seed-quarantine-942f0c37abf35d569b17407bed2910323fbac28a --dir .room91qa/retained77
+          echo 'ce95a497325eb1a8fb5e10f1f121e7fd8dd81c7f480c1ae9122505415cd75439  .room91qa/retained77/gi-seed91.json' | sha256sum -c
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0 playwright@1.62.0
+          bash engine91/ci/prepare_qa.sh
+          echo 'a7a4882354711ac02c6c8ba0e6778241eb13fdf8342bcafe5eaee3ed83ca9dba  .room91qa/candidate/room.html' | sha256sum -c
+          node --check engine91/ci/test14-lamp-gap.mjs
+      - name: Install Chromium
+        run: .room91qa/node_modules/.bin/playwright install --with-deps chromium
+      - name: Actual lamp on/off, direct and indirect gap measurements
+        run: node engine91/ci/test14-lamp-gap.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage77-lamp-gap-numeric
+          path: .room91qa/lamp-gap-report.json
+          include-hidden-files: true
+          retention-days: 7
