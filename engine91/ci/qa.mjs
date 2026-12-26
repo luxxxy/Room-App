@@ -93,6 +93,10 @@ window.roomCI91={
     // The rack-specific audit toggles only caster flags with the actual
     // independent source mode and fixed rack-camera position.
     if(name==='lamp'||name==='noon')result.rack=window.roomCI91.rackShadowAudit();
+    // Only the actual thin drying wires, not the broad clothes or frames.
+    if(name==='lamp'||name==='noon')result.rackBars=window.roomCI91.rackShadowAudit('rackBars');
+    if(name==='lamp')result.furniture=Object.fromEntries(['table','desk','chair','fan','cabinet'].map(k=>[k,window.roomCI91.rackShadowAudit(k)]));
+    if(name==='noon')result.windowFixtures=Object.fromEntries(['grille','radiator'].map(k=>[k,window.roomCI91.rackShadowAudit(k)]));
     modes[name]=result;
    }
    return {scope:'actual engine source controls and masked linear renders; no images retained',pixels:pixels.length,modes,angleDifference:difference(raw.noon,raw.morning)};
@@ -102,22 +106,34 @@ window.roomCI91={
    lightView840.value=saved.mode;r.shadowMap.autoUpdate=saved.shadow;r.shadowMap.needsUpdate=true;r.setRenderTarget(saved.target);for(const [l,a,p] of lights){l.shadow.autoUpdate=a;l.shadow.needsUpdate=l.castShadow||p;}for(const m of maskMat.values())m.dispose();target.dispose();
   }
  },
- rackShadowAudit(){
+ rackShadowAudit(subject="rack"){
   // Same actual mesh geometry and camera, toggle only the rack's castShadow
   // flags for the second linear direct-light render. Numeric readback only.
-  const width=320,height=200,cam=camera.clone(),center=rack.getWorldPosition(new T.Vector3());
-  cam.position.set(center.x-1.6,1.35,center.z+.6);cam.lookAt(new T.Vector3(center.x,.42,center.z));
+  const width=subject==='rackBars'||subject==='grille'?480:320,height=subject==='rackBars'||subject==='grille'?300:200,cam=camera.clone();
+  const roots={rack,rackBars:rack,table,desk,chair,fan:fg,cabinet:displayCab,radiator:radiator377,grille:scene};
+  const root=roots[subject];if(!root)throw Error('Unknown shadow subject '+subject);
+  const center=root.getWorldPosition(new T.Vector3());
+  if(subject==='grille'||subject==='radiator'){cam.position.set(-.35,1.48,.65);cam.lookAt(new T.Vector3(-.25,.78,-2.36));}
+  else if(['desk','fan','cabinet'].includes(subject)){cam.position.set(center.x-1.6,1.45,center.z+.5);cam.lookAt(new T.Vector3(center.x,subject==='cabinet'?1.0:.5,center.z));}
+  else if(subject==='table'){cam.position.set(center.x+1.4,1.4,center.z+.4);cam.lookAt(new T.Vector3(center.x,.45,center.z));}
+  else{cam.position.set(center.x-1.6,1.35,center.z+.6);cam.lookAt(new T.Vector3(center.x,.42,center.z));}
   cam.aspect=width/height;cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
   const target=new T.WebGLRenderTarget(width,height,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:true});
   target.texture.colorSpace=T.LinearSRGBColorSpace;
   const oldTarget=r.getRenderTarget(),oldMode=lightView840.value,oldAuto=r.shadowMap.autoUpdate,oldPending=r.shadowMap.needsUpdate;
-  const meshes=[],lights=[],reflectors=[];
-  rack.traverse(o=>{if(o.isMesh)meshes.push([o,o.castShadow]);});
+  const meshes=[],lights=[],reflectors=[],res=[];
+  root.traverse(o=>{if(!o.isMesh)return;
+   if(subject==='rackBars'){const p=o.geometry?.parameters;if(o.geometry?.type!=='CylinderGeometry'||p.radiusTop>.004||p.radiusBottom>.004||p.height<.2)return;}
+   if(subject==='grille'&&o.material!==grille261&&o.material!==grilleJoint815)return;
+   meshes.push([o,o.castShadow]);});
   scene.traverse(o=>{if(o.isLight&&o.shadow)lights.push([o,o.shadow.autoUpdate,o.shadow.needsUpdate]);if(o.isReflector)reflectors.push([o,o.visible]);});
   const capture=()=>{r.setRenderTarget(target);r.shadowMap.needsUpdate=true;for(const [l] of lights)if(l.castShadow)l.shadow.needsUpdate=true;r.clear();r.render(scene,cam);const pixels=new Uint8Array(width*height*4);r.readRenderTargetPixels(target,0,0,width,height,pixels);return pixels;};
   const restore=()=>{for(const [o,v] of meshes)o.castShadow=v;};
   try{
    for(const [o] of reflectors)o.visible=false;
+   // Measure the fine objects at the app's normal default shadow-map sizes,
+   // without silently upgrading the reduced comparison/performance profile.
+   if(subject==='rackBars'||subject==='grille')for(const [l] of lights){if(!l.castShadow)continue;const n=l===light?512:l===day?1536:windowDiffuse309.includes(l)?1024:l.shadow.mapSize.x;if(n!==l.shadow.mapSize.x){res.push([l,l.shadow.mapSize.x]);gfxShadow610(l,n);}}
    for(const [l] of lights)l.shadow.autoUpdate=true;
    r.shadowMap.autoUpdate=true;lightView840.value=1;
    const withRack=capture();
@@ -125,11 +141,12 @@ window.roomCI91={
    const withoutRack=capture();restore();
    let darker=0,brighter=0,mean=0,peak=0;const signed=[];
    for(let i=0;i<withRack.length;i+=4){const d=(.2126*(withoutRack[i]-withRack[i])+.7152*(withoutRack[i+1]-withRack[i+1])+.0722*(withoutRack[i+2]-withRack[i+2]))/255;mean+=Math.abs(d);peak=Math.max(peak,d);if(d>.008)darker++;if(d<-.008)brighter++;}
-   return {scope:'actual direct illumination; only rack shadow caster flags changed',meshes:meshes.length,casters:meshes.filter(x=>x[1]).length,activeLights:lights.filter(x=>x[0].castShadow&&x[0].intensity>0).map(x=>({type:x[0].type,intensity:x[0].intensity})),darkerPixels:darker,brighterPixels:brighter,meanAbs:mean/(width*height),peakShadow:peak};
+   return {scope:'actual direct illumination; only selected shadow caster flags changed',subject,meshes:meshes.length,casters:meshes.filter(x=>x[1]).length,activeLights:lights.filter(x=>x[0].castShadow&&x[0].intensity>0).map(x=>({type:x[0].type,intensity:x[0].intensity})),darkerPixels:darker,brighterPixels:brighter,meanAbs:mean/(width*height),peakShadow:peak};
   }finally{restore();lightView840.value=oldMode;r.setRenderTarget(oldTarget);
    // Last render had rack shadow casting disabled. Force fresh real maps on
    // next actual animation frame rather than restoring a stale shadow image.
    r.shadowMap.autoUpdate=oldAuto;r.shadowMap.needsUpdate=true;
+   for(const [l,n] of res)gfxShadow610(l,n);
    for(const [l,a,p] of lights){l.shadow.autoUpdate=a;l.shadow.needsUpdate=l.castShadow||p;}
    for(const [o,v] of reflectors)o.visible=v;target.dispose();}
  },
@@ -224,6 +241,7 @@ for(const version of versions){
   report.materialAuditPass=report.bakeCompleted&&report.materialAudit?.pixels>100&&report.materialAudit?.profileCount>0&&report.materialAudit?.albedo?.mean>.05&&report.materialAudit?.lit?.mean>.02&&report.materialAudit?.lit?.nearBlack<.05&&Number.isFinite(report.materialAudit?.indirect?.mean);
   const lighting=report.sourceAudit?.modes;
   report.sourceAuditPass=!!(report.sourceAudit?.pixels>1000&&lighting&&lighting.off.lamp<.001&&lighting.off.sun<.001&&lighting.lamp.lamp>1&&lighting.lamp.sun<.001&&lighting.lamp.lampShadow&&lighting.noon.sun>.01&&lighting.noon.lamp<.001&&lighting.noon.sunShadow&&lighting.noon.windowShadows>0&&lighting.lamp.sourceContribution?.positive>50&&lighting.noon.sourceContribution?.positive>50&&lighting.lamp.rack?.darkerPixels>20&&lighting.noon.rack?.darkerPixels>20&&lighting.lamp.indirect.mean>lighting.off.indirect.mean+.001&&lighting.noon.indirect.mean>lighting.off.indirect.mean+.001&&report.sourceAudit.angleDifference?.changed>50);
+  report.wholeSceneShadowEvidence=lighting?{rackLamp:lighting.lamp.rackBars, rackDay:lighting.noon.rackBars, furniture:lighting.lamp.furniture, windowFixtures:lighting.noon.windowFixtures}:null;
   report.plainAuditPass=report.plainUpholsteryAudit?.pixels>100&&report.plainUpholsteryAudit?.albedo?.mean>.030&&report.plainUpholsteryAudit?.lit?.nearBlack<.13;
   report.rackShadowEvidence=report.rackShadowAudit?.darkerPixels>0&&report.rackShadowAudit?.peakShadow>0.008;
   report.ok=report.materialAuditPass&&report.rackShadowEvidence&&report.views.length===2&&!report.errText&&!pageErrors.length&&!(report.final.gpu?.shaderErrors>0)&&!report.final.gpu?.contextLost;
