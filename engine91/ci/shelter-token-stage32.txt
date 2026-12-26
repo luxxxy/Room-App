@@ -1,0 +1,1 @@
+stage32 exact 928580d54c6066678319bab4d93999cfd76cac43777c3eb2a5e6010dead7fc02; actual sheltered wardrobe wall and exposed same-wall points ray-selected; independent sources and uniform/approximation contribution. Diagnostic JSON only; no release.
