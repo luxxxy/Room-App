@@ -1,0 +1,56 @@
+name: Post-stage78 exact shadow optimization paired
+on:
+  push:
+    branches: [qa/radiance-next-shadow140]
+    paths: [.github/workflows/shadow140.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/qa/radiance-next-shadow140'
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rehydrate and guard exact candidates
+        run: |
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0
+          bash engine91/ci/prepare_qa.sh
+          echo '388ad62e10602f3a628639574e6a83d4d03f676815a0b27a56aa6e27d0437220  .room91qa/candidate/room.html' | sha256sum -c
+          mkdir -p .room91qa/shadow-candidate .room91qa/shadow-opt
+          python engine91/ci/patch_shadow138.py .room91qa/candidate/room.html .room91qa/shadow-candidate/room.html
+          echo '5dd523f69f065aa0954ff319316d59432aedaf285624e1af2eb8f81b4bc6d915  .room91qa/shadow-candidate/room.html' | sha256sum -c
+          python engine91/ci/opt_shadow140.py .room91qa/shadow-candidate/room.html .room91qa/shadow-opt/room.html
+          echo '62212b0df5b75c6e876e96703d9d5d409da5a6f07642e4df8485aad94c5a5187  .room91qa/shadow-opt/room.html' | sha256sum -c
+      - uses: actions/download-artifact@v4
+        with:
+          name: room93-stage78-seed-quarantine-8e938a8d207fef31b3ebc3088384bf368d7eef5d
+          run-id: 52021598878
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: .room91qa/stage78-seed-download
+      - name: Verify exact delivered GI seed
+        run: |
+          mkdir -p .room91qa/stage78-seed
+          cp "$(find .room91qa/stage78-seed-download -type f -name gi-seed91.json -print -quit)" .room91qa/stage78-seed/gi-seed91.json
+          echo '889f40e47f40b760c193527ef142144c0471cd7f22b3dc43c1fd40a77b8b2d5e  .room91qa/stage78-seed/gi-seed91.json' | sha256sum -c
+      - name: Real paired warm shadow shader cost and pixel equality
+        run: |
+          pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+          python -u engine91/ci/shadow140_qa.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shadow140-numeric-${{ github.sha }}
+          path: .room91qa/shadow140-report.json
+          include-hidden-files: true
+          retention-days: 7
