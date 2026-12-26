@@ -1,0 +1,36 @@
+name: Exact combined local receiver irradiance numeric measurement
+on:
+  push:
+    branches: [qa/radiance-local-irradiance154]
+    paths: [engine91/ci/local-irradiance154-run.txt]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/qa/radiance-local-irradiance154'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rehydrate and guard exact combined occupancy-source QA
+        run: |
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0 playwright@1.62.1
+          bash engine91/ci/prepare_qa.sh
+          python engine91/ci/compose_occupancy_energy141.py .room91qa/candidate/room.html .room91qa/candidate/combined-qa.html --occupancy engine91/ci/patch_occupancy151.py --energy engine91/ci/patch_energy140.py --emitter engine91/ci/patch_emitter141.py
+          echo 'aee2cce2b08fd927b98bb5c9aafee2867e10349fb67e75d601021699201598c8  .room91qa/candidate/combined-qa.html' | sha256sum -c
+      - name: Measure real local indirect sky lamp TV sunlight clock irradiance
+        run: |
+          .room91qa/node_modules/.bin/playwright install --with-deps chromium
+          node engine91/ci/qa_local_irradiance154.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: local-irradiance154-numeric-${{ github.sha }}
+          path: .room91qa/local-irradiance154-report.json
+          include-hidden-files: true
+          retention-days: 7
