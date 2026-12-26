@@ -1,0 +1,1 @@
+V2 sparse exact-bin receiver survey; compare already verified stage78 baseline and held-out origin/corner geometry.
