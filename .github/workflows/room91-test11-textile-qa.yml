@@ -1,0 +1,46 @@
+name: TEST11 textile isolated renderer QA
+on:
+  push:
+    branches: [qa/test11-materials]
+    paths: [engine91/ci/test11-textile-run.txt]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  textile-qa:
+    if: github.ref == 'refs/heads/qa/test11-materials'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore exact stage59 and apply isolated textile patch
+        run: |
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0 playwright@1.62.1
+          .room91qa/node_modules/.bin/playwright install --with-deps chromium
+          bash engine91/ci/prepare_qa.sh
+          cp .room91qa/candidate/room.html .room91qa/textile-before.html
+          sha256sum .room91qa/textile-before.html
+          python3 engine91/ci/test11-textile-patch.py .room91qa/textile-before.html .room91qa/textile-after.html
+      - name: Actual same-light textile PBR renderer check
+        run: node engine91/ci/test11-textile-qa.mjs
+      - name: Encrypt private render evidence
+        if: always()
+        run: |
+          if [ -d .room91qa/visuals ]; then
+            tar -C .room91qa/visuals -czf - . | openssl cms -encrypt -aes-256-gcm -binary -outform DER -out .room91qa/test11-textile.cms -recip engine91/ci/test11-qa-public.crt -keyopt rsa_padding_mode:oaep -keyopt rsa_oaep_md:sha256
+            test -s .room91qa/test11-textile.cms
+          fi
+      - name: Retain authenticated encrypted images and numeric QA only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test11-textile-qa-${{ github.sha }}
+          path: |
+            .room91qa/test11-textile.cms
+            .room91qa/test11-textile-report.json
+          retention-days: 7
+          if-no-files-found: warn
