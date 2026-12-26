@@ -1,1 +1,1 @@
-Stage46 exact 38f8ec6c921531a48e405d1ff6fd6fa4aa23b42dc2f9e3fd501a9cc470e75104; verify retained AO and interactions after packed texture.
+Stage47 final 1bcfa4667ab6ba8df27fe57d2b9bfdabc9bff4c70f78f8be74e99ea23b1623b3. Actual interactions and stale cancellation after four independent fields packed.
