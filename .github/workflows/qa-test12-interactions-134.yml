@@ -1,7 +1,7 @@
 name: Room Engine TEST12 isolated interaction 134
 on:
   push:
-    branches: ['qa/test12-interactions-134-v3']
+    branches: ['qa/test12-interactions-134-v4']
     paths: ['.github/workflows/qa-test12-interactions-134.yml','engine91/qa-test12-interactions-134/**']
 permissions:
   contents: read
