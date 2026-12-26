@@ -1,0 +1,41 @@
+name: emitter141b actual numeric revised gate
+on:
+  push:
+    branches: [qa/emitter141b-stage78]
+    paths:
+      - ".github/workflows/emitter141b-numeric.yml"
+permissions:
+  contents: read
+jobs:
+  verify-source:
+    timeout-minutes: 50
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned Three and renderer
+        run: |
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-save three@0.160.0
+          pip install playwright pillow
+          playwright install --with-deps chromium
+      - name: Exact baseline and patch
+        run: |
+          bash engine91/ci/prepare_qa.sh
+          python engine91/ci/patch_energy140.py .room91qa/candidate/room.html .room91qa/candidate/energy140.html
+          python engine91/ci/patch_emitter141.py .room91qa/candidate/energy140.html .room91qa/candidate/emitter141.html
+          sha256sum .room91qa/candidate/*.html
+      - name: Actual numeric source and optical gate
+        run: python engine91/ci/emitter_gate141.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emitter141b-numeric-report
+          path: .room91qa/energy140-report.json
+          if-no-files-found: warn
+          retention-days: 3
