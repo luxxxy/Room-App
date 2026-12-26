@@ -10,6 +10,8 @@ const settings={scale:50,sun:512,lamp:256,mirrorSize:128,mirrorMSAA:0,volume:0,w
 const hook=`
 window.roomCI91={
  frame(){return mirrorFrame534;},
+ depthProfile(enable){if(enable){this.depthSaved={volume:gfx610.volume,volumeDepth:gfx610.volumeDepth,horizonAO:gfx610.horizonAO};Object.assign(gfx610,{volume:12,volumeDepth:true,horizonAO:false});}else if(this.depthSaved){Object.assign(gfx610,this.depthSaved);this.depthSaved=null;}gfxApply610();},
+ depthStatus(){return {frame:mirrorFrame534,depth:{...window.roomDepthPass89},cache:window.roomDepthCache99?.(),volumeVisible:volume365.visible,passes:window.roomRenderPasses894};},
  view(pos,target){camera.position.fromArray(pos);camera.lookAt(new T.Vector3(...target));yaw=camera.rotation.y;pitch=camera.rotation.x;},
  materialAudit(kind="floral"){
   // Actual scene/Three renderer, linear diagnostic target, no image export.
@@ -223,6 +225,15 @@ for(const version of versions){
    }catch(e){report.steadyFailure=clean(e.message);}
   }
   if(report.bakeCompleted){try{report.sourceAudit=await page.evaluate(()=>window.roomCI91.sourceAudit());}catch(e){report.sourceAudit={failure:clean(e.message)};}}
+  if(report.bakeCompleted&&version==='candidate'&&Number(candidateStage.replace('stage',''))>=19){
+   try{await page.evaluate(()=>{window.roomCI91.depthProfile(true);window.roomCI91.view([-.25,1.5,-1.0],[2.08,1.3,-1.75]);});
+    await page.waitForFunction(()=>window.roomCI91.depthStatus().depth.cached===true,null,{timeout:90000});const stationary=await page.evaluate(()=>window.roomCI91.depthStatus());
+    await page.evaluate(()=>window.roomCI91.view([-.35,1.5,-.88],[2.08,1.3,-1.75]));
+    await page.waitForFunction(f=>{const s=window.roomCI91.depthStatus();return s.frame>f&&s.depth.calls>0;},stationary.frame,{timeout:90000});const moved=await page.evaluate(()=>window.roomCI91.depthStatus());
+    await page.waitForFunction(f=>{const s=window.roomCI91.depthStatus();return s.frame>f&&s.depth.cached===true;},moved.frame,{timeout:90000});const settled=await page.evaluate(()=>window.roomCI91.depthStatus());
+    report.depthCacheAudit={stationary,moved,settled,ok:stationary.volumeVisible&&stationary.depth.cached&&stationary.depth.calls===0&&moved.depth.calls>0&&!moved.depth.cached&&settled.depth.cached&&settled.depth.calls===0&&settled.cache.hits>stationary.cache.hits};
+   }catch(e){report.depthCacheAudit={ok:false,failure:clean(e.message)};}finally{await page.evaluate(()=>window.roomCI91.depthProfile(false));}
+  }
   report.final=await page.evaluate(()=>window.roomCI91.status());
   if(version==='candidate'&&Number(candidateStage.replace('stage',''))>=5&&report.bakeCompleted){
    try{
@@ -250,7 +261,7 @@ for(const version of versions){
   if(version==='candidate'&&Number(candidateStage.replace('stage',''))>=5&&report.bakeCompleted)report.warmCachePass=!!report.warm?.status?.fastCache?.hit&&!report.warm?.status?.gpu?.contextLost&&report.warm?.status?.gpu?.shaderErrors===0;
  }catch(e){report.ok=false;report.failure=clean(e.message);try{report.errText=clean(await page.locator('#err').textContent({timeout:2000}));}catch{}}
  // Keep only non-sensitive diagnostics. Never upload screenshots or full scene.
- console.log(JSON.stringify({version,ok:report.ok,sourceAuditPass:report.sourceAuditPass,plainAuditPass:report.plainAuditPass,wholeSceneShadowPass:report.wholeSceneShadowPass,sourceFailure:report.sourceAudit?.failure,firstPaintMs:report.firstPaintMs,bakeCompleted:report.bakeCompleted,errors:errors.slice(0,12),shaderErrors:report.final?.gpu?.shaderErrors,roomMeshes:report.initial?.mesh,rackCasters:report.initial?.rackCasters,viewPerf:report.views.map(v=>[v.name,v.status.perf?.fps])}));
+ console.log(JSON.stringify({version,ok:report.ok,sourceAuditPass:report.sourceAuditPass,plainAuditPass:report.plainAuditPass,wholeSceneShadowPass:report.wholeSceneShadowPass,depthCachePass:report.depthCacheAudit?.ok,sourceFailure:report.sourceAudit?.failure,firstPaintMs:report.firstPaintMs,bakeCompleted:report.bakeCompleted,errors:errors.slice(0,12),shaderErrors:report.final?.gpu?.shaderErrors,roomMeshes:report.initial?.mesh,rackCasters:report.initial?.rackCasters,viewPerf:report.views.map(v=>[v.name,v.status.perf?.fps])}));
  results.push(report);await context.close();
 }
 let mobilePost=null;
@@ -264,4 +275,4 @@ if(Number(candidateStage.replace('stage',''))>=17){
 }
 await browser.close();await new Promise(r=>server.close(r));
 await fs.writeFile(path.join(root,'report.json'),JSON.stringify({candidateStage,baselineStage:Number(candidateStage.replace('stage',''))>=13?'stage12':'9.0',versions,mobilePost,scope:'Desktop Chromium software Vulkan/SwiftShader; reduced fixed QA settings, not physical Android FPS',results},null,2));
-if((Number(candidateStage.replace("stage",""))>=17&&mobilePost?.ok!==true)||results.some(r=>!r.ok||!r.bakeCompleted||(r.version==="candidate"&&Number(candidateStage.replace("stage",""))>=14&&(!r.sourceAuditPass||!r.plainAuditPass||(Number(candidateStage.replace("stage",""))>=16&&(!r.wholeSceneShadowPass||r.final?.pointKernel!==true)))))||(Number(candidateStage.replace("stage",""))>=5&&results.find(r=>r.version==="candidate")?.warmCachePass!==true))process.exitCode=1;
+if((Number(candidateStage.replace("stage",""))>=17&&mobilePost?.ok!==true)||results.some(r=>!r.ok||!r.bakeCompleted||(r.version==="candidate"&&Number(candidateStage.replace("stage",""))>=14&&(!r.sourceAuditPass||!r.plainAuditPass||(Number(candidateStage.replace("stage",""))>=16&&(!r.wholeSceneShadowPass||r.final?.pointKernel!==true))||(Number(candidateStage.replace("stage",""))>=19&&r.depthCacheAudit?.ok!==true))))||(Number(candidateStage.replace("stage",""))>=5&&results.find(r=>r.version==="candidate")?.warmCachePass!==true))process.exitCode=1;
