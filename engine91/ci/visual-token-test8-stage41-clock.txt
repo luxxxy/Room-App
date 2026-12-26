@@ -1,0 +1,1 @@
+Stage41 exact e40ccfe899145b2dcfc712f2cb6a8ef6ccdfcfe2653881881bbb456072338dfd. Real dresser test clock-only indirect pixel response, furniture geometry and textured visual modes.
