@@ -1,0 +1,73 @@
+name: TEST13 actual Codex selective shadows and reflection cache QA
+on:
+  push:
+    branches: [qa/test13-shadow-reflection]
+    paths:
+      - '.github/workflows/test13-shadow-reflection.yml'
+      - 'engine91/ci/test13-shadow-reflection/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  actual:
+    if: github.ref == 'refs/heads/qa/test13-shadow-reflection'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        qa: [shadow, reflection]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned renderer and Chromium
+        run: |
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0
+          pip install playwright==1.62.0 pillow
+          python -m playwright install --with-deps chromium
+      - name: Reconstruct exact stage74 and guarded Codex candidates
+        run: |
+          bash engine91/ci/prepare_qa.sh
+          echo '3088ea3a5024995482a443291a63a9bfc11d703f47833a684f316bc8453d2e1a  .room91qa/candidate/room.html' | sha256sum -c
+          python engine91/ci/test13-shadow-reflection/patch.py .room91qa/candidate/room.html .room91qa/codex-candidates
+          echo 'ab23ac47d155faaaf7d9800513c158473c30501a6d3a1987fe14290f8b9f6f1a  .room91qa/codex-candidates/stage77/room.html' | sha256sum -c
+          echo 'b8c1bf243e7853a115716291936fdf665e80d585d5e23833400066c385308f26  .room91qa/codex-candidates/stage78/room.html' | sha256sum -c
+          python engine91/ci/test13-shadow-reflection/patch_stage78_ceiling_guard.py .room91qa/codex-candidates/stage78/room.html .room91qa/codex-candidates/stage78-ceiling-guard.html
+          echo '4dea0c2190131501c01c0c591911a8af41dde3054c7481943a81d0013e1a8f6c  .room91qa/codex-candidates/stage78-ceiling-guard.html' | sha256sum -c
+      - name: Retrieve exact compatible stage74 seed
+        uses: actions/download-artifact@v4
+        with:
+          name: room91-seed-quarantine-d81e0c573a2882856022d17a330f0491fb61a91b
+          run-id: 52001506344
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: .room91qa/exact-seed
+      - name: Real fixed-pose shadow or probe cache actual QA
+        env:
+          QA_MODE: ${{ matrix.qa }}
+        run: python -u engine91/ci/test13-shadow-reflection/actual_shadow_reflection_qa.py
+      - name: Encrypt actual comparison frames
+        if: always()
+        env:
+          QA_MODE: ${{ matrix.qa }}
+        run: |
+          set -o pipefail
+          if test -d ".room91qa/codex-${QA_MODE}-visuals"; then
+            tar -C ".room91qa/codex-${QA_MODE}-visuals" -czf - . | openssl cms -encrypt -aes-256-gcm -binary -outform DER -out ".room91qa/codex-${QA_MODE}-visuals.cms" -recip engine91/ci/test13-shadow-reflection/qa-public.crt -keyopt rsa_padding_mode:oaep -keyopt rsa_oaep_md:sha256
+          fi
+      - name: Retain numeric report and encrypted comparison
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test13-codex-${{ matrix.qa }}-${{ github.sha }}
+          path: |
+            .room91qa/codex-${{ matrix.qa }}-report.json
+            .room91qa/codex-${{ matrix.qa }}-visuals.cms
+          include-hidden-files: true
+          retention-days: 7
