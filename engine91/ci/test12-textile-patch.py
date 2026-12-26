@@ -81,7 +81,7 @@ function applyRemainingTextiles133(){
   if(p.env!==null){roomMaterials278.set(m,p.env);m.envMapIntensity=p.env*(envLevel278>=0?envLevel278:1);}
   // Preserve actual existing bump map, but prevent oversized duplicate relief.
   // Tulle fast mode still removes/restores the same original map.
-  if(m.bumpMap){const scale=Math.min(Math.abs(m.bumpScale),m===curtain?.00012:.00025);gfxReliefBase610.set(m,scale);m.bumpScale=scale*gfx610.relief/100;}
+  if(m.bumpMap){const scale=Math.min(Math.abs(gfxReliefBase610.get(m)??m.bumpScale),m===curtain?.00012:.00025);gfxReliefBase610.set(m,scale);m.bumpScale=scale*gfx610.relief/100;}
   if(p.amp>0){
    const old=m.onBeforeCompile,key=m.customProgramCacheKey(),q=textileMaterials132.quality;
    const ctrl=new T.Vector4(p.amp,p.rou,p.alb,p.style),uvScale=new T.Vector2(p.u/(p.style===5?Math.abs(m.alphaMap?.repeat.x??1)||1:1),p.v/(p.style===5?Math.abs(m.alphaMap?.repeat.y??1)||1:1));
