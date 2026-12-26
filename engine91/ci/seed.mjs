@@ -33,7 +33,8 @@ async function setup(seed){
  await page.waitForFunction(()=>window.roomGI870?.daylightValid&&window.roomGI870?.artificialValid&&window.roomLightingProgress800?.stage==='ready',null,{timeout:600000});
  if(!seed)await page.waitForFunction(()=>window.roomGICompletePersist91?.ok===true,null,{timeout:90000});
  await page.waitForFunction(()=>window.roomContact108?.().valid&&window.roomContact108?.().strength>0&&window.roomContact108?.().shelterReady===1,null,{timeout:90000});
- const state=await page.evaluate(()=>({build:window.roomEngineBuild,gpu:window.roomGPUHealth42?.(),gi:window.roomLightingProgress800,cache:window.roomGIFast91,seed:window.roomGISeed104,persist:window.roomGICompletePersist91,pass:window.roomRenderPasses894,audit:window.roomGIAudit34?.(),contact:window.roomContact108?.()}));
+ await page.waitForFunction(()=>{const d=window.roomDynamicSources44?.();return d&&d.clock?.patches>0&&d.clock.receivers.some(r=>r.nonzero>0)&&d.ddgi&&d.motion&&(!d.solarSupported||d.solarWorker)&&!d.solarError;},null,{timeout:240000});
+ const state=await page.evaluate(()=>({build:window.roomEngineBuild,gpu:window.roomGPUHealth42?.(),gi:window.roomLightingProgress800,cache:window.roomGIFast91,seed:window.roomGISeed104,persist:window.roomGICompletePersist91,pass:window.roomRenderPasses894,audit:window.roomGIAudit34?.(),contact:window.roomContact108?.(),dynamic:window.roomDynamicSources44?.()}));
  if(errors.length||state.gpu?.shaderErrors!==0||state.gpu?.contextLost)throw Error('GPU/JS: '+JSON.stringify({errors,gpu:state.gpu}));
  return {context,page,state,elapsedMs:Math.round(performance.now()-started)};
 }
@@ -50,7 +51,7 @@ try{
  const seedBytes=Buffer.from(JSON.stringify(entry),'utf8');
  await cold.context.close();
  const warm=await setup(entry);report.seed={elapsedMs:warm.elapsedMs,...warm.state,bytes:seedBytes.length,sha256:sha(seedBytes)};
- if(!warm.state.seed?.hit||warm.state.seed.fingerprint!==fingerprint||!warm.state.cache?.hit||!warm.state.cache?.geometrySkipped||warm.state.cache.fingerprint!==fingerprint||!warm.state.gi?.cacheHit||warm.state.contact?.shelterReady!==1)throw Error('Fresh-context seed did not match exactly');
+ if(!warm.state.seed?.hit||warm.state.seed.fingerprint!==fingerprint||!warm.state.cache?.hit||!warm.state.cache?.geometrySkipped||warm.state.cache.fingerprint!==fingerprint||!warm.state.gi?.cacheHit||warm.state.contact?.shelterReady!==1||!warm.state.dynamic?.clock?.patches||!warm.state.dynamic?.ddgi||!warm.state.dynamic?.motion||!warm.state.dynamic?.solarWorker)throw Error('Fresh-context seed did not match exactly');
  await warm.context.close();
  await fs.writeFile(path.join(qa,'gi-seed91.json'),seedBytes);report.ok=true;
  console.log(JSON.stringify({ok:true,coldBakeMs:cold.state.gi.elapsedMs,seedRestoreMs:warm.state.cache.elapsedMs,fingerprint,seedBytes:seedBytes.length,sha256:sha(seedBytes),sceneSha256:report.sceneSha256}));
