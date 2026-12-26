@@ -1,0 +1,42 @@
+name: TEST12 exact stage74 focused browser persisted warm cache
+on:
+  push:
+    branches: [qa/test12-stage74-cache]
+    paths:
+      - '.github/workflows/test12-stage74-focused-warm.yml'
+      - 'engine91/ci/test12-stage74-focused-warm.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  focused:
+    if: github.ref == 'refs/heads/qa/test12-stage74-cache'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned browser renderer
+        run: |
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0
+          pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Reconstruct and verify exact stage74
+        run: |
+          bash engine91/ci/prepare_qa.sh
+          echo '3088ea3a5024995482a443291a63a9bfc11d703f47833a684f316bc8453d2e1a  .room91qa/candidate/room.html' | sha256sum -c
+      - name: Actual focused cold persist and same-origin warm reload
+        run: python -u engine91/ci/test12-stage74-focused-warm.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test12-stage74-focused-warm-${{ github.sha }}
+          path: .room91qa/stage74-focused-warm-cache.json
+          include-hidden-files: true
+          retention-days: 7
