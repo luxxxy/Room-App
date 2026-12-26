@@ -1,0 +1,1 @@
+Run exact stage77 wardrobe candidate numeric-only mobile touch and rendering QA.
