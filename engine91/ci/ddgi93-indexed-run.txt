@@ -1,0 +1,1 @@
+stage78 exact world vs indexed local meshes/TLAS, real door matrix refit, actual texture; numeric only; no release
