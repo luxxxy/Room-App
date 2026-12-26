@@ -1,2 +1,1 @@
-Isolated TEST5 exact stage28 02a449126bd69ae58521f9b9fd38827ee43408469b595702a1cab9158973956c; stage28 browser QA passed physical world contact and all prior lighting gates. Verify clean Android install and exact shipped GI worldContact=true. No production/update channel.
-2026-12-26T09:04Z
+Isolated TEST6 exact stage32 928580d54c6066678319bab4d93999cfd76cac43777c3eb2a5e6010dead7fc02; actual geometry and collision tests passed; run Android exact seed and smoke independently while browser/interaction checks finish. No production release or unverified delivery.
