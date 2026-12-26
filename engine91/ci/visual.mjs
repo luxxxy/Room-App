@@ -32,7 +32,7 @@ window.roomLocalDoor114=(()=>{
  let prior=null,region=null,start=0,priorDay=null,priorLamp=null,priorTV=null;const state=()=>window.roomContact108();
  function open(){const f=furniture34.find(f=>f.label==='Шкаф'&&!f.slide);prior=contactData108.slice();priorDay=atlas313.slice();priorLamp=lampData374.slice();priorTV=tvData376.slice();start=performance.now();f.target=1;f.g.rotation.y=f.angle;scene.updateMatrixWorld(true);updateContact108();region=state().dirtyRegion;return {state:state(),region,angle:f.g.rotation.y};}
  function settled(){
-  const sp=contactSpec108,n=sp.nx*sp.ny*sp.nz,st=state(),surface=st.key?.includes('|surface124|');
+  const sp=contactSpec108,n=sp.nx*sp.ny*sp.nz,st=state(),surface=st.key?.includes('|surface126|');
   const insideRegion=q=>q.every((v,k)=>v>=region.lo[k]&&v<=region.hi[k]);
   let changedOutsideRGB=0,changedInsideRGB=0,inside=0,legacyOutside=0,legacyInside=0,legacyOutsideAlpha=0;
   let boundaryTotal=0,boundaryInside=0,boundaryChangedInside=0,boundaryChangedOutside=0,unusedAlphaChanged=0;
@@ -40,13 +40,15 @@ window.roomLocalDoor114=(()=>{
   // world coordinate. Class independently using the exact producer layout.
   const alphaClass=surface?new Uint8Array(contactData108.length/4):null;
   if(surface){
-   if(sp.nx!==51||sp.ny!==28||sp.nz!==61)throw Error('Unexpected surface124 contact atlas dimensions');
+   if(sp.nx!==51||sp.ny!==28||sp.nz!==61)throw Error('Unexpected surface126 contact atlas dimensions');
    const faces=[
     {row:0,w:51,h:61,point:(u,v)=>[-2.44+4.88*u,2.642,-2.79+5.58*v]},
     {row:61,w:28,h:61,point:(u,v)=>[2.442,.008+2.634*u,-2.79+5.58*v]},
     {row:122,w:28,h:61,point:(u,v)=>[-2.442,.008+2.634*u,-2.79+5.58*v]},
     {row:183,w:51,h:28,point:(u,v)=>[-2.44+4.88*u,.008+2.634*v,2.792]},
-    {row:211,w:51,h:28,point:(u,v)=>[-2.44+4.88*u,.008+2.634*v,-2.792]}
+    {row:211,w:51,h:28,point:(u,v)=>[-2.44+4.88*u,.008+2.634*v,-2.792]},
+    {row:239,w:51,h:61,point:(u,v)=>[-2.44+4.88*u,.0005,-2.79+5.58*v]},
+    {row:300,w:51,h:61,point:(u,v)=>[-2.325+4.65*u,.0190,-2.60+5.20*v]}
    ];
    for(const f of faces)for(let y=0;y<f.h;y++)for(let x=0;x<f.w;x++){
     const physical=f.point(x/(f.w-1),y/(f.h-1)),allowed=insideRegion(physical);
@@ -72,8 +74,8 @@ window.roomLocalDoor114=(()=>{
   const changedOutside=changedOutsideRGB+boundaryChangedOutside+unusedAlphaChanged,
    changedInside=changedInsideRGB+boundaryChangedInside,stats=st.stats,local=window.roomContactLocal114,
    volumeCountsOK=local?.updated===inside&&stats?.updated===inside&&stats?.partial===true,
-   boundaryCountsOK=!surface||(boundaryTotal===9383&&boundaryInside<boundaryTotal&&stats?.boundaryTotal123===boundaryTotal&&stats?.boundaryUpdated123===boundaryInside&&stats?.boundaryRays123===boundaryInside*(stats?.boundaryDirections123+1)),
-   schemaOK=!surface||(prior[prior.length-1]===124&&contactData108[contactData108.length-1]===124),
+   boundaryCountsOK=!surface||(boundaryTotal===15605&&boundaryInside<boundaryTotal&&stats?.boundaryTotal123===boundaryTotal&&stats?.boundaryUpdated123===boundaryInside&&stats?.boundaryRays123===boundaryInside*(stats?.boundaryDirections123+1)),
+   schemaOK=!surface||(prior[prior.length-1]===126&&contactData108[contactData108.length-1]===126),
    ok=changedOutside===0&&changedInsideRGB>0&&(!surface||boundaryChangedInside>0)&&inside<n&&st.valid&&volumeCountsOK&&boundaryCountsOK&&schemaOK;
   return {changedOutside,changedInside,changedOutsideRGB,changedInsideRGB,boundaryChangedInside,boundaryChangedOutside,unusedAlphaChanged,boundaryInside,boundaryTotal,inside,n,legacyOutside,legacyInside,legacyOutsideAlpha,legacyOutsideRGB:changedOutsideRGB,volumeCountsOK,boundaryCountsOK,schemaOK,local,stage:window.roomLightingProgress800?.stage,timeFromOpen:performance.now()-start,state:st,ok};
  }
