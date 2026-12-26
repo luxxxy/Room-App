@@ -1,0 +1,1 @@
+stage78 exact baseline vs compact dependency reuse, real closed/open door; numeric only
