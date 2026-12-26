@@ -1,0 +1,1 @@
+stage78 exact baseline vs 4-slice cohort and visibility-aware exact filter; corrected coverage; numeric only
