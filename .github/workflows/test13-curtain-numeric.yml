@@ -1,0 +1,48 @@
+name: TEST13 curtain daylight actual numeric transport
+on:
+  push:
+    branches: [qa/test13-curtain-transport]
+    paths: [engine91/ci/test13-curtain-run.txt]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.ref == 'refs/heads/qa/test13-curtain-transport'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [before, after]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rehydrate and guard exact source
+        run: |
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0
+          bash engine91/ci/prepare_qa.sh
+          echo '259e866eccebf7bb3a13f80f77a565a3b6e97dccfc1c6e86710cb89f4c0ff5e7  .room91qa/candidate/room.html' | sha256sum -c
+          mkdir -p .room91qa/curtain
+          python engine91/ci/test13-curtain-patch.py .room91qa/candidate/room.html .room91qa/curtain/room.html
+          echo 'd1564b42d17d0a685db2ba58d2eb161ae9763d28719d54c70110b11dd3dd976a  .room91qa/curtain/room.html' | sha256sum -c
+      - name: Real paired curtain changes, daylight GI and lamp
+        env:
+          QA_VARIANT: ${{ matrix.variant }}
+        run: |
+          pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+          python -u engine91/ci/test13-curtain-qa.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test13-curtain-${{ matrix.variant }}-${{ github.sha }}
+          path: .room91qa/curtain-report.json
+          include-hidden-files: true
+          retention-days: 7
