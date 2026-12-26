@@ -1,0 +1,57 @@
+name: TEST13 sofa and pillow reference-only visual QA
+on:
+  push:
+    branches: [qa/test13-sofa-bed]
+    paths: [engine91/ci/test13-reference-run.txt]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.ref == 'refs/heads/qa/test13-sofa-bed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [before, after]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rehydrate exact baseline and guarded isolated candidate
+        run: |
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0
+          bash engine91/ci/prepare_qa.sh
+          echo '3088ea3a5024995482a443291a63a9bfc11d703f47833a684f316bc8453d2e1a  .room91qa/candidate/room.html' | sha256sum -c
+          mkdir -p .room91qa/reference
+          python engine91/ci/test13-reference-patch.py .room91qa/candidate/room.html .room91qa/reference/room.html
+          echo '8382ca4ddb5759b22be614dc9c855065193170ebca6a1aaf16bc1510d833dd3d  .room91qa/reference/room.html' | sha256sum -c
+      - name: Actual matching day and lamp renders
+        env:
+          QA_VARIANT: ${{ matrix.variant }}
+        run: |
+          pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+          python -u engine91/ci/test13-reference-qa.py
+      - name: Encrypt actual private scene frames
+        if: always()
+        run: |
+          set -o pipefail
+          if test -d .room91qa/visuals; then
+            tar -C .room91qa/visuals -czf - . | openssl cms -encrypt -aes-256-gcm -binary -outform DER -out .room91qa/reference-visuals.cms -recip engine91/ci/test13-reference-public.crt -keyopt rsa_padding_mode:oaep -keyopt rsa_oaep_md:sha256
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test13-reference-${{ matrix.variant }}-${{ github.sha }}
+          path: |
+            .room91qa/reference-visuals.cms
+            .room91qa/reference-report.json
+          include-hidden-files: true
+          retention-days: 7
