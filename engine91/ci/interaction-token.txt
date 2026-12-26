@@ -1,2 +1,1 @@
-stage28 verified source 02a449126bd69ae58521f9b9fd38827ee43408469b595702a1cab9158973956c; actual camera invariance with world contact active, neutral stale contact on real curtain movement, previous action/UI controls
-2026-12-26T09:04Z
+stage29 candidate 5a45d9cf61826c0a1ac56ddf668d378e163f0b484c9c688c290ccc85260940b2; actual mobile controls, real door motion, lighting, room contact camera invariance and geometry invalidation.
