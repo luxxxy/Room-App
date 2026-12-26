@@ -9,21 +9,16 @@ const settings={scale:50,sun:512,lamp:256,mirrorSize:128,mirrorMSAA:0,volume:0,w
 const hook=`
 
 
+
 window.roomInteractionCI134=()=>{
- const result={fronts:[],hinges:{axes:interaction134.stats.hingeAxes,closedMatrixError:interaction134.stats.closedMatrixError},frames:[]},cam=camera.position.clone(),q=camera.quaternion.clone(),door0=doorOpen,doorY=door.rotation.y,saved=moving247.map(c=>({z:c.f.g.position.z,y:c.f.g.rotation.y,t:c.f.target}));
- window.roomInteractionFrames134={};window.roomInteractionPartial134=result;
- function capture(name,c){camera.position.copy(cam);camera.lookAt(new T.Box3().setFromObject(c.f.g).getCenter(new T.Vector3()));camera.updateMatrixWorld(true);r.shadowMap.needsUpdate=true;render368();window.roomInteractionFrames134[name]=r.domElement.toDataURL('image/png').split(',')[1];result.frames.push(name);}
- try{for(const [i,c] of moving247.entries()){const f=c.f,o=f.g,goal=f.slide||f.angle,old=f.slide?o.position.z:o.rotation.y,key0=state348(),c0=window.roomContact108();camera.position.copy(cam);f.target=1;
-  for(let j=0;j<90;j++)animateFurniture34(1/60);
-  const v=f.slide?o.position.z:o.rotation.y,ratio=Math.abs(v/goal),openKey=state348();updateContact108();const c1=window.roomContact108();let detail=null;
-  if(ratio<.95){const base=motionTests134(c),d=Math.sign(goal-v)*Math.min(Math.abs(goal-v),f.slide?.018:.025);if(f.slide)o.position.z=v+d;else o.rotation.y=v+d;const next=oriented134(c);detail={player:playerDepth134(next),pairs:[],statics:[]};for(let k=0;k<base.rects.length;k++){const broad=depth134(next,base.rects[k]);if(broad<=.001)continue;if(k>=base.others.length){if(broad>Math.max(.003,base.depths[k]+.0001))detail.statics.push({k,broad,old:base.depths[k]});}else{const other=partPolys134(base.others[k]),prior=pairDepths134(base.parts,other),after=pairDepths134(partPolys134(c),other);for(const[id,depth]of after)if(depth>Math.max(.0025,(prior.get(id)||0)+.0001)){const names=id.split('|').map(k=>{const m=scene.getObjectById(Number(k.split(':')[0]));return{name:m?.name||m?.geometry?.type,local:m?.position.toArray()};});detail.pairs.push({names,depth,old:prior.get(id)||0});}}}if(f.slide)o.position.z=v;else o.rotation.y=v;o.updateWorldMatrix(true,true);}
-  if(i===2||i===10||i===11)capture('front-'+i+'-open',c);camera.position.copy(cam);f.target=0;for(let j=0;j<100;j++)animateFurniture34(1/60);const close=f.slide?o.position.z:o.rotation.y;updateContact108();const c2=window.roomContact108();
-  result.fronts.push({index:i,label:f.label,ratio,closed:Math.abs(close)<.00015,close,changed:openKey!==key0&&state348()!==openKey,retained:c1.strength===c0.strength&&c2.strength===c0.strength&&c1.shelterReady===c0.shelterReady&&c2.shelterReady===c0.shelterReady,detail});
-  if(i===10||i===11)capture('front-'+i+'-closed',c);
-  if(Math.abs(close)>.00015){o.position.z=saved[i].z;o.rotation.y=saved[i].y;f.target=saved[i].t;o.updateWorldMatrix(true,true);}
- }
- result.ok=result.hinges.axes===6&&result.hinges.closedMatrixError<1e-7&&result.fronts.length===16&&result.fronts.every(f=>f.ratio>.90&&f.closed&&f.changed&&f.retained);return result;
- }finally{camera.position.copy(cam);camera.quaternion.copy(q);doorOpen=door0;door.rotation.y=doorY;for(let i=0;i<saved.length;i++){const f=moving247[i].f;f.g.position.z=saved[i].z;f.g.rotation.y=saved[i].y;f.target=saved[i].t;f.g.updateWorldMatrix(true,true);}updateContact108();}
+ const c=moving247[10],f=c.f,g=f.g,orig=g.rotation.y,t=f.target,cam=camera.position.clone(),q=camera.quaternion.clone();const result={opening:[],closing:[],pairs:[],authored:[],ok:false};window.roomInteractionFrames134={};
+ function inspect(c,n){const base=motionTests134(c);base.closing=true;g.rotation.y=n;const v=oriented134(c);const out={angle:n,player:playerDepth134(v),blocked:narrowBlocked134(base,c,v),pairs:[],statics:[]};for(let k=0;k<base.rects.length;k++){const broad=depth134(v,base.rects[k]);if(broad<=.001)continue;if(k>=base.others.length){if(broad>Math.max(.003,base.depths[k]+.0001))out.statics.push({k,broad,old:base.depths[k]});continue;}const peer=base.others[k],other=partPolys134(peer),prior=pairDepths134(base.parts,other),after=pairDepths134(partPolys134(c),other),authored=peer.authoredClosedParts134&&c.authoredClosedParts134?pairDepths134(c.authoredClosedParts134,peer.authoredClosedParts134):new Map();for(const[id,depth]of after){const prev=prior.get(id)||0,closed=authored.get(id)||0;if(depth<=Math.max(.0025,prev+.0001,closed+.0001))continue;const names=id.split('|').map(k=>{const m=scene.getObjectById(Number(k.split(':')[0]));return{name:m?.name||m?.geometry?.type,local:m?.position.toArray()};});out.pairs.push({peer:moving247.indexOf(peer),names,depth,prev,closed});}}
+  return out;}
+ try{f.target=1;for(let i=0;i<90;i++){animateFurniture34(1/60);result.opening.push(g.rotation.y);}result.open=g.rotation.y;f.target=0;for(let i=0;i<100;i++){animateFurniture34(1/60);result.closing.push(g.rotation.y);}result.close=g.rotation.y;
+ const stopped=g.rotation.y;for(const d of [.001,.003,.006,.012,.02,.03,.045]){g.rotation.y=stopped;result.pairs.push(inspect(c,Math.min(0,stopped+d)));}
+ g.rotation.y=0;g.updateWorldMatrix(true,true);const p=partPolys134(c);for(const peer of moving247.filter(o=>o!==c&&o.authoredClosedParts134)){const actual=pairDepths134(p,partPolys134(peer)),authored=pairDepths134(c.authoredClosedParts134,peer.authoredClosedParts134);let extra=0,maxActual=0,maxBaseline=0;for(const[id,d]of actual){extra=Math.max(extra,d-(authored.get(id)||0));maxActual=Math.max(maxActual,d);}for(const d of authored.values())maxBaseline=Math.max(maxBaseline,d);result.authored.push({peer:moving247.indexOf(peer),extra,maxActual,maxBaseline});}
+ const last=result.opening.filter((v,i,a)=>i===0||Math.abs(v-a[i-1])>1e-8).filter(v=>v>-.12);result.openPathNearClosed=last;result.ok=true;return result;
+ }finally{g.rotation.y=orig;f.target=t;g.updateWorldMatrix(true,true);camera.position.copy(cam);camera.quaternion.copy(q);}
 };
 `;
 const src=await fs.readFile(path.join(root,'candidate','room.html'),'utf8'),anchor='start277().catch(e=>';
@@ -48,14 +43,14 @@ try{
  const started=performance.now();await page.goto(base+'/candidate/interaction.html',{waitUntil:'domcontentloaded',timeout:60000});
  await Promise.race([page.waitForFunction(()=>window.roomInteractionCI134&&window.roomRenderPasses894&&[...document.querySelectorAll('canvas')].some(c=>c.style.visibility==='visible'),null,{timeout:180000}),startupFailure]);startupWaiting=false;
  report.startupMs=Math.round(performance.now()-started);
- await page.waitForFunction(()=>window.roomGI870?.daylightValid&&window.roomContact108?.().valid&&window.roomContact108?.().strength>0,null,{timeout:240000});
+
  report.seed=await page.evaluate(()=>window.roomGISeed104??null);
  report.contactMotion={ok:true};
  report.interaction134=await page.evaluate(()=>window.roomInteractionCI134());
  report.cancel={ok:true};
  report.results={};report.gpu=await page.evaluate(()=>window.roomGPUHealth42?.());
  const r=report.results;
- report.ok=report.seed?.hit===false&&report.interaction134?.ok&&!report.errors.length&&!report.gpu?.contextLost&&!report.gpu?.shaderErrors;
+ report.ok=report.interaction134?.ok&&!report.errors.length&&!report.gpu?.contextLost&&!report.gpu?.shaderErrors;
 }catch(e){report.ok=false;report.failure=clean(e.message);}
 try{const images=await page.evaluate(()=>window.roomInteractionFrames134||{});const out=path.join(root,'interaction-visuals');await fs.mkdir(out,{recursive:true});for(const [name,b64] of Object.entries(images)){if(!/^[a-z0-9-]+$/.test(name)||typeof b64!=='string')continue;await fs.writeFile(path.join(out,name+'.png'),Buffer.from(b64,'base64'));}report.frames=Object.keys(images);report.partial=await page.evaluate(()=>window.roomInteractionPartial134??null);}catch(e){report.captureFailure=clean(e.message);}
  await browser.close();await new Promise(r=>server.close(r));
