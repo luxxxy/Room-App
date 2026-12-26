@@ -1,2 +1,3 @@
 exact_commit=3a1095eeb9b15699cc43759106926bbdee5bb665
 exact_source_sha=23fceeb11db6fab7c4ffe793130f4921cd15e5b23f4ed824edc62319f2cfdc52
+diagnostic=amber-close
