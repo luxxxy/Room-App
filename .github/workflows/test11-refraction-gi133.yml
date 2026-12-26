@@ -1,0 +1,53 @@
+name: TEST11 optional transmission actual GI classifier QA
+on:
+  push:
+    branches: [qa/test11-materials]
+    paths:
+      - '.github/workflows/test11-refraction-gi133.yml'
+      - 'engine91/ci/test11-refraction-gi133.py'
+      - 'engine91/ci/test11-refraction-classify-qa.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  classify:
+    if: github.ref == 'refs/heads/qa/test11-materials'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout exact stage64 separately
+        uses: actions/checkout@v4
+        with:
+          ref: a62ac96d5f07d3d65125439dab616387e14e3abf
+          path: final-source
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned renderer and Chromium
+        working-directory: final-source
+        run: |
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0
+          pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Reconstruct original and isolated guarded patch
+        working-directory: final-source
+        run: |
+          bash engine91/ci/prepare_qa.sh
+          mkdir -p .room91qa/classification
+          python ../engine91/ci/test11-refraction-gi133.py .room91qa/candidate/room.html .room91qa/classification/room.html
+      - name: Real checkbox and original/patched predicates on actual scene materials
+        working-directory: final-source
+        run: python -u ../engine91/ci/test11-refraction-classify-qa.py
+      - name: Retain numeric classifier diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test11-refraction-gi133-${{ github.sha }}
+          path: final-source/.room91qa/classification-report.json
+          include-hidden-files: true
+          retention-days: 7
