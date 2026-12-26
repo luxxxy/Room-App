@@ -1,0 +1,1 @@
+Stage38 diffuse return: actual matched wall shelter, source isolation, pan invariance, no direct-light regression.
