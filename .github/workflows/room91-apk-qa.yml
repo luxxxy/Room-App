@@ -33,7 +33,7 @@ jobs:
           npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0 playwright@1.62.1
           .room91qa/node_modules/.bin/playwright install --with-deps chromium
           bash engine91/ci/prepare_qa.sh
-          node engine91/ci/seed.mjs
+          ROOM91_STAGE74_PRIOR_SEED_PROOF=engine91/ci/stage74-seed-proof.json node engine91/ci/seed.mjs
           python3 engine91/apk/prepare_test_apk.py
       - name: Build signed debug test APK, not a release
         run: |
@@ -48,6 +48,16 @@ jobs:
           cp .room91qa/gi-seed-report.json .room91qa/test-apk/gi-seed-report.json
           cp "$APK" .room91qa/test-apk/Room-Engine-9.1-TEST-12.apk
           sha256sum .room91qa/test-apk/Room-Engine-9.1-TEST-12.apk
+      - name: Retain signed precheck APK and exact seed for Android-only retry (NOT tested or released)
+        uses: actions/upload-artifact@v4
+        with:
+          name: room91-precheck-apk-${{ github.sha }}
+          path: |
+            .room91qa/test-apk/Room-Engine-9.1-TEST-12.apk
+            .room91qa/test-apk/gi-seed-report.json
+            .room91qa/gi-seed91.json
+          if-no-files-found: error
+          retention-days: 7
       - name: Set up Android emulator
         run: |
           test -e /dev/kvm
