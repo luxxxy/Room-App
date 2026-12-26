@@ -8,6 +8,8 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.util.Log;
 import android.view.WindowInsets;
+import android.view.MotionEvent;
+import android.view.InputDevice;
 import android.view.WindowInsetsController;
 import android.webkit.*;
 import java.io.ByteArrayInputStream;
@@ -41,7 +43,8 @@ public class MainActivity extends Activity {
         }
         reducedSmoke=(getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE)!=0 && getIntent().getBooleanExtra("room91ReducedSmoke",false);
         mixedSmoke=(getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE)!=0 && getIntent().getBooleanExtra("room91MixedSmoke",false);
-        Log.i(TAG,"ROOM91_ACTIVITY_CREATED reduced="+reducedSmoke+" mixed="+mixedSmoke);
+        playerSmoke=(getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE)!=0 && getIntent().getBooleanExtra("room91PlayerSmoke",false);
+        Log.i(TAG,"ROOM91_ACTIVITY_CREATED reduced="+reducedSmoke+" mixed="+mixedSmoke+" player="+playerSmoke);
         web = new WebView(this);
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -110,7 +113,7 @@ public class MainActivity extends Activity {
         });
         setContentView(web); launch();
     }
-    private void launch(){firstReady=false;giReady=false;dynamicReady=false;mixedStarted=false;mixedReady=false;mixedFrame=0;checks=0;postGI=0;launchedAt=SystemClock.elapsedRealtime();handler.removeCallbacks(poll);web.loadUrl(LOCAL);handler.postDelayed(poll,1000);}
+    private void launch(){playerCancel();playerGeneration++;handler.removeCallbacks(playerPoll);playerStartedAt=0;playerDone=false;playerPhase=0;firstReady=false;giReady=false;dynamicReady=false;mixedStarted=false;mixedReady=false;mixedFrame=0;checks=0;postGI=0;launchedAt=SystemClock.elapsedRealtime();handler.removeCallbacks(poll);web.loadUrl(LOCAL);handler.postDelayed(poll,1000);}
     private final Runnable poll=new Runnable() {
         @Override public void run(){
             if(destroyed||web==null||checks++>850)return;
@@ -123,7 +126,7 @@ public class MainActivity extends Activity {
                         if(data.optInt("shaderErrors")>0||data.optBoolean("contextLost")||!data.optString("err").isEmpty())Log.e(TAG,"ROOM91_SMOKE_ERROR");
                         if(data.optBoolean("ready")&&!data.optBoolean("contextLost")&&data.optInt("shaderErrors")==0&&data.optString("err").isEmpty()&&!firstReady){firstReady=true;Log.i(TAG,"ROOM91_SMOKE_READY elapsedMs="+(SystemClock.elapsedRealtime()-launchedAt)+" reduced="+reducedSmoke);}
                         if("error".equals(data.optString("stage")))Log.e(TAG,"ROOM91_GI_ERROR");
-                        if(firstReady&&data.optBoolean("gi")&&data.optBoolean("contact")&&data.optBoolean("shelter")&&!giReady){giReady=true;Log.i(TAG,"ROOM91_GI_READY elapsedMs="+(SystemClock.elapsedRealtime()-launchedAt)+" bakeMs="+data.optLong("giMs")+" fullCache="+data.optBoolean("cache")+" shippedSeed="+data.optBoolean("seed")+" worldContact="+data.optBoolean("contact")+" shelter="+data.optBoolean("shelter"));}
+                        if(firstReady&&data.optBoolean("gi")&&data.optBoolean("contact")&&data.optBoolean("shelter")&&!giReady){giReady=true;startPlayerSmoke();Log.i(TAG,"ROOM91_GI_READY elapsedMs="+(SystemClock.elapsedRealtime()-launchedAt)+" bakeMs="+data.optLong("giMs")+" fullCache="+data.optBoolean("cache")+" shippedSeed="+data.optBoolean("seed")+" worldContact="+data.optBoolean("contact")+" shelter="+data.optBoolean("shelter"));}
                         if(!data.optString("solarError").isEmpty()||!data.optString("motionError").isEmpty())Log.e(TAG,"ROOM91_DYNAMIC_ERROR solar="+data.optString("solarError")+" motion="+data.optString("motionError"));
                         if(giReady&&data.optBoolean("clockBounce")&&data.optBoolean("ddgi")&&data.optBoolean("motion")&&(!data.optBoolean("motionSupported")||data.optBoolean("motionWorker"))&&(!data.optBoolean("solarSupported")||data.optBoolean("solarWorker"))&&!dynamicReady){dynamicReady=true;Log.i(TAG,"ROOM91_DYNAMIC_READY clock=true ddgi=true motion=true solarSupported="+data.optBoolean("solarSupported")+" solarWorker="+data.optBoolean("solarWorker")+" solarBytes="+data.optLong("solarBytes")+" motionSupported="+data.optBoolean("motionSupported")+" motionWorker="+data.optBoolean("motionWorker")+" motionBytes="+data.optLong("motionBytes"));}
                         if(mixedSmoke&&dynamicReady&&!mixedStarted){
@@ -144,6 +147,59 @@ public class MainActivity extends Activity {
             });
         }
     };
+    private static final String PLAYER_OBSERVER = "(function(){\n var p=window.roomPlayer132&&window.roomPlayer132(),audit=window.roomGICacheAudit64&&window.roomGICacheAudit64(),sources=window.roomDynamicSources44&&window.roomDynamicSources44(),g=window.roomGI870;\n if(!p||!audit||!sources)return JSON.stringify({ready:false});\n var buttons=Array.from(document.querySelectorAll('#playerControls132 button')),pad=document.querySelector('#pad'),W=innerWidth,H=innerHeight;\n function rect(o){if(!o||W<=0||H<=0)return null;var r=o.getBoundingClientRect(),x=r.left+r.width*.5,y=r.top+r.height*.5;return {x:x/W,y:y/H,moveY:(y-r.height*.30)/H,valid:r.width>0&&r.height>0&&x>0&&x<W&&y>0&&y<H&&getComputedStyle(o).visibility!=='hidden'&&o.contains(document.elementFromPoint(x,y))};}\n var layout=buttons.map(rect),j=rect(pad),visible=buttons.length===3&&layout.every(function(q){return q&&q.valid;})&&j&&j.valid;\n if(visible&&!window.roomAndroidPlayerSmoke132){\n  var st=window.roomAndroidPlayerSmoke132={jumpDown:0,crouchDown:0,sprintDown:0,joyDown:0,jumpAir:false,jumpLanded:false,crouchLow:false,crouchStand:false,sprintSeen:false,sprintStopped:false,sprintDistance:0,jumpMax:0,frames:0,lastFrame:-1,initialRuns:audit.runs,giInvalid:false,giRunsChanged:false};\n  document.addEventListener('pointerdown',function(e){if(!e.isTrusted||e.pointerType!=='touch')return;var b=e.target.closest&&e.target.closest('#playerControls132 button'),i=buttons.indexOf(b);if(i===0){st.sprintDown++;var q=window.roomPlayer132();st.sprintStartX=q.x;st.sprintStartZ=q.z;}else if(i===1)st.jumpDown++;else if(i===2)st.crouchDown++;else if(e.target.closest&&e.target.closest('#pad'))st.joyDown++;},true);\n  function sample(){var q=window.roomPlayer132(),z=window.roomDynamicSources44();if(!q||!z)return;var f=z.frame||0;if(f!==st.lastFrame){st.lastFrame=f;st.frames++;var a=window.roomGICacheAudit64(),gi=window.roomGI870;st.giInvalid=st.giInvalid||!(gi&&gi.daylightValid&&gi.artificialValid);st.giRunsChanged=st.giRunsChanged||a.runs!==st.initialRuns;if(st.jumpDown){if(!q.grounded){st.jumpAir=true;st.jumpMax=Math.max(st.jumpMax,q.feetY);}if(st.jumpAir&&q.grounded)st.jumpLanded=true;}if(st.crouchDown){if(q.stance==='crouch'&&q.height<1.12)st.crouchLow=true;if(st.crouchLow&&q.stance==='stand')st.crouchStand=true;}if(st.sprintDown&&st.joyDown){if(q.sprint&&q.speed>.05)st.sprintSeen=true;st.sprintDistance=Math.max(st.sprintDistance,Math.hypot(q.x-st.sprintStartX,q.z-st.sprintStartZ));if(st.sprintSeen&&!q.sprint&&q.speed<.15)st.sprintStopped=true;}}requestAnimationFrame(sample);}\n  requestAnimationFrame(sample);\n }\n return JSON.stringify({ready:!!visible,player:p,layout:layout,pad:j,observed:window.roomAndroidPlayerSmoke132||{},frame:sources.frame||0,runs:audit.runs,giValid:!!(g&&g.daylightValid&&g.artificialValid)});\n})()\n";
+    // Explicit debug-intent-only real Android input smoke. Separate observer
+    // overlaps existing dynamic/mixed shader validation; no extra APK/run.
+    private boolean playerSmoke, playerDone, playerJumpUp;
+    private int playerPhase, playerGeneration, playerRuns;
+    private long playerStartedAt, playerPhaseAt, playerPhaseFrame, playerDownTime;
+    private float playerSprintX,playerSprintY,playerJumpX,playerJumpY,playerCrouchX,playerCrouchY,playerJoyX,playerJoyY,playerJoyMoveY;
+    private int playerActiveTouches;
+    private void playerTouch(int action,int count,float x0,float y0,float x1,float y1){
+        MotionEvent.PointerProperties[] props=new MotionEvent.PointerProperties[count];MotionEvent.PointerCoords[] coords=new MotionEvent.PointerCoords[count];
+        for(int i=0;i<count;i++){props[i]=new MotionEvent.PointerProperties();props[i].id=i;props[i].toolType=MotionEvent.TOOL_TYPE_FINGER;coords[i]=new MotionEvent.PointerCoords();coords[i].x=i==0?x0:x1;coords[i].y=i==0?y0:y1;coords[i].pressure=1f;coords[i].size=.12f;}
+        MotionEvent event=MotionEvent.obtain(playerDownTime,SystemClock.uptimeMillis(),action,count,props,coords,0,0,1f,1f,0,0,InputDevice.SOURCE_TOUCHSCREEN,0);
+        try{web.dispatchTouchEvent(event);}finally{event.recycle();}
+    }
+    private void playerDown(float x,float y){web.requestFocus();playerDownTime=SystemClock.uptimeMillis();playerActiveTouches=1;playerTouch(MotionEvent.ACTION_DOWN,1,x,y,0,0);}
+    private void playerUp(float x,float y){if(playerActiveTouches==1){playerTouch(MotionEvent.ACTION_UP,1,x,y,0,0);playerActiveTouches=0;}}
+    private void playerSprintDown(){playerDown(playerSprintX,playerSprintY);playerTouch(MotionEvent.ACTION_POINTER_DOWN|(1<<MotionEvent.ACTION_POINTER_INDEX_SHIFT),2,playerSprintX,playerSprintY,playerJoyX,playerJoyY);playerActiveTouches=2;playerTouch(MotionEvent.ACTION_MOVE,2,playerSprintX,playerSprintY,playerJoyX,playerJoyMoveY);}
+    private void playerSprintUp(){if(playerActiveTouches==2){playerTouch(MotionEvent.ACTION_POINTER_UP|(1<<MotionEvent.ACTION_POINTER_INDEX_SHIFT),2,playerSprintX,playerSprintY,playerJoyX,playerJoyMoveY);playerActiveTouches=1;}playerUp(playerSprintX,playerSprintY);}
+    private void playerCancel(){if(playerActiveTouches>0&&web!=null){int n=playerActiveTouches;float x=playerPhase==1?playerJumpX:playerPhase==2||playerPhase==3?playerCrouchX:playerSprintX,y=playerPhase==1?playerJumpY:playerPhase==2||playerPhase==3?playerCrouchY:playerSprintY;playerTouch(MotionEvent.ACTION_CANCEL,n,x,y,playerJoyX,playerJoyMoveY);}playerActiveTouches=0;}
+    private void playerPhase(int next,long frame){playerPhase=next;playerPhaseAt=SystemClock.elapsedRealtime();playerPhaseFrame=frame;}
+    private void playerTerminal(String label,String details){playerCancel();playerDone=true;Log.i(TAG,label+" "+details);}
+    private boolean playerFrameBudget(long frame){long elapsed=SystemClock.elapsedRealtime()-playerPhaseAt;return frame-playerPhaseFrame>=45||(elapsed>35000&&frame-playerPhaseFrame>=8);}
+    private void playerTimeout(long frame,JSONObject obs){
+        boolean observed=playerPhase==1?obs.optInt("jumpDown")>0:playerPhase==2||playerPhase==3?obs.optInt("crouchDown")>0:obs.optInt("sprintDown")>0&&obs.optInt("joyDown")>0;
+        if(playerFrameBudget(frame)){
+            if(observed)playerTerminal("ROOM91_PLAYER_INPUT_ERROR","phase="+playerPhase+" nativeTouch=true frames="+(frame-playerPhaseFrame)+" state_not_reached");
+            else playerTerminal("ROOM91_PLAYER_INPUT_INCONCLUSIVE","reason=native_touch_not_observed phase="+playerPhase+" frames="+(frame-playerPhaseFrame));
+        }else if(SystemClock.elapsedRealtime()-playerStartedAt>180000){playerTerminal("ROOM91_PLAYER_INPUT_INCONCLUSIVE","reason=emulator_frame_budget phase="+playerPhase+" nativeTouch="+observed+" frames="+(frame-playerPhaseFrame));}
+    }
+    private void startPlayerSmoke(){if(!playerSmoke||playerStartedAt!=0||playerDone)return;playerStartedAt=SystemClock.elapsedRealtime();playerPhase=0;handler.post(playerPoll);}
+    private final Runnable playerPoll=new Runnable(){@Override public void run(){
+        if(destroyed||web==null||!playerSmoke||playerDone)return;final int generation=playerGeneration;
+        web.evaluateJavascript(PLAYER_OBSERVER, value->{
+            if(destroyed||generation!=playerGeneration||playerDone)return;
+            try{Object parsed=new JSONTokener(value).nextValue();if(!(parsed instanceof String))throw new IllegalStateException("missing player telemetry");JSONObject q=new JSONObject((String)parsed);JSONObject p=q.optJSONObject("player"),obs=q.optJSONObject("observed");long frame=q.optLong("frame");
+                if(playerPhase==0){
+                    if(!q.optBoolean("ready")||p==null||obs==null||!p.optBoolean("grounded")||!"stand".equals(p.optString("stance"))||p.optInt("staticRaised")<=0||p.optInt("dynamicRoots")<=0||!q.optBoolean("giValid")){playerTerminal("ROOM91_PLAYER_INPUT_ERROR","reason=initial_layout_or_player_not_ready");return;}
+                    org.json.JSONArray layout=q.getJSONArray("layout");JSONObject sprint=layout.getJSONObject(0),jump=layout.getJSONObject(1),crouch=layout.getJSONObject(2),pad=q.getJSONObject("pad");
+                    int w=web.getWidth(),h=web.getHeight();if(w<=0||h<=0)throw new IllegalStateException("invalid WebView size");
+                    playerSprintX=(float)(w*sprint.getDouble("x"));playerSprintY=(float)(h*sprint.getDouble("y"));playerJumpX=(float)(w*jump.getDouble("x"));playerJumpY=(float)(h*jump.getDouble("y"));playerCrouchX=(float)(w*crouch.getDouble("x"));playerCrouchY=(float)(h*crouch.getDouble("y"));playerJoyX=(float)(w*pad.getDouble("x"));playerJoyY=(float)(h*pad.getDouble("y"));playerJoyMoveY=(float)(h*pad.getDouble("moveY"));playerRuns=q.optInt("runs",-1);
+                    Log.i(TAG,"ROOM91_PLAYER_READY controls=3 grounded=true stance=stand staticRaised="+p.optInt("staticRaised")+" dynamicRoots="+p.optInt("dynamicRoots")+" bakeRuns="+playerRuns);
+                    playerPhase(1,frame);playerJumpUp=false;playerDown(playerJumpX,playerJumpY);handler.postDelayed(()->{if(!destroyed&&generation==playerGeneration&&!playerDone&&playerPhase==1){playerUp(playerJumpX,playerJumpY);playerJumpUp=true;}},100);
+                }else if(p==null||obs==null){playerTerminal("ROOM91_PLAYER_INPUT_ERROR","reason=player_telemetry_disappeared");}
+                else if(playerPhase==1&&playerJumpUp&&obs.optInt("jumpDown")>0&&obs.optBoolean("jumpAir")&&obs.optBoolean("jumpLanded")&&p.optBoolean("grounded")&&obs.optDouble("jumpMax")>.03){Log.i(TAG,"ROOM91_PLAYER_JUMP nativeTouch=true grounded=true apex="+obs.optDouble("jumpMax"));playerPhase(2,frame);playerDown(playerCrouchX,playerCrouchY);}
+                else if(playerPhase==2&&obs.optInt("crouchDown")>0&&obs.optBoolean("crouchLow")&&"crouch".equals(p.optString("stance"))){Log.i(TAG,"ROOM91_PLAYER_CROUCH nativeTouch=true height="+p.optDouble("height"));playerUp(playerCrouchX,playerCrouchY);playerPhase(3,frame);}
+                else if(playerPhase==3&&obs.optBoolean("crouchStand")&&"stand".equals(p.optString("stance"))){playerPhase(4,frame);playerSprintDown();}
+                else if(playerPhase==4&&obs.optInt("sprintDown")>0&&obs.optInt("joyDown")>0&&obs.optBoolean("sprintSeen")&&obs.optDouble("sprintDistance")>.02){Log.i(TAG,"ROOM91_PLAYER_SPRINT nativeMultitouch=true distance="+obs.optDouble("sprintDistance"));playerSprintUp();playerPhase(5,frame);}
+                else if(playerPhase==5&&obs.optBoolean("sprintStopped")&&!p.optBoolean("sprint")&&p.optDouble("speed")<.15){boolean unchanged=q.optBoolean("giValid")&&playerRuns>=0&&q.optInt("runs",-2)==playerRuns&&!obs.optBoolean("giInvalid")&&!obs.optBoolean("giRunsChanged");if(unchanged)playerTerminal("ROOM91_PLAYER_INPUT_READY","nativeTouch=true jump=true crouch=true sprint=true nativeMultitouch=true giUnchanged=true bakeRuns="+playerRuns);else playerTerminal("ROOM91_PLAYER_INPUT_ERROR","reason=gi_invalidated initialRuns="+playerRuns+" currentRuns="+q.optInt("runs"));}
+                else playerTimeout(frame,obs);
+            }catch(Exception e){playerTerminal("ROOM91_PLAYER_INPUT_ERROR","reason=telemetry_or_native_event "+e.getClass().getSimpleName());}
+            if(!destroyed&&!playerDone)handler.postDelayed(this,1000);
+        });
+    }};
     @Override public void onBackPressed(){new AlertDialog.Builder(this).setItems(new String[]{"Перезапустить сцену","Выйти"},(d,w)->{if(w==0)launch();else finish();}).show();}
     @Override protected void onPause(){super.onPause();if(web!=null)web.onPause();}
     @Override protected void onResume(){super.onResume();if(web!=null)web.onResume();}
