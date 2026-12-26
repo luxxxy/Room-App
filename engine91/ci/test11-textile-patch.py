@@ -51,6 +51,15 @@ rep('''   let target,retain;
 # and preserve violet/green pigments with a bounded cotton albedo.
 rep('const target=T.MathUtils.lerp(print,226+T.MathUtils.clamp((l-base)*.23,-11,11),textileFlat*.92);','const target=T.MathUtils.lerp(print,226+T.MathUtils.clamp((l-base)*.12,-6,6),textileFlat*.94);')
 rep('const pigment=(d[i+j]-l)*T.MathUtils.clamp(218/base,1.1,1.75)*(1-.60*textileFlat);','const pigment=(d[i+j]-l)*T.MathUtils.clamp(220/base,1.1,1.78)*(1-.57*textileFlat);')
+# Distinguish shared wardrobe cloth at authored geometry creation, before
+# material registration and existing per-compartment batching. Reuse one
+# material per actual cloth construction, not a random variant per object.
+rep("function wardFinish125(o,name){o.name='Wardrobe '+name;return o;}", "const wardTextiles132=new Map();function wardFinish125(o,name){o.name='Wardrobe '+name;const k=o.geometry?.userData.textileKind132;if(k&&o.material===W125.cloth){if(!wardTextiles132.has(k)){const m=W125.cloth.clone();m.userData.textileKind132=k;wardTextiles132.set(k,m);}o.material=wardTextiles132.get(k);}return o;}")
+rep("geo.setAttribute('color',new T.Float32BufferAttribute(C,3));return geo;}","geo.setAttribute('color',new T.Float32BufferAttribute(C,3));geo.userData.textileKind132=kind;return geo;}")
+# Private laundry reference: printed white woven container, separate from
+# generic white plastic used by unrelated objects.
+rep("tote105.geometry=g;tote105.material=[white,front];","tote105.geometry=g;tote105.material=[white.clone(),front.clone()];")
+rep("a.rotation.y=i*.34;a.rotation.z=(i%2?-.12:.10);","a.name='Dresser folded laundry garment '+i;a.rotation.y=i*.34;a.rotation.z=(i%2?-.12:.10);")
 # Apply only to identifiable textile materials, before renderer startup.
 # No alpha-map changes or optical transmission changes to window tulle.
 rep('applyWindowMaterials123();\nwindow.roomWindowReference123=()=>{',"""applyWindowMaterials123();
@@ -75,14 +84,28 @@ const textileMaterials132=(()=>{
   if(n==='Big sofa naturally folded blanket')return m.userData.roomFloralUpholstery?P('cotton turned floral hem',1.49/.003,.40/.003,.88,.13,.042,.032,.21,0):P('plain soft cotton throw',1.49/.0035,.40/.0035,.90,.16,.038,.036,.23,1);
   if(n==='Big sofa right folded floral cloth'||n==='Big sofa low curved arm')return P('folded floral cotton',.45/.003,.39/.003,.87,.13,.04,.034,.22,0);
   if(n==='Big sofa upholstered backrest')return P('upholstery under cover',2.44/.004,.68/.004,.89,.16,.048,.045,.23,1);
-  if(n==='Big sofa upper-back decorative pillow')return P('decorative woven pillow',.45/.003,.42/.003,.86,.15,.046,.039,.24,0);
+  if(n==='Big sofa upper-back decorative pillow')return o.position.z>0?P('dark green soft velvet cushion',.45/.0025,.42/.0025,.92,.11,.025,.025,.19,3):P('striped woven decorative cushion',.45/.003,.42/.003,.85,.13,.04,.035,.23,0);
   if(n==='Bed pillow single slumped'||k==='bedpillow')return P('botanical pillow cotton',.71/.003,.36/.003,.86,.13,.038,.03,.24,0);
   if(n==='Bed continuous beige upper sheet')return P('pale paisley linen sheet',1.20/.003,1.10/.003,.86,.12,.038,.027,.24,0);
   if(n==='Bed continuous draped duvet')return P('pale paisley quilt',1.25/.0035,2.03/.0035,.90,.13,.038,.028,.23,0);
   if(k==='bedlinen'||k==='linen')return P('linen under bedding',.8/.003,.6/.003,.88,.12,.038,.027,.24,0);
   if(n==='Dresser slumped knitted cap'||k==='newcap')return P('soft knitted cap',.20/.004,.18/.004,.92,.19,.04,.032,.20,1);
-  if(n.startsWith('Dresser laundry hanging cloth')||n==='Dresser folded pink cloth'||['robe','newrobe','purplecloth','colorrobe'].includes(k))return P('matte woven clothing',.40/.003,.50/.003,.89,.13,.04,.035,.20,0);
+  if(n==='Dresser curved printed laundry container')return P('coarse printed canvas container',1.0/.0038,.48/.0038,.90,.17,.04,.028,.20,0);
+  if(n==='Dresser folded pink cloth')return P('soft folded terry cloth',.13/.004,.09/.004,.94,.18,.04,.030,.18,1);
+  if(n.startsWith('Dresser folded laundry garment')||n.startsWith('Dresser laundry hanging cloth')){
+   return n.endsWith('green')||n.endsWith(' 1')?P('green soft jersey knit',.30/.003,.26/.003,.91,.11,.033,.026,.21,1):n.endsWith('purple')||n.endsWith(' 2')?P('purple smooth garment jersey',.30/.0028,.26/.0035,.84,.09,.028,.025,.26,3):P('dark woven folded garments',.30/.003,.26/.003,.90,.12,.034,.028,.20,0);
+  }
+  if(['robe','newrobe','purplecloth','colorrobe'].includes(k))return P('matte woven clothing',.40/.003,.50/.003,.89,.13,.04,.035,.20,0);
   if(n==='Dresser scalloped lace runner'||k==='newlace')return P('lace textile runner',.8/.003,.35/.003,.89,.10,.045,.03,.20,0);
+  if(m.userData.textileKind132){
+   switch(m.userData.textileKind132){
+    case 'denim':return P('denim diagonal twill',.30/.003,.50/.003,.86,.15,.035,.038,.22,2);
+    case 'towel':return P('looped terrycloth bath towel',.30/.004,.25/.004,.96,.20,.045,.04,.16,1);
+    case 'floral':return P('printed folded cotton linen',.30/.003,.25/.003,.88,.12,.032,.030,.21,0);
+    case 'dots':return P('fine patterned synthetic garment',.30/.0025,.50/.0025,.81,.07,.025,.020,.29,3);
+    case 'speckle':return P('charcoal fine woven trouser fabric',.30/.003,.54/.003,.88,.13,.034,.028,.22,2);
+   }
+  }
   if(n.startsWith('Wardrobe ')&&m.vertexColors&&m.roughness>=.90)return P('folded wardrobe fabric',.30/.0035,.20/.0035,.91,.15,.038,.04,.20,1);
   if(k==='floral'||m.userData.roomFloralUpholstery)return P('printed cotton fabric',.60/.003,.50/.003,.88,.12,.04,.03,.22,0);
   if(k==='blanket')return P('woven spare blanket',.8/.0035,.7/.0035,.91,.14,.038,.03,.20,1);
@@ -136,11 +159,20 @@ const textileMaterials132=(()=>{
     // A crossing warp/weft or staggered coarse loop; no noise octaves,
     // hash fetches or screen-space coordinates. Fade before sub-pixel alias.
     vec2 wphase132=weaveUV132*6.28318530718;
-    float wx132=sin(wphase132.x+textileControls132.w*.65*sin(wphase132.y*.5));
-    float wy132=sin(wphase132.y+textileControls132.w*.65*sin(wphase132.x*.5));
-    float textileWeave132=.65*wx132*wy132+.175*(wx132+wy132);
-    roughnessFactor=clamp(roughnessFactor+textileControls132.y*weaveFade132*textileWeave132,.72,.99);
-    diffuseColor.rgb*=1.0+textileControls132.z*weaveFade132*textileWeave132;
+    float wx132=0.0,wy132=0.0,textileWeave132=0.0;
+    // At room/mid distances the yarn frequencies are below pixel size.
+    // Avoid even the trigonometric weave work there; only derivative
+    // filter remains. No divergence across smooth far fabric interiors.
+    if(weaveFade132>.001){
+     vec2 wphaseDetail132=wphase132;
+     if(textileControls132.w>2.5)wphaseDetail132.x+=.22*wphase132.y;
+     else if(textileControls132.w>1.5)wphaseDetail132.x+=.70*wphase132.y;
+     else if(textileControls132.w>.5)wphaseDetail132+=.65*vec2(sin(wphase132.y*.5),sin(wphase132.x*.5));
+     wx132=sin(wphaseDetail132.x);wy132=sin(wphaseDetail132.y);
+     textileWeave132=textileControls132.w>1.5?.7*wx132+.3*wy132:.65*wx132*wy132+.175*(wx132+wy132);
+     roughnessFactor=clamp(roughnessFactor+textileControls132.y*weaveFade132*textileWeave132,.72,.99);
+     diffuseColor.rgb*=1.0+textileControls132.z*weaveFade132*textileWeave132;
+    }
    `);
    sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
     // Bounded tangent-frame slope only, leaves nonPerturbedNormal for all
