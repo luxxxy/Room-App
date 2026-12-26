@@ -1,0 +1,1 @@
+Run fresh lamp-only numeric renderer QA, no daylight transition, no screenshots.
