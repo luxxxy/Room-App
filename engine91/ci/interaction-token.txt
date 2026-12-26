@@ -1,2 +1,1 @@
-stage52 integrated window sofa graphics reflection regression preliminary; 2026-12-26 14:01 UTC
-source SHA c9957f9867c3f44fc1e8a2cca41ccad994753896067e365033ba9688ec45875e
+TEST9 stage53 exact final QA, source sha256 0ac0ca3a76f93ff86ce2816316f06fc032b9da33e0e0a07ef98ef1c118d00949
