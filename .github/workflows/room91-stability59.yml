@@ -26,7 +26,7 @@ jobs:
         run: |
           mkdir -p .room91qa
           npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0
-          pip install playwright==1.62.1
+          pip install playwright==1.62.0
           python -m playwright install --with-deps chromium
       - name: Reconstruct and verify exact production stage59
         run: |
