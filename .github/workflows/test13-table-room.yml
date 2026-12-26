@@ -4,7 +4,7 @@ on:
     branches: [qa/test11-materials]
     paths:
       - '.github/workflows/test13-table-room.yml'
-      - 'engine91/ci/test13-table-room/room_qa.py'
+      - 'engine91/ci/test13-table-room/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -35,16 +35,24 @@ jobs:
           npm install --prefix prod/.room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0
           pip install playwright==1.62.0
           python -m playwright install --with-deps chromium
+      - name: Retrieve exact stage74 baseline transport seed only
+        if: matrix.profile == 'cold'
+        uses: actions/download-artifact@v4
+        with:
+          name: room91-seed-quarantine-d81e0c573a2882856022d17a330f0491fb61a91b
+          run-id: 52001506344
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: .room91qa/base-seed
       - name: Reconstruct exact stage74 and candidate
         run: |
           (cd prod && bash engine91/ci/prepare_qa.sh)
           echo '3088ea3a5024995482a443291a63a9bfc11d703f47833a684f316bc8453d2e1a  prod/.room91qa/candidate/room.html' | sha256sum -c
           mkdir -p .room91qa/room-out
-          python engine91/ci/test13-table-props/patch_table_props136.py prod/.room91qa/candidate/room.html .room91qa/room.html
+          python engine91/ci/test13-table-room/patch_table_props136.py prod/.room91qa/candidate/room.html .room91qa/room.html
       - name: Actual room HDR and interaction regression
         run: |
           export QA_BASE=prod/.room91qa/candidate/room.html QA_CANDIDATE=.room91qa/room.html QA_ASSETS=prod/.room91qa/candidate QA_OUT=.room91qa/room-out
-          if [ "${{ matrix.profile }}" = cold ]; then export QA_COLD=1; fi
+          if [ "${{ matrix.profile }}" = cold ]; then export QA_COLD=1; export QA_BASE_SEED=$(find .room91qa/base-seed -name gi-seed91.json -print -quit); fi
           python -u engine91/ci/test13-table-room/room_qa.py
       - name: Encrypt actual private room screenshots
         if: always()
