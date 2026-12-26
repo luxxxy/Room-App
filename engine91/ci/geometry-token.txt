@@ -1,1 +1,1 @@
-stage30 019b28cf2a178d74740713235e7f363a1a4ba3c66ff9cf2a3197ab2860ed220d; actual clearances, circular forward-facing speaker driver, bed UVs, door apertures and sofa drape.
+stage31 13298f57868c12c3ba2a0b59ec040da861cc83795c605c5c5e956338f00450af; complete dresser collision, speaker driver, bed UVs, door apertures and sofa drape.
