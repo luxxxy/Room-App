@@ -11,7 +11,7 @@ const hook=`
 window.roomInteractionCI134=()=>{
  const result={props:[],fronts:[],actualTargeting:[],occlusion:false,staleTap:false,prop:null,door:null},saved={cam:camera.position.clone(),yaw,pitch,menu:menu335.hidden,doorOpen,doorY:door.rotation.y};
  const savedFronts=furniture34.map(f=>({f,z:f.g.position.z,y:f.g.rotation.y,target:f.target})),homes=interaction134.props.map(p=>({p,parent:p.g.parent,pos:p.g.position.clone(),q:p.g.quaternion.clone(),scale:p.g.scale.clone(),placed:p.placedKey}));
- const saveStorage=localStorage.getItem(propSaveKey134);window.roomInteractionFrames134={};
+ const saveStorage=localStorage.getItem(propSaveKey134);window.roomInteractionFrames134={};window.roomInteractionPartial134=result;
  function capture(name){try{r.shadowMap.needsUpdate=true;render368();window.roomInteractionFrames134[name]=r.domElement.toDataURL('image/png').split(',')[1];}catch(e){result.captureError=String(e);}}
  function aim(p,t){camera.position.copy(p);camera.lookAt(t);yaw=camera.rotation.y;pitch=camera.rotation.x;camera.updateMatrixWorld(true);elapsed341=1;updateAction341(0);}
  function valid(p){return free(p.x,p.z)&&movingFree247(p.x,p.z);}
@@ -158,12 +158,13 @@ const browser=await chromium.launch({headless:true,args:['--no-sandbox','--disab
 const page=await browser.newPage({viewport:{width:720,height:480},deviceScaleFactor:1});
 const report={scope:'actual browser candidate interaction handlers and contextual switch UI; no screenshots or scene data exported',errors:[]};
 const clean=s=>String(s).replace(/data:[^\s]+/g,'[data omitted]').slice(0,500);
-page.on('pageerror',e=>report.errors.push(clean(e.message)));
+let startupReject;const startupFailure=new Promise((_,reject)=>{startupReject=reject;});let startupWaiting=true;
+page.on('pageerror',e=>{report.errors.push(clean(e.message));if(startupWaiting)startupReject(new Error('Actual page startup error: '+clean(e.message)));});
 await page.addInitScript(s=>localStorage.setItem('room.graphics610',JSON.stringify(s)),settings);
 await page.route('**/*',r=>r.request().url().startsWith(base)||r.request().url().startsWith('data:')||r.request().url().startsWith('blob:')?r.continue():r.abort());
 try{
  const started=performance.now();await page.goto(base+'/candidate/interaction.html',{waitUntil:'domcontentloaded',timeout:60000});
- await page.waitForFunction(()=>window.roomInteractionCI91&&window.roomRenderPasses894&&[...document.querySelectorAll('canvas')].some(c=>c.style.visibility==='visible'),null,{timeout:180000});
+ await Promise.race([page.waitForFunction(()=>window.roomInteractionCI91&&window.roomRenderPasses894&&[...document.querySelectorAll('canvas')].some(c=>c.style.visibility==='visible'),null,{timeout:180000}),startupFailure]);startupWaiting=false;
  report.startupMs=Math.round(performance.now()-started);
  await page.waitForFunction(()=>window.roomGI870?.daylightValid&&window.roomContact108?.().valid&&window.roomContact108?.().strength>0,null,{timeout:240000});
  report.seed=await page.evaluate(()=>window.roomGISeed104??null);
@@ -174,6 +175,6 @@ try{
  const r=report.results;
  report.ok=report.seed?.hit===false&&!report.errors.length&&!report.gpu?.contextLost&&!report.gpu?.shaderErrors&&['switchAction','curtain','window','rack','tv','fan','door'].every(k=>r[k]?.changed)&&['curtain','window','rack'].every(k=>r[k]?.geometryMoved)&&r.switchAction.enabled&&r.graphics.hasSettings&&report.contactMotion?.ok&&report.interaction134?.ok&&report.cancel?.ok;
 }catch(e){report.ok=false;report.failure=clean(e.message);}
-try{const images=await page.evaluate(()=>window.roomInteractionFrames134||{});const out=path.join(root,'interaction-visuals');await fs.mkdir(out,{recursive:true});for(const [name,b64] of Object.entries(images)){if(!/^[a-z0-9-]+$/.test(name)||typeof b64!=='string')continue;await fs.writeFile(path.join(out,name+'.png'),Buffer.from(b64,'base64'));}report.frames=Object.keys(images);}catch(e){report.captureFailure=clean(e.message);}
+try{const images=await page.evaluate(()=>window.roomInteractionFrames134||{});const out=path.join(root,'interaction-visuals');await fs.mkdir(out,{recursive:true});for(const [name,b64] of Object.entries(images)){if(!/^[a-z0-9-]+$/.test(name)||typeof b64!=='string')continue;await fs.writeFile(path.join(out,name+'.png'),Buffer.from(b64,'base64'));}report.frames=Object.keys(images);report.partial=await page.evaluate(()=>window.roomInteractionPartial134??null);}catch(e){report.captureFailure=clean(e.message);}
  await browser.close();await new Promise(r=>server.close(r));
 await fs.writeFile(path.join(root,'interaction-report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));if(!report.ok)process.exitCode=1;
