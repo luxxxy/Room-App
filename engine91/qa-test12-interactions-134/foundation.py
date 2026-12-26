@@ -12,6 +12,7 @@ def block(s,start,end,new):
     a=s.index(start); b=s.index(end,a)
     return s[:a]+new+s[b:]
 def patch(s):
+    s=once(s,"for(const q of [-1,1])rounded(x+q*(w/2-.006),1.21,.012,.008,2.30,.041,edge42,g,.002);","for(const q of [-1,1]){const cornerFree=(Math.abs(parent.position.x-1.605)<.0001||Math.abs(parent.position.x-1.215)<.0001)&&q===-Math.sign(f.angle);const strip=rounded(x+q*(w/2-.006),1.21,cornerFree?panel.position.z:.012,.008,2.30,.041,edge42,g,.002);if(cornerFree)strip.name='Wardrobe corner aligned edge band';}")
     s=once(s,"let passage=doorOpen&&x>-3.52&&x<=-2.32&&z>2.00&&z<2.67;if(!inside&&!passage)return false;if(!doorOpen&&x<-2.30&&z>1.87)return false;if(doorOpen&&z>2.61&&x>-2.53&&x<-1.50)return false;", "let passage=x>-3.52&&x<=-2.32&&z>2.00&&z<2.67;if(!inside&&!passage)return false;")
     s=once(s,"function toggleDoor(){doorOpen=!doorOpen;door.rotation.y=doorOpen?0:Math.PI/2;}","function toggleDoor(){doorOpen=!doorOpen;}")
     s=block(s,"function animateFurniture34(dt){","\n\n// 2.35: restore exterior veneer","")
