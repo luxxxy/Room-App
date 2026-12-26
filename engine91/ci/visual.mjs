@@ -3,7 +3,7 @@
  * No raw owner reference photo is copied or uploaded. */
 import {execFileSync} from 'node:child_process';import fs from 'node:fs/promises';import path from 'node:path';import http from 'node:http';import {createRequire} from 'node:module';
 const root=path.resolve('.room91qa'),require=createRequire(path.join(root,'package.json')),{chromium}=require('playwright');
-const settings={scale:50,sun:512,lamp:256,mirrorSize:128,mirrorMSAA:0,volume:0,wet:0,probe:0,geometryDetail:1,textureDetail:1,giAtlas:50,giGrid:50,giSamples:.25,giBounces:2,lampAtlas:50,diagnostics:true,fpsLimit:30,adaptive:false,horizonAO:true,volumeDepth:false,giIdle:false};
+const settings={scale:50,sun:512,lamp:256,mirrorSize:128,mirrorMSAA:0,volume:0,wet:0,probe:0,geometryDetail:1,textureDetail:1,giAtlas:50,giGrid:50,giSamples:1,giBounces:2,lampAtlas:50,diagnostics:true,fpsLimit:30,adaptive:false,horizonAO:true,volumeDepth:false,giIdle:false};
 const hook=`window.roomVisualQA112=()=>{
  const W=480,H=384,target=new T.WebGLRenderTarget(W,H,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:true});target.texture.colorSpace=T.SRGBColorSpace;
  const saved={hour:hour361,on,tv:tvOn292,moon:moon362,auto:auto361,clock:gfx610.clockEnergy,target:r.getRenderTarget(),background:scene.background,shadow:r.shadowMap.autoUpdate,needs:r.shadowMap.needsUpdate,mode:lightView840.value,tone:r.toneMapping,exp:r.toneMappingExposure};
