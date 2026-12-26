@@ -1,0 +1,41 @@
+name: Room remaining material slot inventory
+on:
+  push:
+    branches: [qa/test13-integrated]
+    paths: [engine91/ci/test14-material/inventory-run.txt]
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 69d0501ed74ee849fc285d4453ab6cc25a365a2c
+          path: base
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          cd base
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0
+          bash engine91/ci/prepare_qa.sh
+          echo '259e866eccebf7bb3a13f80f77a565a3b6e97dccfc1c6e86710cb89f4c0ff5e7  .room91qa/candidate/room.html' | sha256sum -c
+      - run: |
+          pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+          cd base
+          python -u ../engine91/ci/test14-material/inventory.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: material-slot-inventory
+          path: base/.room91qa/reference-report.json
+          include-hidden-files: true
+          retention-days: 7
