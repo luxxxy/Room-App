@@ -1,0 +1,1 @@
+TEST10 exact stage59 66e1a4dfd93e1a8c844e21084df781a4dd85e8c9f69a0c8c679fb63b84b79958; full browser QA including real aperture and winter sun.
