@@ -6,7 +6,7 @@ import {createRequire} from 'node:module';
 import {performance} from 'node:perf_hooks';
 const root=path.resolve('.room91qa'),require=createRequire(path.join(root,'package.json'));
 const {chromium}=require('playwright');
-const settings={scale:50,sun:512,lamp:256,mirrorSize:128,mirrorMSAA:0,volume:0,wet:0,probe:0,geometryDetail:1,textureDetail:1,giAtlas:50,giGrid:50,giSamples:.25,giBounces:2,lampAtlas:50,diagnostics:true,fpsLimit:30,adaptive:false,horizonAO:false,volumeDepth:false,giIdle:false};
+const settings={scale:50,sun:512,lamp:256,mirrorSize:128,mirrorMSAA:0,volume:0,wet:0,probe:0,geometryDetail:1,textureDetail:1,giAtlas:50,giGrid:50,giSamples:1,giBounces:2,lampAtlas:50,diagnostics:true,fpsLimit:30,adaptive:false,horizonAO:false,volumeDepth:false,giIdle:false};
 const hook=`
 window.roomCI91={
  frame(){return mirrorFrame534;},
