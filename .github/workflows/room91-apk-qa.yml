@@ -46,8 +46,8 @@ jobs:
           "$(dirname "$BT")/aapt" dump badging "$APK" | head -6
           mkdir -p .room91qa/test-apk
           cp .room91qa/gi-seed-report.json .room91qa/test-apk/gi-seed-report.json
-          cp "$APK" .room91qa/test-apk/Room-Engine-9.1-TEST-4.apk
-          sha256sum .room91qa/test-apk/Room-Engine-9.1-TEST-4.apk
+          cp "$APK" .room91qa/test-apk/Room-Engine-9.1-TEST-5.apk
+          sha256sum .room91qa/test-apk/Room-Engine-9.1-TEST-5.apk
       - name: Set up Android emulator
         run: |
           test -e /dev/kvm
@@ -80,9 +80,9 @@ jobs:
           adb shell wm size 480x800
       - name: Install and verify actual Android WebView first paint
         run: |
-          adb install .room91qa/test-apk/Room-Engine-9.1-TEST-4.apk
+          adb install .room91qa/test-apk/Room-Engine-9.1-TEST-5.apk
           adb logcat -c
-          adb shell am start -n com.room.app.engine91test4/com.room.app.MainActivity
+          adb shell am start -n com.room.app.engine91test5/com.room.app.MainActivity
           wait_ready() {
             timeout "$1" bash -c 'until adb logcat -d -s Room91Smoke | grep -q ROOM91_SMOKE_READY; do if adb logcat -d -s Room91Smoke | grep -E "ROOM91_SMOKE_ERROR|ROOM91_GI_ERROR|MAIN_ERROR|RENDERER_GONE|ASSET_ERROR"; then exit 1; fi; sleep 4; done'
           }
@@ -92,7 +92,7 @@ jobs:
           echo "Android first paint and exact shipped GI seed completed; profile=default" > .room91qa/test-apk/device-result.txt
           adb logcat -d -s Room91Smoke > .room91qa/test-apk/device-smoke.txt
           grep ROOM91_SMOKE_READY .room91qa/test-apk/device-smoke.txt
-          grep -E 'ROOM91_GI_READY .*fullCache=true shippedSeed=true' .room91qa/test-apk/device-smoke.txt
+          grep -E 'ROOM91_GI_READY .*fullCache=true shippedSeed=true worldContact=true' .room91qa/test-apk/device-smoke.txt
           ! grep -E 'ROOM91_SMOKE_ERROR|ROOM91_GI_ERROR|MAIN_ERROR|RENDERER_GONE|ASSET_ERROR' .room91qa/test-apk/device-smoke.txt
           if [ -f .room91qa/device-default.txt ]; then cp .room91qa/device-default.txt .room91qa/test-apk/device-default.txt; fi
       - name: Collect failure device diagnostics
@@ -101,7 +101,7 @@ jobs:
           mkdir -p .room91qa
           timeout 20 adb logcat -d -s Room91Smoke AndroidRuntime chromium | sed -E 's#data:[^ ]+#[embedded image omitted]#g' | tail -300 > .room91qa/device-failure.txt || true
           timeout 10 adb shell dumpsys webviewupdate >> .room91qa/device-failure.txt || true
-          timeout 10 adb shell pidof com.room.app.engine91test4 >> .room91qa/device-failure.txt || true
+          timeout 10 adb shell pidof com.room.app.engine91test5 >> .room91qa/device-failure.txt || true
       - name: Save emulator failure diagnostics only
         if: failure()
         uses: actions/upload-artifact@v4
