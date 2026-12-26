@@ -1,0 +1,1 @@
+Stage40 exact 04eaa440830f11b45dbceff297caf867cbfcedb563b134db67c82d85ceb4210b. Full source and shader QA with geometry, direct and indirect sources, mobile post, cache. Diagnostic only.
