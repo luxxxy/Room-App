@@ -46,12 +46,20 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Resolve explicit exact retained stage74 retry token
+        if: github.event_name == 'push'
+        run: |
+          if grep -Fxq 'REUSE_STAGE74_SEED 52001506344 room91-precheck-apk-d81e0c573a2882856022d17a330f0491fb61a91b' engine91/ci/apk-token.txt; then
+            echo 'REUSE_RUN_ID=52001506344' >> "$GITHUB_ENV"
+            echo 'REUSE_ARTIFACT=room91-precheck-apk-d81e0c573a2882856022d17a330f0491fb61a91b' >> "$GITHUB_ENV"
+            echo 'REUSE_APK=false' >> "$GITHUB_ENV"
+          fi
       - name: Retrieve retained exact stage74 seed or APK for Android-only retry
-        if: inputs.reuse_run_id != '' && inputs.reuse_artifact != ''
+        if: env.REUSE_RUN_ID != '' && env.REUSE_ARTIFACT != ''
         uses: actions/download-artifact@v4
         with:
-          name: ${{ inputs.reuse_artifact }}
-          run-id: ${{ inputs.reuse_run_id }}
+          name: ${{ env.REUSE_ARTIFACT }}
+          run-id: ${{ env.REUSE_RUN_ID }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: .room91qa/retained
       - name: Verify source and prepare separate test application
