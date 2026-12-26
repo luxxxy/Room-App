@@ -1,0 +1,1 @@
+candidate-only stage31 exact 13298f57868c12c3ba2a0b59ec040da861cc83795c605c5c5e956338f00450af; full shader startup, lighting and world-contact regression, no APK/release.
