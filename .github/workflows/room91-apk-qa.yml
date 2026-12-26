@@ -5,8 +5,23 @@ on:
     paths:
       - 'engine91/ci/apk-token.txt'
   workflow_dispatch:
+    inputs:
+      reuse_run_id:
+        description: 'Optional prior run with exact validated retained seed/APK'
+        required: false
+        type: string
+      reuse_artifact:
+        description: 'Exact prior precheck artifact name (seed+report, APK if reuse_apk)'
+        required: false
+        type: string
+      reuse_apk:
+        description: 'Skip Gradle only if retained signed APK source/seed/wrapper hashes exactly match'
+        required: false
+        type: boolean
+        default: false
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: room91-apk-qa-${{ github.ref }}
   cancel-in-progress: true
@@ -15,6 +30,10 @@ jobs:
     if: github.ref == 'refs/heads/room-engine-9.1'
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      REUSE_RUN_ID: ${{ inputs.reuse_run_id || '' }}
+      REUSE_ARTIFACT: ${{ inputs.reuse_artifact || '' }}
+      REUSE_APK: ${{ inputs.reuse_apk || false }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,18 +46,47 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Retrieve retained exact stage74 seed or APK for Android-only retry
+        if: inputs.reuse_run_id != '' && inputs.reuse_artifact != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.reuse_artifact }}
+          run-id: ${{ inputs.reuse_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: .room91qa/retained
       - name: Verify source and prepare separate test application
         run: |
           mkdir -p .room91qa
           npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0 playwright@1.62.1
-          .room91qa/node_modules/.bin/playwright install --with-deps chromium
           bash engine91/ci/prepare_qa.sh
-          ROOM91_STAGE74_PRIOR_SEED_PROOF=engine91/ci/stage74-seed-proof.json node engine91/ci/seed.mjs
+          if [ -n "$REUSE_RUN_ID" ]; then
+            test -n "$REUSE_ARTIFACT"
+            python3 engine91/ci/reuse_seed74.py
+          else
+            test "$REUSE_APK" != true
+            .room91qa/node_modules/.bin/playwright install --with-deps chromium
+            ROOM91_STAGE74_PRIOR_SEED_PROOF=engine91/ci/stage74-seed-proof.json node engine91/ci/seed.mjs
+          fi
           python3 engine91/apk/prepare_test_apk.py
+      - name: Retain cold persisted seed and proof even if later gate fails (quarantined)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: room91-seed-quarantine-${{ github.sha }}
+          path: |
+            .room91qa/gi-seed-candidate91.json
+            .room91qa/gi-seed91.json
+            .room91qa/gi-seed-report.json
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Build signed debug test APK, not a release
         run: |
-          gradle :app:assembleDebug
-          APK=app/build/outputs/apk/debug/app-debug.apk
+          if [ "$REUSE_APK" = true ]; then
+            APK=.room91qa/retained-verified.apk
+          else
+            gradle :app:assembleDebug
+            APK=app/build/outputs/apk/debug/app-debug.apk
+          fi
           cmp .room91qa/candidate/room.html <(unzip -p "$APK" assets/room.html)
           cmp .room91qa/gi-seed91.json <(unzip -p "$APK" assets/gi-seed91.json)
           BT="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)"
@@ -48,6 +96,13 @@ jobs:
           cp .room91qa/gi-seed-report.json .room91qa/test-apk/gi-seed-report.json
           cp "$APK" .room91qa/test-apk/Room-Engine-9.1-TEST-12.apk
           sha256sum .room91qa/test-apk/Room-Engine-9.1-TEST-12.apk
+          python3 - <<'PYMETA'
+          import hashlib,json
+          from pathlib import Path
+          sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+          m={'sourceSha256':sha('.room91qa/candidate/room.html'),'seedSha256':sha('.room91qa/gi-seed91.json'),'apkSha256':sha('.room91qa/test-apk/Room-Engine-9.1-TEST-12.apk'),'wrapperSha256':sha('engine91/apk/MainActivity.java')}
+          Path('.room91qa/test-apk/precheck-manifest.json').write_text(json.dumps(m,indent=2))
+          PYMETA
       - name: Retain signed precheck APK and exact seed for Android-only retry (NOT tested or released)
         uses: actions/upload-artifact@v4
         with:
@@ -55,6 +110,7 @@ jobs:
           path: |
             .room91qa/test-apk/Room-Engine-9.1-TEST-12.apk
             .room91qa/test-apk/gi-seed-report.json
+            .room91qa/test-apk/precheck-manifest.json
             .room91qa/gi-seed91.json
           if-no-files-found: error
           retention-days: 7
