@@ -1,0 +1,1 @@
+Baseline stage36 exact TEST7: isolate direct/indirect/world contact/shelter on ceiling and behind wardrobe; flip actual wardrobe door and inspect loss. No new release.
