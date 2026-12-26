@@ -1,2 +1,2 @@
-candidate-only stage27 exact 02a61562abd98ead7edd4b06b5697e706504db41a2883cd5615dd5773ded72b8; full lighting/engine regression for final geometry candidate, no release
-2026-12-26T08:35Z
+candidate-only stage28 exact 02a449126bd69ae58521f9b9fd38827ee43408469b595702a1cab9158973956c; actual geometry BVH world-space contact atlas, only indirect GI; test flat wall and actual contact, direct shadows unchanged, mobile, full regression. No APK/release.
+2026-12-26T08:53Z
