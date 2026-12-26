@@ -137,7 +137,7 @@ with sync_playwright() as pw:
    assert after['views']['no-relief-tulle-near']['state']['tulle']['bumpScale']==0
    assert abs(after['states']['restored']['tulle']['bumpScale']-.00012)<.000001
   for n,a in before['views'].items():
-   b=after['views'][n];x,y=a['state'],b['state'];assert x['probe']==y['probe']==1 and x['blend']>.99 and y['blend']>.99 and abs(x['exposure']-y['exposure'])<.001 and abs(x['lamp']-y['lamp'])<.001,(n,x,y)
+   paired=after['views'][n];x,y=a['state'],paired['state'];assert x['probe']==y['probe']==1 and x['blend']>.99 and y['blend']>.99 and abs(x['exposure']-y['exposure'])<.001 and abs(x['lamp']-y['lamp'])<.001,(n,x,y)
   report['ok']=not report['errors'] and all(q['state']['gpu']['shaderErrors']==0 for r in report['runs'].values() for q in r['views'].values())
  except Exception as e:
   report['failure']=str(e);traceback.print_exc()
