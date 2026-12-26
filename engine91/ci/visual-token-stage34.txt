@@ -1,0 +1,1 @@
+stage34 exact 6419ab6b2591a6c869c938a6e52a2e5fd667c76700d48f494c09a09d89adaba4; settled day/mixed lighting, actual bed/hat/speaker/sofa textures and geometry. No release.
