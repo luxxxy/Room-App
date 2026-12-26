@@ -1,1 +1,1 @@
-candidate-only stage29 exact 5a45d9cf61826c0a1ac56ddf668d378e163f0b484c9c688c290ccc85260940b2; full shader startup, lighting and world-contact regression, no APK/release.
+candidate-only stage30 exact 019b28cf2a178d74740713235e7f363a1a4ba3c66ff9cf2a3197ab2860ed220d; full shader startup, lighting and world-contact regression, no APK/release.
