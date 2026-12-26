@@ -10,6 +10,18 @@ const settings={scale:50,sun:512,lamp:256,mirrorSize:128,mirrorMSAA:0,volume:0,w
 const hook=`
 window.roomCI91={
  frame(){return mirrorFrame534;},
+ continuousProfile(enable){
+  if(enable){this.shadowSaved={continuous:gfx610.continuousShadows,auto:auto361};gfx610.continuousShadows=true;auto361=false;r.shadowMap.needsUpdate=true;}
+  else if(this.shadowSaved){gfx610.continuousShadows=this.shadowSaved.continuous;auto361=this.shadowSaved.auto;this.shadowSaved=null;r.shadowMap.needsUpdate=true;}
+ },
+ shadowCoverage(){
+  const corners=[],p=new T.Vector3();
+  if(day.castShadow&&day.shadow.map)for(let i=0;i<8;i++){
+   p.set(i&1?shadowBounds91.max.x:shadowBounds91.min.x,i&2?shadowBounds91.max.y:shadowBounds91.min.y,i&4?shadowBounds91.max.z:shadowBounds91.min.z).applyMatrix4(day.shadow.matrix);
+   corners.push(p.toArray());
+  }
+  return {dayActive:day.castShadow,corners,inside:corners.every(v=>v.every(n=>n>=0&&n<=1)),dispatch:window.roomShadowDispatch91,passes:window.roomRenderPasses894,frame:mirrorFrame534};
+ },
  batchAudit(){
   if(typeof batchesEnabled103==='undefined')return {skip:true};
   const width=320,height=200,cam=camera.clone();cam.aspect=width/height;cam.updateProjectionMatrix();cam.position.set(0,1.43,2.1);cam.lookAt(new T.Vector3(0,1.0,-2.0));cam.updateMatrixWorld(true);
@@ -286,6 +298,19 @@ for(const version of versions){
    try{report.batchAudit=await page.evaluate(()=>window.roomCI91.batchAudit());}catch(e){report.batchAudit={ok:false,failure:clean(e.message)};}
    try{report.reflectionEdgeAudit=await page.evaluate(()=>window.roomCI91.reflectionEdgeAudit());}catch(e){report.reflectionEdgeAudit={ok:false,failure:clean(e.message)};}
   }
+  if(report.bakeCompleted&&version==='candidate'&&Number(candidateStage.replace('stage',''))>=24){
+   try{
+    await page.evaluate(()=>{window.roomCI91.continuousProfile(true);window.roomCI91.view([0,1.5,1.85],[0,2.4,-1]);});
+    await page.waitForFunction(()=>{const q=window.roomCI91.shadowCoverage();return q.dispatch?.active>0&&q.dispatch?.dirty===0&&q.passes?.passes?.shadows?.calls===0;},null,{timeout:90000});
+    const still=await page.evaluate(()=>window.roomCI91.shadowCoverage()),pans=[];
+    for(const target of [[-1.6,2.45,-1],[1.6,2.45,-1],[0,2.45,-1]]){
+     const frame=await page.evaluate(t=>{const f=window.roomCI91.frame();window.roomCI91.view([0,1.5,1.85],t);return f;},target);
+     await page.waitForFunction(f=>window.roomCI91.frame()>f,frame,{timeout:90000});
+     pans.push(await page.evaluate(()=>window.roomCI91.shadowCoverage()));
+    }
+    report.continuousAudit={still,pans,ok:still.inside&&still.dayActive&&still.corners.length===8&&pans.every(q=>q.dispatch?.dirty===0&&q.passes?.passes?.shadows?.calls===0&&q.inside&&JSON.stringify(q.corners)===JSON.stringify(still.corners))};
+   }catch(e){report.continuousAudit={ok:false,failure:clean(e.message)};}finally{await page.evaluate(()=>window.roomCI91.continuousProfile(false));}
+  }
   report.final=await page.evaluate(()=>window.roomCI91.status());
   if(version==='candidate'&&Number(candidateStage.replace('stage',''))>=5&&report.bakeCompleted){
    try{
@@ -331,3 +356,5 @@ await fs.writeFile(path.join(root,'report.json'),JSON.stringify({candidateStage,
 if((Number(candidateStage.replace("stage",""))>=17&&mobilePost?.ok!==true)||results.some(r=>!r.ok||!r.bakeCompleted||(r.version==="candidate"&&Number(candidateStage.replace("stage",""))>=14&&(!r.sourceAuditPass||!r.plainAuditPass||(Number(candidateStage.replace("stage",""))>=16&&(!r.wholeSceneShadowPass||r.final?.pointKernel!==true))||(Number(candidateStage.replace("stage",""))>=19&&r.depthCacheAudit?.ok!==true)||(Number(candidateStage.replace("stage",""))>=20&&r.final?.visibilityTransfer?.transferred!==true)||(Number(candidateStage.replace("stage",""))>=21&&!r.dayThinPass))))||(Number(candidateStage.replace("stage",""))>=5&&results.find(r=>r.version==="candidate")?.warmCachePass!==true))process.exitCode=1;
 
 if(Number(candidateStage.replace('stage',''))>=23&&results.some(x=>x.version==='candidate'&&(!x.batchAudit?.ok||!x.reflectionEdgeAudit?.ok)))process.exitCode=1;
+
+if(Number(candidateStage.replace('stage',''))>=24&&results.some(x=>x.version==='candidate'&&!x.continuousAudit?.ok))process.exitCode=1;
