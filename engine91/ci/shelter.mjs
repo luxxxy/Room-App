@@ -3,7 +3,7 @@
  * Diagnostic JSON only. No private images or room screenshot exported. */
 import fs from 'node:fs/promises';import path from 'node:path';import http from 'node:http';import {createRequire} from 'node:module';
 const root=path.resolve('.room91qa'),require=createRequire(path.join(root,'package.json')),{chromium}=require('playwright');
-const settings={scale:50,sun:512,lamp:256,mirrorSize:128,mirrorMSAA:0,volume:0,wet:0,probe:0,geometryDetail:1,textureDetail:1,giAtlas:50,giGrid:50,giSamples:.25,giBounces:2,lampAtlas:50,diagnostics:true,fpsLimit:30,adaptive:false,horizonAO:true,volumeDepth:false,giIdle:false};
+const settings={scale:50,sun:512,lamp:256,mirrorSize:128,mirrorMSAA:0,volume:0,wet:0,probe:0,geometryDetail:1,textureDetail:1,giAtlas:50,giGrid:50,giSamples:1,giBounces:2,lampAtlas:50,diagnostics:true,fpsLimit:30,adaptive:false,horizonAO:true,volumeDepth:false,giIdle:false};
 const hook=`window.roomShelterQA111=()=>{
  const wallSets=[{axis:0,coord:2.449,n:[-1,0,0],vary:2,shelter:[1.25,1.42,1.6,1.78,1.96,2.14,2.32,2.5,2.65],exposed:[-.95,-.65,-.35,.0,.35,.65,.95]},{axis:2,coord:2.799,n:[0,0,-1],vary:0,shelter:[1.02,1.12,1.22,1.32,1.42,1.52,1.67,1.83,2.00,2.18,2.4],exposed:[-.8,-.4,0,.4,.7]}];
  const points=[];
