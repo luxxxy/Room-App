@@ -12,7 +12,7 @@ window.roomCI91={
  frame(){return mirrorFrame534;},
  worldContactAudit(){
   if(typeof contactData108==='undefined')return {skip:true};
-  const spec=contactSpec108;
+  const spec=contactSpec108,tiles=contactData108.length/(spec.nx*spec.ny*spec.nz*4);
   function sample(p,n){
    const q=p.map((v,k)=>(v+n[k]*.086-spec.lo[k])/(spec.hi[k]-spec.lo[k]));
    const g=q.map((v,k)=>Math.max(0,Math.min(1,v))*([spec.nx,spec.ny,spec.nz][k]-1));
@@ -21,7 +21,7 @@ window.roomCI91={
    for(let k=0;k<3;k++){
     let t=0;for(let dz=0;dz<2;dz++)for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){
      const x=Math.min(dim[0]-1,a[0]+dx),y=Math.min(dim[1]-1,a[1]+dy),z=Math.min(dim[2]-1,a[2]+dz);
-     const idx=4*(x+spec.nx*2*(y+spec.ny*z)+(n[k]<0?spec.nx:0))+k;
+     const idx=4*(x+spec.nx*tiles*(y+spec.ny*z)+(n[k]<0?spec.nx:0))+k;
      t+=contactData108[idx]/255*(dx?f[0]:1-f[0])*(dy?f[1]:1-f[1])*(dz?f[2]:1-f[2]);
     }
     val+=t*Math.abs(n[k]);den+=Math.abs(n[k]);
