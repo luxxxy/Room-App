@@ -1,2 +1,2 @@
-stage26 exact 7685c35562af877d907966968a1cf12f7e148fe788c9931043e2657a031b5225; remove obsolete drawer seams, corrected crown, wardrobe panel sweep clearance, broad pillow folds and duvet edge; isolated neutral geometry only
-2026-12-26T08:25Z
+stage27 exact 02a61562abd98ead7edd4b06b5697e706504db41a2883cd5615dd5773ded72b8; one pillow, corrected hinge axes and narrowed leaf edges; actual neutral isolated geometry and drawer/door sweep test
+2026-12-26T08:35Z
