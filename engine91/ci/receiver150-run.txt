@@ -1,1 +1,1 @@
-Receiver clearance experiment numeric-only exact stage78, matrix baseline/adaptive.
+Exact unchanged receiver candidate / corrected survey anchor and held-out corner weight.
