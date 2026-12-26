@@ -7,13 +7,13 @@ candidate=root/'.room91qa/candidate'
 assert (candidate/'room.html').is_file()
 gradle=root/'app/build.gradle';s=gradle.read_text()
 assert s.count("applicationId 'com.room.app'")==1
-s=s.replace("applicationId 'com.room.app'","applicationId 'com.room.app.engine91test12'",1)
-s,n=re.subn(r"versionCode\s+\d+;\s*versionName\s+'[^']+'","versionCode 921; versionName '9.1.11-test'",s,count=1)
+s=s.replace("applicationId 'com.room.app'","applicationId 'com.room.app.engine92realism'",1)
+s,n=re.subn(r"versionCode\s+\d+;\s*versionName\s+'[^']+'","versionCode 930; versionName '9.2-realism-test'",s,count=1)
 assert n==1
 gradle.write_text(s)
 manifest=root/'app/src/main/AndroidManifest.xml';m=manifest.read_text()
 assert m.count('android:label="Room"')==1
-manifest.write_text(m.replace('android:label="Room"','android:label="Room Engine 9.1 TEST 12"',1))
+manifest.write_text(m.replace('android:label="Room"','android:label="Room Engine 9.2 Realism"',1))
 # Replace the test checkout's scene assets with the exact candidate; old
 # production release and branch source are unchanged.
 for f in [assets/'room.html']:
