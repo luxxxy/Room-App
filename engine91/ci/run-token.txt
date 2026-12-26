@@ -1,2 +1,2 @@
-candidate-only stage22: three physical shadow-aware pane samples, rear receiver thin bars at oblique window light, depth miss counter race fixed
-2026-12-26T07:01Z
+candidate-only stage23; TEST3 development; exact stage22 parent, camera-pan reflection validity and render-only batching, actual source/interaction and performance regressions; no APK/release
+2026-12-26T07:46Z
