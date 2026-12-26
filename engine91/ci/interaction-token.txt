@@ -1,2 +1,2 @@
-stage24 exact candidate; repeat all actual actions, light controls, geometry and graphics regressions; no publish
-2026-12-26T07:56Z
+stage27 candidate 02a61562abd98ead7edd4b06b5697e706504db41a2883cd5615dd5773ded72b8; contextual switch, curtain, window, dryer, TV, fan, door, graphics regression
+2026-12-26T08:35Z
