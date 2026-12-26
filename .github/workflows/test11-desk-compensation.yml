@@ -1,0 +1,66 @@
+name: TEST11 exact desk reflectance compensation close QA
+on:
+  push:
+    branches: [qa/test11-materials]
+    paths:
+      - '.github/workflows/test11-desk-compensation.yml'
+      - 'engine91/ci/test11-desk/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  hardmaterials:
+    if: github.ref == 'refs/heads/qa/test11-materials'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned renderer and Chromium
+        run: |
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0
+          pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Reconstruct and verify exact production stage59
+        run: |
+          bash engine91/ci/prepare_qa.sh
+          echo '66e1a4dfd93e1a8c844e21084df781a4dd85e8c9f69a0c8c679fb63b84b79958  .room91qa/candidate/room.html' | sha256sum -c
+      - name: Retrieve exact tested APK and seed
+        uses: actions/download-artifact@v4
+        with:
+          name: room91-tested-apk-ad37f3027d61ca73cb50715f6132c9be8dedf12d
+          run-id: 51967338861
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: .room91qa/tested-apk
+      - name: Exact candidate material patch and matched actual views
+        run: |
+          set -o pipefail
+          mkdir -p .room91qa/hardmaterials .room91qa/hard-visuals
+          python engine91/ci/patch_hardmaterials_v3.py .room91qa/candidate/room.html .room91qa/hardmaterials/pre.html
+          python engine91/ci/test11-desk/patch_desk_compensation.py .room91qa/hardmaterials/pre.html .room91qa/hardmaterials/room.html --rebase
+          export QA_APK=.room91qa/tested-apk/Room-Engine-9.1-TEST-10.apk
+          python -u engine91/ci/test11-desk/desk_qa.py
+      - name: Authenticate and encrypt actual private scene frames
+        if: always()
+        run: |
+          set -o pipefail
+          if test -d .room91qa/hard-visuals; then
+            tar -C .room91qa/hard-visuals -czf - . | openssl cms -encrypt -aes-256-gcm -binary -outform DER -out .room91qa/hardmaterials-visuals.cms -recip engine91/ci/test11-qa-public.crt -keyopt rsa_padding_mode:oaep -keyopt rsa_oaep_md:sha256
+          fi
+      - name: Retain encrypted screenshots and numeric diagnostics only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test11-desk-compensation-${{ github.sha }}
+          path: |
+            .room91qa/hardmaterials-visuals.cms
+            .room91qa/hardmaterials-report.json
+          include-hidden-files: true
+          retention-days: 7
