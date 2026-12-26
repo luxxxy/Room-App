@@ -1,0 +1,1 @@
+stage78 exact packed baseline artifact17942507779 vs candidate7c93820a; strict all arrays; numeric only
