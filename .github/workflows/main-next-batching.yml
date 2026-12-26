@@ -1,0 +1,54 @@
+name: MAIN next actual exact late batches and probe validation
+on:
+  push:
+    branches: [qa/main-next-batching]
+    paths:
+      - '.github/workflows/main-next-batching.yml'
+      - 'engine91/ci/main-next-batching/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  measured:
+    if: github.ref == 'refs/heads/qa/main-next-batching'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned actual renderer
+        run: |
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0
+          pip install playwright==1.62.0 pillow
+          python -m playwright install --with-deps chromium
+      - name: Reconstruct and verify exact delivered stage77
+        run: |
+          bash engine91/ci/prepare_qa.sh
+          echo 'a7a4882354711ac02c6c8ba0e6778241eb13fdf8342bcafe5eaee3ed83ca9dba  .room91qa/candidate/room.html' | sha256sum -c
+          mkdir -p .room91qa/batch-candidate
+          python engine91/ci/main-next-batching/patch_late_batches137.py .room91qa/candidate/room.html .room91qa/batch-candidate/room.html
+          echo '70f16f11d7ef70192629353df7298e65f98280fa56004a1931340ce8dc427258  .room91qa/batch-candidate/room.html' | sha256sum -c
+      - name: Retrieve exact delivered stage77 seed
+        uses: actions/download-artifact@v4
+        with:
+          name: room92-final77-seed-quarantine-942f0c37abf35d569b17407bed2910323fbac28a
+          run-id: 52011568000
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: .room91qa/exact-seed
+      - name: Actual same-seed paired legacy/new draw, probe, image and fallback checks
+        run: python -u engine91/ci/main-next-batching/paired_batches_qa.py
+      - name: Retain numeric report only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: main-next-batching-${{ github.sha }}
+          path: .room91qa/main-batching-report.json
+          include-hidden-files: true
+          retention-days: 7
