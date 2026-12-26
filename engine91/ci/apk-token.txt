@@ -1,2 +1,2 @@
-Same stage12 verified scene; Android run3 installed but first paint timed out; use alternate ANGLE software GPU, allow local embedded data/blob and record diagnostics, reduced smoke fallback explicitly labelled.
-2026-12-25T23:10Z
+stage22 exact e7e76f224cdb13aba9d7bedd5d470a569e08649fbbf228eb002aa13925bf59f9 passed actual browser source, whole-scene, thin rack daylight, mobile, depth cache and all interaction tests; build isolated TEST 2 APK and validate Android default settings
+2026-12-26T07:09Z
