@@ -1,0 +1,2 @@
+candidate-only
+Stage47 final 1bcfa4667ab6ba8df27fe57d2b9bfdabc9bff4c70f78f8be74e99ea23b1623b3. Exact packed all-source browser and shader regression.
