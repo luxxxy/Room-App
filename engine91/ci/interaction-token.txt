@@ -1,1 +1,1 @@
-Stage45 exact 5c8a2993a7d5bf814ac5ca30e386a546de57fbdab70890f274c2b2fdf85bbb85; stable retained AO, stale cancellation and all interactions.
+Stage46 exact 38f8ec6c921531a48e405d1ff6fd6fa4aa23b42dc2f9e3fd501a9cc470e75104; verify retained AO and interactions after packed texture.
