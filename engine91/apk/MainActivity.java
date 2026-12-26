@@ -25,7 +25,7 @@ public class MainActivity extends Activity {
     private static final String LOCAL = "https://room.local/room.html";
     private WebView web;
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private boolean firstReady, giReady, destroyed, reducedSmoke;
+    private boolean firstReady, giReady, dynamicReady, destroyed, reducedSmoke;
     private int checks, postGI;
     private long launchedAt;
     @Override public void onCreate(Bundle state) {
@@ -108,11 +108,11 @@ public class MainActivity extends Activity {
         });
         setContentView(web); launch();
     }
-    private void launch(){firstReady=false;giReady=false;checks=0;postGI=0;launchedAt=SystemClock.elapsedRealtime();handler.removeCallbacks(poll);web.loadUrl(LOCAL);handler.postDelayed(poll,1000);}
+    private void launch(){firstReady=false;giReady=false;dynamicReady=false;checks=0;postGI=0;launchedAt=SystemClock.elapsedRealtime();handler.removeCallbacks(poll);web.loadUrl(LOCAL);handler.postDelayed(poll,1000);}
     private final Runnable poll=new Runnable() {
         @Override public void run(){
             if(destroyed||web==null||checks++>850)return;
-            web.evaluateJavascript("(function(){var h=window.roomGPUHealth42?window.roomGPUHealth42():null;var p=window.roomRenderPasses894;var g=window.roomGI870;var passes=p&&p.passes||{};var dp=window.roomDepthPass89||{};var e=document.querySelector('#err');var l=window.roomLightingProgress800||{};var f=window.roomPerformance31||{};var c=window.roomGIFast91||{};var seed=window.roomGISeed104||{};var contact=window.roomContact108?window.roomContact108():{};return JSON.stringify({documentReady:document.readyState,canvasCount:document.querySelectorAll('canvas').length,hasGpu:!!h,stage:l.stage||'',giMs:l.elapsedMs||0,fps:f.fps||0,p95:f.frameP95||0,calls:p?p.totalCalls:0,mainCalls:passes.scene?passes.scene.calls:0,reflectionCalls:passes.planarReflection?passes.planarReflection.calls:0,depthCalls:passes.depth?passes.depth.calls:0,triangles:p?p.totalTriangles:0,sceneRatio:p?p.ratio:0,outputRatio:p?p.outputRatio:0,depthCache:!!dp.cached,cache:!!c.hit,seed:!!seed.hit,contact:!!contact.valid&&contact.strength>0,shelter:contact.shelterReady===1,ready:!!(h&&p&&p.totalCalls>0&&Array.from(document.querySelectorAll('canvas')).some(c=>c.style.visibility==='visible')),shaderErrors:h?h.shaderErrors:0,contextLost:h?h.contextLost:false,gi:!!(g&&g.daylightValid&&g.artificialValid),err:e?e.textContent:''});})()", value -> {
+            web.evaluateJavascript("(function(){var h=window.roomGPUHealth42?window.roomGPUHealth42():null;var p=window.roomRenderPasses894;var g=window.roomGI870;var passes=p&&p.passes||{};var dp=window.roomDepthPass89||{};var e=document.querySelector('#err');var l=window.roomLightingProgress800||{};var f=window.roomPerformance31||{};var c=window.roomGIFast91||{};var seed=window.roomGISeed104||{};var contact=window.roomContact108?window.roomContact108():{};var sources=window.roomDynamicSources44?window.roomDynamicSources44():{};return JSON.stringify({documentReady:document.readyState,canvasCount:document.querySelectorAll('canvas').length,hasGpu:!!h,stage:l.stage||'',giMs:l.elapsedMs||0,fps:f.fps||0,p95:f.frameP95||0,calls:p?p.totalCalls:0,mainCalls:passes.scene?passes.scene.calls:0,reflectionCalls:passes.planarReflection?passes.planarReflection.calls:0,depthCalls:passes.depth?passes.depth.calls:0,triangles:p?p.totalTriangles:0,sceneRatio:p?p.ratio:0,outputRatio:p?p.outputRatio:0,depthCache:!!dp.cached,cache:!!c.hit,seed:!!seed.hit,contact:!!contact.valid&&contact.strength>0,shelter:contact.shelterReady===1,solarSupported:!!sources.solarSupported,solarWorker:!!sources.solarWorker,solarBytes:sources.solarBytes||0,solarError:sources.solarError||'',clockBounce:!!(sources.clock&&sources.clock.patches>0&&sources.clock.receivers.some(v=>v.nonzero>0)),ddgi:!!sources.ddgi,motion:!!sources.motion,ready:!!(h&&p&&p.totalCalls>0&&Array.from(document.querySelectorAll('canvas')).some(c=>c.style.visibility==='visible')),shaderErrors:h?h.shaderErrors:0,contextLost:h?h.contextLost:false,gi:!!(g&&g.daylightValid&&g.artificialValid),err:e?e.textContent:''});})()", value -> {
                 try{
                     Object parsed=new JSONTokener(value).nextValue();
                     if(parsed instanceof String){
@@ -122,13 +122,15 @@ public class MainActivity extends Activity {
                         if(data.optBoolean("ready")&&!data.optBoolean("contextLost")&&data.optInt("shaderErrors")==0&&data.optString("err").isEmpty()&&!firstReady){firstReady=true;Log.i(TAG,"ROOM91_SMOKE_READY elapsedMs="+(SystemClock.elapsedRealtime()-launchedAt)+" reduced="+reducedSmoke);}
                         if("error".equals(data.optString("stage")))Log.e(TAG,"ROOM91_GI_ERROR");
                         if(firstReady&&data.optBoolean("gi")&&data.optBoolean("contact")&&data.optBoolean("shelter")&&!giReady){giReady=true;Log.i(TAG,"ROOM91_GI_READY elapsedMs="+(SystemClock.elapsedRealtime()-launchedAt)+" bakeMs="+data.optLong("giMs")+" fullCache="+data.optBoolean("cache")+" shippedSeed="+data.optBoolean("seed")+" worldContact="+data.optBoolean("contact")+" shelter="+data.optBoolean("shelter"));}
+                        if(!data.optString("solarError").isEmpty())Log.e(TAG,"ROOM91_DYNAMIC_ERROR solar="+data.optString("solarError"));
+                        if(giReady&&data.optBoolean("clockBounce")&&data.optBoolean("ddgi")&&data.optBoolean("motion")&&(!data.optBoolean("solarSupported")||data.optBoolean("solarWorker"))&&!dynamicReady){dynamicReady=true;Log.i(TAG,"ROOM91_DYNAMIC_READY clock=true ddgi=true motion=true solarSupported="+data.optBoolean("solarSupported")+" solarWorker="+data.optBoolean("solarWorker")+" solarBytes="+data.optLong("solarBytes"));}
                         if(firstReady&&(checks%5==0||giReady)){
                             Log.i(TAG,"ROOM91_PERF stage="+data.optString("stage")+" fps="+data.optDouble("fps")+" p95Ms="+data.optDouble("p95")+" calls="+data.optInt("calls")+" mainCalls="+data.optInt("mainCalls")+" reflectionCalls="+data.optInt("reflectionCalls")+" depthCalls="+data.optInt("depthCalls")+" triangles="+data.optLong("triangles")+" sceneRatio="+data.optDouble("sceneRatio")+" outputRatio="+data.optDouble("outputRatio")+" depthCached="+data.optBoolean("depthCache")+" gpuErrors="+data.optInt("shaderErrors"));
                         }
-                        if(giReady)postGI++;
+                        if(giReady&&dynamicReady)postGI++;
                     }
                 }catch(Exception e){Log.w(TAG,"Telemetry parse failed");}
-                if(!destroyed&&(!giReady||postGI<5))handler.postDelayed(this,1000);
+                if(!destroyed&&(!giReady||!dynamicReady||postGI<5))handler.postDelayed(this,1000);
             });
         }
     };
