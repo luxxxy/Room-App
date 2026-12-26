@@ -2,7 +2,13 @@
 // Installed inside the completed bake closure, using the exact current BVH,
 // texture reflectance, glazing, curtain and sourceReturn141 emitter model.
 window.roomLocalIrradiance154=async function(){
- const started=performance.now(),packet=await getTransportPacket91(),ray=makePackedRay91(packet,reflect345);
+ const started=performance.now(),packet=await getTransportPacket91();
+ // Packed transport stores the texture transform as a numeric matrix,
+ // not Three.Texture. Match the exact current worker's reflectance path.
+ const wrap154=(v,mode)=>{if(v>=0&&v<=1)return v;if(mode===1000)return v-Math.floor(v);if(mode===1002)return Math.abs(Math.floor(v)%2)===1?Math.ceil(v)-v:v-Math.floor(v);return Math.max(0,Math.min(1,v));};
+ const index154=(i,n,wrap)=>wrap===1000?((i%n)+n)%n:Math.max(0,Math.min(n-1,i));
+ function reflect154(t,u,v){if(!t.uv||!t.tex||!t.data)return t.mat;const a=1-u-v,x=a*t.uv[0]+u*t.uv[2]+v*t.uv[4],y=a*t.uv[1]+u*t.uv[3]+v*t.uv[5],m=t.tex.matrix;let U=wrap154(m[0]*x+m[3]*y+m[6],t.tex.wrapS),V=wrap154(m[1]*x+m[4]*y+m[7],t.tex.wrapT);if(t.tex.flipY)V=1-V;if(!Number.isFinite(U)||!Number.isFinite(V))return t.mat;const n=giTexSize611,px=U*n-.5,py=V*n-.5,ix=Math.floor(px),iy=Math.floor(py),fx=px-ix,fy=py-iy,x0=index154(ix,n,t.tex.wrapS),x1=index154(ix+1,n,t.tex.wrapS),y0=n*index154(iy,n,t.tex.wrapT),y1=n*index154(iy+1,n,t.tex.wrapT);let r=0,g=0,b=0,w=0;const linear=t.tex.colorSpace==='srgb'?srgb69:linear71;for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){const i=4*((dx?x1:x0)+(dy?y1:y0));if(t.data[i+3]<128)continue;const q=(dx?fx:1-fx)*(dy?fy:1-fy);r+=q*linear[t.data[i]];g+=q*linear[t.data[i+1]];b+=q*linear[t.data[i+2]];w+=q;}return w>1e-8?boundReflectance831([t.base[0]*r/w,t.base[1]*g/w,t.base[2]*b/w]):t.mat;}
+ const ray=makePackedRay91(packet,reflect154);
  const dot=(a,b)=>a.reduce((s,v,k)=>s+v*b[k],0),lum=a=>a[0]*.2126+a[1]*.7152+a[2]*.0722,add=(a,w,g)=>{for(let k=0;k<3;k++)a[k]+=w[k]*g;},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>{const l=Math.hypot(...a);return a.map(v=>v/Math.max(1e-12,l));};
  const visible=(o,w)=>{const d=w.map((v,k)=>v-o[k]),len=Math.hypot(...d);return len<.001||!ray(o,d.map(v=>v/len),len-.0005,false,.0002);};
  const throughWindow=(o,w)=>{const dz=o[2]-w[2];if(dz<=.015)return visible(o,w);const q=w.map((v,k)=>v+(v-o[k])*(.19/dz));return visible(o,q);};
