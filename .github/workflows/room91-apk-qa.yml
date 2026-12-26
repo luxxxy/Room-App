@@ -14,7 +14,7 @@ jobs:
   test-apk:
     if: github.ref == 'refs/heads/room-engine-9.1'
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,20 +30,24 @@ jobs:
       - name: Verify source and prepare separate test application
         run: |
           mkdir -p .room91qa
-          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0 playwright@1.62.1
+          .room91qa/node_modules/.bin/playwright install --with-deps chromium
           bash engine91/ci/prepare_qa.sh
+          node engine91/ci/seed.mjs
           python3 engine91/apk/prepare_test_apk.py
       - name: Build signed debug test APK, not a release
         run: |
           gradle :app:assembleDebug
           APK=app/build/outputs/apk/debug/app-debug.apk
           cmp .room91qa/candidate/room.html <(unzip -p "$APK" assets/room.html)
+          cmp .room91qa/gi-seed91.json <(unzip -p "$APK" assets/gi-seed91.json)
           BT="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)"
           "$BT" verify --verbose --print-certs "$APK"
           "$(dirname "$BT")/aapt" dump badging "$APK" | head -6
           mkdir -p .room91qa/test-apk
-          cp "$APK" .room91qa/test-apk/Room-Engine-9.1-TEST-2.apk
-          sha256sum .room91qa/test-apk/Room-Engine-9.1-TEST-2.apk
+          cp .room91qa/gi-seed-report.json .room91qa/test-apk/gi-seed-report.json
+          cp "$APK" .room91qa/test-apk/Room-Engine-9.1-TEST-3.apk
+          sha256sum .room91qa/test-apk/Room-Engine-9.1-TEST-3.apk
       - name: Set up Android emulator
         run: |
           test -e /dev/kvm
@@ -76,39 +80,19 @@ jobs:
           adb shell wm size 480x800
       - name: Install and verify actual Android WebView first paint
         run: |
-          adb install .room91qa/test-apk/Room-Engine-9.1-TEST-2.apk
+          adb install .room91qa/test-apk/Room-Engine-9.1-TEST-3.apk
           adb logcat -c
-          adb shell am start -n com.room.app.engine91test2/com.room.app.MainActivity
+          adb shell am start -n com.room.app.engine91test3/com.room.app.MainActivity
           wait_ready() {
             timeout "$1" bash -c 'until adb logcat -d -s Room91Smoke | grep -q ROOM91_SMOKE_READY; do if adb logcat -d -s Room91Smoke | grep -E "ROOM91_SMOKE_ERROR|ROOM91_GI_ERROR|MAIN_ERROR|RENDERER_GONE|ASSET_ERROR"; then exit 1; fi; sleep 4; done'
           }
-          PROFILE=default
-          if wait_ready 180; then
-            echo "First paint passed at default settings."
-          else
-            code=$?
-            adb logcat -d -s Room91Smoke > .room91qa/device-default.txt
-            cat .room91qa/device-default.txt
-            test "$code" = 124
-            # Same signed APK, lower QA graphics only in this fresh emulator.
-            # Do not silently call it a default settings pass.
-            PROFILE=reduced
-            adb shell am force-stop com.room.app.engine91test2
-            adb shell pm clear com.room.app.engine91test2
-            adb logcat -c
-            adb shell am start -n com.room.app.engine91test2/com.room.app.MainActivity --ez room91ReducedSmoke true
-            wait_ready 300
-          fi
-          if timeout 360 bash -c 'until adb logcat -d -s Room91Smoke | grep -q ROOM91_GI_READY; do if adb logcat -d -s Room91Smoke | grep -E "ROOM91_SMOKE_ERROR|ROOM91_GI_ERROR|MAIN_ERROR|RENDERER_GONE|ASSET_ERROR"; then exit 1; fi; sleep 6; done'; then
-            sleep 15
-            echo "Android first paint and GI completed; profile=$PROFILE" > .room91qa/test-apk/device-result.txt
-          else
-            code=$?
-            test "$code" = 124
-            echo "Android first paint passed; GI timed out after 360s; profile=$PROFILE; browser GI verified separately" > .room91qa/test-apk/device-result.txt
-          fi
+          wait_ready 360
+          timeout 360 bash -c 'until adb logcat -d -s Room91Smoke | grep -q ROOM91_GI_READY; do if adb logcat -d -s Room91Smoke | grep -E "ROOM91_SMOKE_ERROR|ROOM91_GI_ERROR|MAIN_ERROR|RENDERER_GONE|ASSET_ERROR"; then exit 1; fi; sleep 6; done'
+          sleep 15
+          echo "Android first paint and exact shipped GI seed completed; profile=default" > .room91qa/test-apk/device-result.txt
           adb logcat -d -s Room91Smoke > .room91qa/test-apk/device-smoke.txt
           grep ROOM91_SMOKE_READY .room91qa/test-apk/device-smoke.txt
+          grep -E 'ROOM91_GI_READY .*fullCache=true shippedSeed=true' .room91qa/test-apk/device-smoke.txt
           ! grep -E 'ROOM91_SMOKE_ERROR|ROOM91_GI_ERROR|MAIN_ERROR|RENDERER_GONE|ASSET_ERROR' .room91qa/test-apk/device-smoke.txt
           if [ -f .room91qa/device-default.txt ]; then cp .room91qa/device-default.txt .room91qa/test-apk/device-default.txt; fi
       - name: Collect failure device diagnostics
@@ -117,7 +101,7 @@ jobs:
           mkdir -p .room91qa
           timeout 20 adb logcat -d -s Room91Smoke AndroidRuntime chromium | sed -E 's#data:[^ ]+#[embedded image omitted]#g' | tail -300 > .room91qa/device-failure.txt || true
           timeout 10 adb shell dumpsys webviewupdate >> .room91qa/device-failure.txt || true
-          timeout 10 adb shell pidof com.room.app.engine91test2 >> .room91qa/device-failure.txt || true
+          timeout 10 adb shell pidof com.room.app.engine91test3 >> .room91qa/device-failure.txt || true
       - name: Save emulator failure diagnostics only
         if: failure()
         uses: actions/upload-artifact@v4
