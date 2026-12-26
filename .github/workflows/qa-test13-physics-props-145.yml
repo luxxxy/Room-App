@@ -1,7 +1,7 @@
 name: Room Engine TEST13 isolated physics extra props
 on:
   push:
-    branches: ['qa/test13-physics-props-145-shelf-proxy-v2']
+    branches: ['qa/test13-physics-props-145-shelf-proxy-diagnostic']
     paths: ['.github/workflows/qa-test13-physics-props-145.yml','engine91/qa-test13-physics-props-145/**']
 permissions:
   contents: read
@@ -57,7 +57,7 @@ jobs:
           echo '4f0dbaff843df59444e6fd90b5409709ce5ebe8d3c2d20c7887e6bd9286275a2  .room91qa/candidate/room.html' | sha256sum -c
           python3 engine91/qa-test13-physics-props-145/shelf-proxy.py .room91qa/candidate/room.html .room91qa/candidate/shelf-proxy.html
           mv .room91qa/candidate/shelf-proxy.html .room91qa/candidate/room.html
-          sha256sum .room91qa/candidate/room.html
+          echo '6d2f2d3dab83bdedf6aaf798fd9893bd29c16e3c0b66a6044c62eae0bf48f666  .room91qa/candidate/room.html' | sha256sum -c
           npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts playwright@1.62.1 three@0.160.0
           cd .room91qa && npx playwright install chromium
       - name: Actual room contextual actions, geometry, prop placement and light continuity
@@ -76,7 +76,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: room91-test13-physics-props-145-shelf-proxy-v2-${{ github.sha }}
+          name: room91-test13-physics-props-145-shelf-proxy-diagnostic-${{ github.sha }}
           path: |
             .room91qa/interaction-report.json
             .room91qa/interaction-export/*.cms
