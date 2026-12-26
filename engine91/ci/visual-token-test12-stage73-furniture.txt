@@ -1,0 +1,1 @@
+TEST12 final candidate stage73 source sha256 dbc932e035eb2a7e4a0186998440c3ce84590363641a94ce34fd320442056d8f; furniture exact isolated verification.
