@@ -50,7 +50,7 @@ jobs:
           (p/'interior/base.html').write_bytes(base)
           PY
           python engine91/ci/test12-interior/patch_interior133.py .room91qa/interior/base.html .room91qa/interior/room.html
-          echo 'e7220465dd0a1086de43acca49f2be5d831bd61bea627defd496ed92dcdea99b  .room91qa/interior/room.html' | sha256sum -c
+          echo 'a822e8f9340d204664cfea852e5c3800b22ca4a3f70f66fa68dada3b0695ccf6  .room91qa/interior/room.html' | sha256sum -c
       - name: Actual matched HDR renderer and material regression
         run: |
           export QA_BASE=.room91qa/interior/base.html QA_CANDIDATE=.room91qa/interior/room.html QA_OUT=.room91qa/interior-out QA_PROFILE=${{ matrix.profile }}

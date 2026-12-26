@@ -33,7 +33,8 @@ const interiorAudit133={applied:false,rows:[],overlap:[],missing:[],warnings:[],
 function interiorSlots133(m){return ['map','normalMap','bumpMap','roughnessMap','metalnessMap','alphaMap','aoMap','lightMap','emissiveMap','clearcoatMap','clearcoatRoughnessMap','clearcoatNormalMap','transmissionMap','thicknessMap'].filter(k=>!!m[k]).map(k=>[k,m[k].uuid]);}
 function applyInteriorMaterials133(){
  if(interiorAudit133.applied)return;interiorAudit133.applied=true;
- const previous=new Set([...(window.roomHardMaterials129?.().materials||[]),...(window.roomTextileAudit132?.()||[]),...(window.roomOptics132?.().materials||[])].map(m=>m.id));
+ const optics=window.roomOptics132?.().materials||[];if(optics.some(m=>!Number.isInteger(m.id)))throw Error('Missing previous optical material IDs');
+ const previous=new Set([...(window.roomHardMaterials129?.().materials||[]),...(window.roomTextileAudit132?.()||[]),...optics].map(m=>m.id));interiorAudit133.previousCount=previous.size;
  const quality={value:1};const refresh=()=>{quality.value=Math.max(0,Math.min(1,(gfx610.relief??100)/100))*(gfx610.textureDetail===0?0:1);};const oldGfx=gfxApply610;gfxApply610=function(...args){const result=oldGfx.apply(this,args);refresh();return result;};refresh();
  const found=new Map();scene.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){const k=m?.userData?.roomInteriorMaterial133;if(!k)continue;let a=found.get(m);if(!a){a={m,k,objects:[],visible:0,mapless:0};found.set(m,a);}a.objects.push(o);let visible=true;for(let p=o;p;p=p.parent)if(!p.visible){visible=false;break;}if(visible)a.visible++;if(!o.geometry?.attributes.uv)a.mapless++;}});
  for(const a of found.values()){
@@ -94,5 +95,5 @@ function applyInteriorMaterials133(){
   if(!invariant)throw Error('Interior material lost base invariant '+k);
   interiorAudit133.rows.push({id:m.id,kind:k,meshes:objects.length,visible,mapless,names:objects.slice(0,8).map(o=>o.name||o.parent?.name||o.geometry.type),old,now,slots:slots.map(a=>a[0]),sameSlots:true,invariant});
  }
- window.roomInteriorAudit133=()=>({applied:interiorAudit133.applied,rows:interiorAudit133.rows,overlap:interiorAudit133.overlap,missing:interiorAudit133.missing,warnings:interiorAudit133.warnings,profiles:interiorAudit133.profiles,shaderHooks:interiorAudit133.shaderHooks,textureSourcesAdded:0,samplerSlotsAdded:0});
+ window.roomInteriorAudit133=()=>({applied:interiorAudit133.applied,previousCount:interiorAudit133.previousCount,rows:interiorAudit133.rows,overlap:interiorAudit133.overlap,missing:interiorAudit133.missing,warnings:interiorAudit133.warnings,profiles:interiorAudit133.profiles,shaderHooks:interiorAudit133.shaderHooks,textureSourcesAdded:0,samplerSlotsAdded:0});
 }

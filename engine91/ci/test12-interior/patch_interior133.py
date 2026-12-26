@@ -33,6 +33,12 @@ rep('mat(jug?0x6a4d8c:0xe9e5d7,.76),.008)',"interiorMark133(mat(jug?0x6a4d8c:0xe
 rep('C(g,xx,.68,-.12,.033,.03,0xc52c31);',"interiorMark133(C(g,xx,.68,-.12,.033,.03,0xc52c31).material,'bottleCap');")
 rep('let o=C(p,x,y+.035,.10,.032,.32,0xb87943);o.rotation.z=',"let o=C(p,x,y+.035,.10,.032,.32,0xb87943);interiorMark133(o.material,'toolWood');o.rotation.z=")
 rep('const nickel97=mat(0x9c9b91,.35,.72), paper97=mat(0xe4ded0,.85), core97=mat(0xa58c65,.9), timber97=mat(0xc38b51,.65);',"const nickel97=interiorMark133(mat(0x9c9b91,.35,.72),'nickelHardware'), paper97=interiorMark133(mat(0xe4ded0,.85),'paper'), core97=interiorMark133(mat(0xa58c65,.9),'paperCore'), timber97=interiorMark133(mat(0xc38b51,.65),'toolWood');")
+# Existing optics audit did not expose material IDs; add the same diagnostic
+# field used by the prior exact stage65 coverage QA. This does not touch any
+# previous material, shader or render path, but makes exclusion complete.
+auditOld='({kind,roughness:m.roughness';auditNew='({id:m.id,kind,roughness:m.roughness'
+if s.count(auditOld)==1:rep(auditOld,auditNew)
+else:assert '--rebase' in sys.argv and s.count(auditNew)==1
 # After existing hard profiles, before GI material reflectance capture. No
 # change to optics/textile callbacks or their material IDs.
 rep('applyHardMaterials129();prepareBounce294();','applyHardMaterials129();applyInteriorMaterials133();prepareBounce294();')
