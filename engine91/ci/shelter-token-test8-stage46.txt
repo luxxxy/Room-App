@@ -1,0 +1,1 @@
+Stage46 38f8ec6c921531a48e405d1ff6fd6fa4aa23b42dc2f9e3fd501a9cc470e75104. Verify unchanged sheltered/exposed irradiance after sampler packing.
