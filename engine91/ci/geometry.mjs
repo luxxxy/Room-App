@@ -32,8 +32,30 @@ window.roomGeometryQA105={
     motion.push({label:f.label,name:f.g.name,open,closed,ok:Math.abs(open)>.20&&Math.abs(closed)<.002});
    }
   }finally{camera.position.copy(oldCamera);for(const [f,t,p,z] of saved){f.target=t;f.g.position.copy(p);f.g.rotation.copy(z);}scene.updateMatrixWorld(true);r.shadowMap.needsUpdate=true;}
-  const geometryOk=drawer.length===4&&ward.length===3&&fronts.every(f=>f.handles===2)&&gaps.every(v=>v>0.001)&&arm.length===2&&pillow.length===2&&arm.every(x=>x.receive&&x.cast)&&pillow.every(x=>x.receive&&x.cast)&&duvet?.min===undefined&&duvet?.bounds?.min[1]<.20&&mattress&&duvet.bounds.max[0]>mattress.bounds.max[0]+.03&&pillow.every(x=>x.bounds.min[1]<mattress.bounds.max[1]+.045)&&extras.includes('Dresser loose charging cable')&&extras.includes('Dresser tapered printed laundry container')&&scene.children.filter(x=>x.name==='Wardrobe jointed crown').length===3&&motion.every(x=>x.ok)&&state348()===snapshot;
-  return {drawerCount:drawer.length,wardrobeDoors:ward.length,fronts,gaps,bed:named,extras,motion,restored:state348()===snapshot,signature:daylightState832().split('|')[0],geometryOk:!!geometryOk};
+  const doorPanels=ward.map(f=>f.parts.find(o=>o.name==='Wardrobe recessed door panel'||(o.isMesh&&Math.abs(o.position.y-1.21)<.001&&o.position.z<.03)));
+  const polygon=o=>{o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;return [[b.min.x,b.min.z],[b.max.x,b.min.z],[b.max.x,b.max.z],[b.min.x,b.max.z]].map(([x,z])=>{const p=new T.Vector3(x,0,z).applyMatrix4(o.matrixWorld);return [p.x,p.z];});};
+  function penetration(a,b){
+   let result=Infinity;
+   for(const p of [a,b])for(let i=0;i<4;i++){const q=p[(i+1)%4],v=[q[0]-p[i][0],q[1]-p[i][1]],n=[-v[1],v[0]],l=Math.hypot(...n);n[0]/=l;n[1]/=l;
+    const a1=a.map(x=>x[0]*n[0]+x[1]*n[1]),b1=b.map(x=>x[0]*n[0]+x[1]*n[1]),d=Math.min(Math.max(...a1),Math.max(...b1))-Math.max(Math.min(...a1),Math.min(...b1));
+    if(d<=0)return 0;result=Math.min(result,d);
+   }return result;
+  }
+  const doorSweep=[];
+  if(doorPanels.every(Boolean)){
+   const original=ward.map(f=>f.g.rotation.y);
+   try{for(let i=0;i<ward.length;i++){
+    let maxPenetration=0,at=0;
+    for(let n=0;n<=36;n++){
+     ward[i].g.rotation.y=ward[i].angle*n/36;scene.updateMatrixWorld(true);
+     const p=polygon(doorPanels[i]);
+     for(let j=0;j<ward.length;j++)if(j!==i){const overlap=penetration(p,polygon(doorPanels[j]));if(overlap>maxPenetration){maxPenetration=overlap;at=n/36;}}
+    }
+    ward[i].g.rotation.y=original[i];scene.updateMatrixWorld(true);doorSweep.push({door:i+1,maxPenetration,at,ok:maxPenetration<=.012});
+   }}finally{ward.forEach((f,i)=>f.g.rotation.y=original[i]);scene.updateMatrixWorld(true);}
+  }
+  const geometryOk=drawer.length===4&&ward.length===3&&fronts.every(f=>f.handles===2)&&gaps.every(v=>v>0.001)&&arm.length===2&&pillow.length===2&&arm.every(x=>x.receive&&x.cast)&&pillow.every(x=>x.receive&&x.cast)&&duvet?.bounds?.min[1]<.20&&mattress&&duvet.bounds.max[0]>mattress.bounds.max[0]+.03&&pillow.every(x=>x.bounds.min[1]<mattress.bounds.max[1]+.045)&&extras.includes('Dresser loose charging cable')&&extras.includes('Dresser tapered printed laundry container')&&scene.children.filter(x=>x.name==='Wardrobe jointed crown').length===3&&motion.every(x=>x.ok)&&doorSweep.length===3&&doorSweep.every(x=>x.ok)&&state348()===snapshot;
+  return {drawerCount:drawer.length,wardrobeDoors:ward.length,fronts,gaps,bed:named,extras,motion,doorSweep,restored:state348()===snapshot,signature:daylightState832().split('|')[0],geometryOk:!!geometryOk};
  },
  neutralView(subject){
   const scene2=new T.Scene();scene2.background=new T.Color(.48,.48,.48);
