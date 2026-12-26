@@ -1,2 +1,2 @@
-stage27 candidate 02a61562abd98ead7edd4b06b5697e706504db41a2883cd5615dd5773ded72b8; contextual switch, curtain, window, dryer, TV, fan, door, graphics regression
-2026-12-26T08:35Z
+stage28 verified source 02a449126bd69ae58521f9b9fd38827ee43408469b595702a1cab9158973956c; actual camera invariance with world contact active, neutral stale contact on real curtain movement, previous action/UI controls
+2026-12-26T09:04Z
