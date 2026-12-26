@@ -14,7 +14,12 @@ window.roomReceiverSurvey150=async function(){
   return reach*sum/255;
  }
  const keys=['day','secondary','artificial','contact','escape'],classes=['gap0to30mm','gap30to75mm','gap75to160mm','gap160to380mm','open'],results={},unique=new Set(),examples=[];
- for(const k of classes)results[k]={count:0,base:[0,0,0,0,0],actual:[0,0,0,0,0],meanClear:0,meanEstimate:0,openReduced:0};
+ for(const k of classes)results[k]={count:0,base:[0,0,0,0,0],actual:[0,0,0,0,0],meanClear:0,meanEstimate:0,openReduced:0,cornerSamples:0,baseBlockedMass:0,actualBlockedMass:0};
+ function blockedMass(p,n,offset){
+  const grid=[nx313,ny313,nz313],g=p.map((v,k)=>Math.max(0,Math.min(grid[k]-1,(v+n[k]*offset-lo[k])/(hi[k]-lo[k])*(grid[k]-1)))),b=g.map(Math.floor),f=g.map((v,k)=>v-b[k]),o=p.map((v,k)=>v+n[k]*.0005);let mass=0;
+  for(let m=0;m<8;m++){const q=b.map((v,k)=>lo[k]+Math.min(grid[k]-1,v+((m>>k)&1))*(hi[k]-lo[k])/(grid[k]-1)),w=f.reduce((a,v,k)=>a*(((m>>k)&1)?v:1-v),1);if(w<1e-6)continue;const d=q.map((v,k)=>v-o[k]),len=Math.hypot(...d);if(len>.002&&ray(o,d.map(v=>v/len),len-.001,false,.0002))mass+=w;}
+  return mass;
+ }
  let checked=0;const stride=Math.max(1,Math.floor(packet.triangles/32000));
  // Held-out barycentric samples deliberately differ from production centroid lattice.
  for(let ti=0;ti<packet.triangles;ti+=stride){
@@ -29,10 +34,11 @@ window.roomReceiverSurvey150=async function(){
   const base=[nominal,.38,.075,.086,.05],actual=panels===4?base:[Math.min(nominal,Math.max(.0003,estimate*.45)),Math.min(.38,Math.max(.0003,estimate*.75)),Math.min(.075,Math.max(.0003,estimate*.45)),Math.min(.086,Math.max(.0003,estimate*.45)),Math.min(.05,Math.max(.0003,estimate*.45))];
   for(let k=0;k<5;k++){R.base[k]+=Number(base[k]>clear+.0005);R.actual[k]+=Number(actual[k]>clear+.0005);}
   if(c===4&&actual[0]<base[0]*.85)R.openReduced++;
+  if(checked%12===0){R.cornerSamples++;R.baseBlockedMass+=blockedMass(p,n,base[0]);R.actualBlockedMass+=blockedMass(p,n,actual[0]);}
   if(c<3&&base[0]>clear&&examples.length<18)examples.push({p,n,clear,estimate,base,actual});
   if(++checked%1000===0)await new Promise(r=>setTimeout(r,0));
  }
- for(const v of Object.values(results)){v.meanClear/=Math.max(1,v.count);v.meanEstimate/=Math.max(1,v.count);}
+ for(const v of Object.values(results)){v.meanClear/=Math.max(1,v.count);v.meanEstimate/=Math.max(1,v.count);v.baseBlockedMass/=Math.max(1,v.cornerSamples);v.actualBlockedMass/=Math.max(1,v.cornerSamples);}
  return {checked,triangles:packet.triangles,panels,bytes:contactData108.byteLength,keys,results,examples,elapsedMs:Math.round(performance.now()-started)};
 };
 `;
@@ -51,7 +57,7 @@ window.roomReceiverView150=function(){
 `;
 const src=await fs.readFile(path.join(root,dir,'room.html'),'utf8');
 if(crypto.createHash('sha256').update(src).digest('hex')!==sha)throw Error('wrong exact source');
-let test=src;for(const [a,b] of [['function trace317(p,d){',survey],['start277().catch(e=>',hook]]){if(test.split(a).length!==2)throw Error('anchor '+a);test=test.replace(a,b+a);}
+const marker='return transportPacket91;\n}\n',entry='start277().catch(e=>';if(src.split(marker).length!==2||src.split(entry).length!==2)throw Error('QA anchors');let test=src.replace(marker,marker+survey).replace(entry,hook+entry);
 await fs.writeFile(path.join(root,dir,'receiver-qa.html'),test);
 const server=http.createServer(async(req,res)=>{try{const file=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname));if(!file.startsWith(root+path.sep))throw Error('outside QA root');const ext=path.extname(file);if(!['.html','.js','.json'].includes(ext))throw Error('unsupported path');res.writeHead(200,{'Content-Type':ext==='.html'?'text/html; charset=utf-8':ext==='.json'?'application/json':'text/javascript; charset=utf-8','Cache-Control':'no-store'});res.end(await fs.readFile(file));}catch{res.writeHead(404);res.end('not found');}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
