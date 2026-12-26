@@ -1,0 +1,39 @@
+name: Stage78 narrow confirmed receiver clearance numeric QA
+on:
+  push:
+    branches: [qa/radiance-receiver153]
+    paths: [engine91/ci/receiver153-run.txt]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/qa/radiance-receiver153'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rehydrate and guard exact stage78 and receiver candidate
+        run: |
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0 playwright@1.62.1
+          bash engine91/ci/prepare_qa.sh
+          echo '388ad62e10602f3a628639574e6a83d4d03f676815a0b27a56aa6e27d0437220  .room91qa/candidate/room.html' | sha256sum -c
+          mkdir -p .room91qa/receiver-narrow
+          cp -a .room91qa/candidate/three .room91qa/receiver-narrow/
+          python engine91/ci/receiver153-patch.py .room91qa/candidate/room.html .room91qa/receiver-narrow/room.html
+          echo 'fca9b5bd41d287a2ad0f7fe40259abd04b167bbdf23338434743006fcbc8a81a  .room91qa/receiver-narrow/room.html' | sha256sum -c
+      - name: Actual real-BVH numerical receiver survey and WebGL numeric comparison
+        run: |
+          .room91qa/node_modules/.bin/playwright install --with-deps chromium
+          node engine91/ci/receiver153-qa.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: receiver153-narrow-numeric-${{ github.sha }}
+          path: .room91qa/receiver-report-narrow.json
+          include-hidden-files: true
+          retention-days: 7
