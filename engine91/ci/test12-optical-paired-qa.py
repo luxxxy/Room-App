@@ -6,6 +6,14 @@ import hashlib,json,base64,traceback,os
 root=Path('.room91qa');base=(root/'candidate/room.html').read_bytes();candidate=(root/'test12-optical/room.html').read_bytes();out=root/'test12-optical-visuals';out.mkdir(parents=True,exist_ok=True)
 assert hashlib.sha256(base).hexdigest()=='f1243f5a4049ff1d887763c21cdfbdae00bec9a29e094279677c978bc79113ec'
 assert hashlib.sha256(candidate).hexdigest()=='b25f4f909f781f4ee02eb90c8022857bd6da56043144220391eee1c42281ce6a'
+# QA-only identity token, independent from root's final combined stage stamp.
+# Changes the existing transport key, not renderer equations or material code.
+original_candidate_sha=hashlib.sha256(candidate).hexdigest()
+old=b'grouped-geometry91-stage65-crystal-classification|'
+new=b'grouped-geometry91-stage65-crystal-classification-test12-optics134-qa|'
+assert candidate.count(old)==1
+candidate=candidate.replace(old,new)
+
 apk=Path(os.environ['QA_APK']);apksha=hashlib.sha256(apk.read_bytes()).hexdigest();assert apksha=='1e58f62c36ff1b0900af04aa9a695ed22cc7404d5aa0e242be9d4dd886f231ef'
 with ZipFile(apk) as z:
  assert z.read('assets/room.html')==base
@@ -17,9 +25,9 @@ hook=r"""
 window.qaFixedWeather129=true;
 window.qaSmall134=(()=>{
  const views={
-  window:[[-.75,1.35,-1.67],[-.65,1.23,-2.94],54],
-  dresser:[[.16,1.30,1.20],[.23,1.03,2.53],52],
-  door:[[-1.42,1.36,2.34],[-2.50,1.30,2.35],58],
+  window:[[-.70,1.34,-2.06],[-.70,1.18,-2.94],62],
+  dresser:[[.24,1.28,1.92],[.23,1.03,2.53],58],
+  door:[[-1.78,1.22,2.18],[-2.50,1.06,2.13],58],
   room:[[0,1.42,1.65],[-.10,1.42,-2.25],65]
  };
  function state(){return {hour:hour361,season:season362,sky:skyPower,sun:day.intensity,lamp:light.intensity,probe:probeActive355.value,blend:probeBlend356.value,dayReady:daylightReady832.value,lampReady:lampReady374.value,gi:window.roomGICacheAudit64(),seed:window.roomGISeed104,exposure:r.toneMappingExposure,gpu:window.roomGPUHealth42()};}
@@ -48,7 +56,7 @@ def instrument(raw):
  for a,b in [('start277().catch(e=>',hook+'\nstart277().catch(e=>'),('weatherClock363+=Math.min(dt,.1)*wind363;','if(!window.qaFixedWeather129)weatherClock363+=Math.min(dt,.1)*wind363;'),('if(r.compileAsync)await r.compileAsync(scene,camera);else r.compile(scene,camera);','/* QA first real draws; explicit full scene compile follows */'),('reflections350(t);render368();','reflections350(t);if(!window.qaFixedWeather129)render368();')]:
   assert s.count(a)==1,a;s=s.replace(a,b)
  return s
-report={'candidateSHA':hashlib.sha256(candidate).hexdigest(),'baselineSHA':hashlib.sha256(base).hexdigest(),'apkSHA':apksha,'seedSHA':seedsha,'errors':[],'captures':{},'sources':{},'scope':'Actual independent source contexts, same cameras and matched per-view exposure; exact stage65 baseline APK seed, candidate challenged with previous seed; no mock rendering.'}
+report={'originalCandidateSHA':original_candidate_sha,'candidateQAStamp':'test12-optics134-qa','candidateSHA':hashlib.sha256(candidate).hexdigest(),'baselineSHA':hashlib.sha256(base).hexdigest(),'apkSHA':apksha,'seedSHA':seedsha,'errors':[],'captures':{},'sources':{},'scope':'Actual independent source contexts, same cameras and matched per-view exposure; exact stage65 baseline APK seed, candidate challenged with previous seed; no mock rendering.'}
 def write():(root/'test12-optical-report.json').write_text(json.dumps(report,indent=2))
 with sync_playwright() as pw:
  b=pw.chromium.launch(args=['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader','--use-angle=swiftshader'])
