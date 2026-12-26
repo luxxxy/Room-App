@@ -1,0 +1,42 @@
+name: Post-stage78 reflection freshness numeric
+on:
+  push:
+    branches: [qa/radiance-next-reflection139]
+    paths: [.github/workflows/reflection139.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/qa/radiance-next-reflection139'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rehydrate and guard exact candidate
+        run: |
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0
+          bash engine91/ci/prepare_qa.sh
+          echo '388ad62e10602f3a628639574e6a83d4d03f676815a0b27a56aa6e27d0437220  .room91qa/candidate/room.html' | sha256sum -c
+          mkdir -p .room91qa/reflect-candidate
+          python engine91/ci/patch_reflection139.py .room91qa/candidate/room.html .room91qa/reflect-candidate/room.html
+          echo 'd1b2ef55a8a4632ad66f666131c6fc79b51636781dcbd3844e8e1c7bffb199b1  .room91qa/reflect-candidate/room.html' | sha256sum -c
+      - name: Real paired old/new live PMREM capture
+        run: |
+          pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+          python -u engine91/ci/reflection139_qa.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reflection139-numeric-${{ github.sha }}
+          path: .room91qa/reflection139-report.json
+          include-hidden-files: true
+          retention-days: 7
