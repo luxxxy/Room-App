@@ -1,1 +1,1 @@
-TEST11 exact stage64 e8bbe01ca8c704155970317d022f34c25c513389ff352894f095ec4ab9761e66; all interactive furniture.
+TEST11 final stage65 source sha256 f1243f5a4049ff1d887763c21cdfbdae00bec9a29e094279677c978bc79113ec; interaction exact verification, isolated package only.
