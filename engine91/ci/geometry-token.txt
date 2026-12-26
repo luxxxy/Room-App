@@ -1,1 +1,1 @@
-stage29 5a45d9cf61826c0a1ac56ddf668d378e163f0b484c9c688c290ccc85260940b2; actual neutral furniture geometry, clearances, circular driver, UV aspect, door aperture and supported sofa pillows.
+stage30 019b28cf2a178d74740713235e7f363a1a4ba3c66ff9cf2a3197ab2860ed220d; actual clearances, circular forward-facing speaker driver, bed UVs, door apertures and sofa drape.
