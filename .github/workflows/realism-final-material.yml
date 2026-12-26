@@ -1,0 +1,37 @@
+name: Room Realism exact stage76 material numeric gate
+on:
+  push:
+    branches: [qa/realism-final-material]
+    paths: [engine91/ci/realism-final-material/run.txt]
+permissions:
+  contents: read
+jobs:
+  material:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rehydrate exact stage76
+        run: |
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0
+          bash engine91/ci/prepare_qa.sh
+          echo '23fceeb11db6fab7c4ffe793130f4921cd15e5b23f4ed824edc62319f2cfdc52  .room91qa/candidate/room.html' | sha256sum -c
+      - run: |
+          pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Actual day lamp mixed material shader QA, numeric only
+        run: python -u engine91/ci/realism-final-material/material_final_qa.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: realism-final-material-report
+          path: .room91qa/reference-report.json
+          include-hidden-files: true
+          retention-days: 7
