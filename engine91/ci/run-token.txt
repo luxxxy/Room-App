@@ -1,2 +1,2 @@
-candidate-only stage18 combined: physical three-pane aperture, measured daylight calibration, fine lamp shadows, corrected upholstery, mobile post filter; exact stage12 baseline already measured in stage13/14
-2026-12-26T06:42Z
+candidate-only stage21: keep verified stage18 source and interaction foundation; finish daylight-only thin bars, real depth reuse with motion invalidation, faster exact GI visibility transfer
+2026-12-26T06:50Z
