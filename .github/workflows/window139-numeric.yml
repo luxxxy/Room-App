@@ -1,0 +1,42 @@
+name: Window 139 numeric actual renderer
+on:
+  push:
+    branches: [qa/window139-numeric]
+    paths:
+      - ".github/workflows/window139-numeric.yml"
+      - "engine91/ci/window_gate139.py"
+      - "engine91/ci/patch_window139.py"
+permissions:
+  contents: read
+jobs:
+  verify-window:
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned Three and renderer
+        run: |
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-save three@0.160.0
+          pip install playwright pillow
+          playwright install --with-deps chromium
+      - name: Rehydrate exact baseline and candidate
+        run: |
+          bash engine91/ci/prepare_qa.sh
+          python engine91/ci/patch_window139.py .room91qa/candidate/room.html .room91qa/candidate/window139.html
+          sha256sum .room91qa/candidate/{room,window139}.html
+      - name: Numeric-only WebGL window gate
+        run: python engine91/ci/window_gate139.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: window139-numeric-report
+          path: .room91qa/window139-report.json
+          if-no-files-found: warn
+          retention-days: 3
