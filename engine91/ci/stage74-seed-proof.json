@@ -130,5 +130,120 @@
     },
     "bytes": 2000320,
     "sha256": "c09a48e50a50a003ff3c42cb1d1e21920c1f091e314eda1dc26c3d9fddb5990c"
+  },
+  "cold": {
+    "gpu": {
+      "lost": 0,
+      "restored": 0,
+      "shaderErrors": 0,
+      "lastShaderError": "",
+      "contextLost": false
+    },
+    "gi": {
+      "stage": "ready",
+      "done": 105305,
+      "total": 105305,
+      "triangles": 792302,
+      "elapsedMs": 149541,
+      "foregroundMs": 149541,
+      "hiddenMs": 0,
+      "stale": false
+    },
+    "persist": {
+      "ok": true,
+      "storage": "indexeddb",
+      "fingerprint": 760970553,
+      "elapsedMs": 19,
+      "bytes": 4000738
+    },
+    "contact": {
+      "valid": true,
+      "strength": 0.68,
+      "shelterReady": 1
+    },
+    "dynamic": {
+      "clock": {
+        "patches": 30,
+        "receivers": [
+          {
+            "name": "Dresser horizontal cream tube",
+            "vertices": 825,
+            "peak": 0.6499999761581421,
+            "nonzero": 1623
+          },
+          {
+            "name": "Dresser cream cap",
+            "vertices": 196,
+            "peak": 0.0025773223023861647,
+            "nonzero": 84
+          },
+          {
+            "name": "Dresser cream band",
+            "vertices": 196,
+            "peak": 0.06374170631170273,
+            "nonzero": 219
+          },
+          {
+            "name": "clockPart",
+            "vertices": 1764,
+            "peak": 0.04437371715903282,
+            "nonzero": 663
+          },
+          {
+            "name": "clockPart",
+            "vertices": 900,
+            "peak": 0.1711292266845703,
+            "nonzero": 831
+          },
+          {
+            "name": "clockPart",
+            "vertices": 324,
+            "peak": 0.279921293258667,
+            "nonzero": 345
+          },
+          {
+            "name": "Dresser scalloped lace runner",
+            "vertices": 258,
+            "peak": 0.009202830493450165,
+            "nonzero": 207
+          },
+          {
+            "name": "Dresser adhesive tape",
+            "vertices": 451,
+            "peak": 0.0036469416227191687,
+            "nonzero": 216
+          },
+          {
+            "name": "Dresser black power bank",
+            "vertices": 900,
+            "peak": 0.6499999761581421,
+            "nonzero": 1086
+          }
+        ],
+        "flux": [
+          0.03814125455036464,
+          0.03746426827247569,
+          0.03613145975471982
+        ],
+        "actualColor": [
+          1,
+          0.982250550332711,
+          0.9473065367320066
+        ],
+        "actualIntensity": 0.03814125455036464
+      },
+      "ddgi": true,
+      "motion": true,
+      "motionSupported": true,
+      "motionWorker": true,
+      "motionError": "",
+      "solarSupported": true,
+      "solarWorker": true,
+      "solarError": ""
+    },
+    "build": {
+      "version": "9.1-dev",
+      "stage": 74
+    }
   }
 }
