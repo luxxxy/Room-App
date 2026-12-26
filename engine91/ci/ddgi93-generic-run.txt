@@ -1,0 +1,1 @@
+stage78 exact packed geometry differences, spatial ray masks; numeric only; no release
