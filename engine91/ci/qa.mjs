@@ -51,6 +51,57 @@ window.roomCI91={
    return {scope:kind+' upholstery; linear render target; no image retained',pixels:pixels.length,upholsteryMeshes,profileCount,covered,lit:stats(frames.lit),indirect:stats(frames.indirect),albedo:stats(frames.albedo)};
   }finally{restore();scene.background=oldBackground;lightView840.value=oldMode;r.shadowMap.autoUpdate=oldAuto;r.shadowMap.needsUpdate=oldPending;r.setRenderTarget(oldTarget);for(const [o,v] of reflectors)o.visible=v;for(const m of maskMats.values())m.dispose();target.dispose();}
  },
+ sourceAudit(){
+  // Render the actual source controller in four isolated states. This is a
+  // test-only harness: scene assets and runtime settings are restored.
+  const width=320,height=200,cam=camera.clone();
+  cam.position.set(-.25,1.43,2.18);cam.lookAt(new T.Vector3(-.25,.80,-1.7));
+  cam.aspect=width/height;cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
+  const target=new T.WebGLRenderTarget(width,height,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:true});target.texture.colorSpace=T.LinearSRGBColorSpace;
+  const saved={hour:hour361,on,tv:tvOn292,moon:moon362,auto:auto361,clock:gfx610.clockEnergy,clockIntensity:clockLight324.intensity,mode:lightView840.value,target:r.getRenderTarget(),background:scene.background,shadow:r.shadowMap.autoUpdate,needs:r.shadowMap.needsUpdate};
+  const lights=[],hidden=[],materials=[],maskMat=new Map();
+  const setUI=(id,val)=>{const e=document.getElementById(id);e.value=String(val);e.dispatchEvent(new Event('input',{bubbles:true}));};
+  const setMode=(hour,lamp,moon=0)=>{auto361=false;setUI('hour361',Math.round(hour*60));setUI('moon362',moon);if(on!==lamp)document.querySelector('#light').click();if(tvOn292)document.querySelector('#tv').click();gfx610.clockEnergy=0;clockLight324.intensity=0;
+   // Settle exactly the same solar and final lighting functions, without
+   // moving the cloth between matched render comparisons.
+   for(let i=0;i<36;i++){const dt=.25,k=1-Math.exp(-dt*2);const power=cycle361(dt);skyPower+=(power-skyPower)*k;skyColor.lerp(skyTarget,k);lighting278(dt,true);}
+   scene.updateMatrixWorld(true);
+  };
+  const capture=(mode,shadows=true)=>{lightView840.value=mode;r.setRenderTarget(target);r.shadowMap.autoUpdate=shadows;r.shadowMap.needsUpdate=shadows;for(const [l] of lights){l.shadow.autoUpdate=shadows;if(l.castShadow)l.shadow.needsUpdate=shadows;}r.clear();r.render(scene,cam);const p=new Uint8Array(width*height*4);r.readRenderTargetPixels(target,0,0,width,height,p);return p;};
+  const restoreMaterials=()=>{for(const [o,m] of materials)o.material=m;materials.length=0;};
+  const lum=(p,i)=>(.2126*p[i]+.7152*p[i+1]+.0722*p[i+2])/255;
+  let pixels=[];
+  const stats=p=>{let sum=0,peak=0;for(const i of pixels){const y=lum(p,i);sum+=y;peak=Math.max(peak,y);}return {mean:sum/Math.max(1,pixels.length),peak};};
+  const difference=(a,b)=>{let sum=0,peak=0,changed=0,positive=0,sx=0,sy=0,w=0;for(const i of pixels){const d=lum(a,i)-lum(b,i);sum+=Math.abs(d);peak=Math.max(peak,Math.abs(d));if(Math.abs(d)>.008)changed++;if(d>.008){positive++;sx+=(i/4%width)*d;sy+=Math.floor(i/4/width)*d;w+=d;}}return {meanAbs:sum/Math.max(1,pixels.length),peak,changed,positive,centroid:w?[sx/w,sy/w]:null};};
+  try{
+   scene.traverse(o=>{if(o.isLight&&o.shadow)lights.push([o,o.shadow.autoUpdate,o.shadow.needsUpdate]);if(o.isReflector||o===yard269||o===skyDome820){hidden.push([o,o.visible]);o.visible=false;}});
+   scene.background=new T.Color(0);
+   // White mask only for actual opaque GI materials, excluding outdoor sky,
+   // transparent objects, contact decals and display screens.
+   scene.traverse(o=>{if(!o.isMesh||o.isReflector||!o.material)return;
+    function getMask(m){const eligible=!!m?.isMeshStandardMaterial&&(interior281.has(m)||spatialInstalled91.has(m))&&!m.transparent&&m.visible!==false;const key=[eligible,m.side,m.transparent,m.visible].join('|');if(!maskMat.has(key))maskMat.set(key,new T.MeshBasicMaterial({color:eligible?0xffffff:0,side:m.side,toneMapped:false,visible:!m.transparent&&m.visible!==false}));return maskMat.get(key);}
+    materials.push([o,o.material]);o.material=Array.isArray(o.material)?o.material.map(getMask):getMask(o.material);
+   });const mask=capture(0,false);restoreMaterials();for(let i=0;i<mask.length;i+=4)if(mask[i]>250&&mask[i+1]>250&&mask[i+2]>250)pixels.push(i);
+   const modes={},raw={};
+   for(const [name,h,l] of [['off',0,false],['lamp',0,true],['noon',12,false],['morning',10,false]]){
+    setMode(h,l);const direct=capture(1),indirect=capture(2);raw[name]=direct;
+    const result={direct:stats(direct),indirect:stats(indirect),sun:day.intensity,window:windowDiffuse309.reduce((sum,w)=>sum+w.intensity,0),lamp:light.intensity,moon:moonLight371.intensity,sunPosition:day.position.toArray(),sunShadow:day.castShadow,lampShadow:light.castShadow,windowShadows:windowDiffuse309.filter(w=>w.castShadow).length,weights:{day:spatial281.day.value,lamp:spatial281.lampGI.value},ready:[daylightReady832.value,lampReady374.value]};
+    // Isolate actual direct sun or lamp contribution by toggling just this
+    // source's energy temporarily. Shadow-map source flags remain unchanged.
+    const source=l?light:(name==='off'?null:day);
+    if(source){const energy=source.intensity;source.intensity=0;try{const without=capture(1);result.sourceContribution=difference(direct,without);}finally{source.intensity=energy;}}
+    // The rack-specific audit toggles only caster flags with the actual
+    // independent source mode and fixed rack-camera position.
+    if(name==='lamp'||name==='noon')result.rack=window.roomCI91.rackShadowAudit();
+    modes[name]=result;
+   }
+   return {scope:'actual engine source controls and masked linear renders; no images retained',pixels:pixels.length,modes,angleDifference:difference(raw.noon,raw.morning)};
+  }finally{
+   restoreMaterials();for(const [o,v] of hidden)o.visible=v;scene.background=saved.background;
+   setMode(saved.hour,saved.on,saved.moon);auto361=saved.auto;gfx610.clockEnergy=saved.clock;clockLight324.intensity=saved.clockIntensity;if(tvOn292!==saved.tv)document.querySelector('#tv').click();
+   lightView840.value=saved.mode;r.shadowMap.autoUpdate=saved.shadow;r.shadowMap.needsUpdate=true;r.setRenderTarget(saved.target);for(const [l,a,p] of lights){l.shadow.autoUpdate=a;l.shadow.needsUpdate=l.castShadow||p;}for(const m of maskMat.values())m.dispose();target.dispose();
+  }
+ },
  rackShadowAudit(){
   // Same actual mesh geometry and camera, toggle only the rack's castShadow
   // flags for the second linear direct-light render. Numeric readback only.
@@ -154,6 +205,7 @@ for(const version of versions){
     for(let i=0;i<8;i++){await page.waitForFunction(f=>window.roomCI91.frame()>f,last,{timeout:60000});const st=await page.evaluate(()=>window.roomCI91.status());last=st.frame;report.steady.push({frame:st.frame,passes:st.passes,perf:st.perf});}
    }catch(e){report.steadyFailure=clean(e.message);}
   }
+  if(report.bakeCompleted){try{report.sourceAudit=await page.evaluate(()=>window.roomCI91.sourceAudit());}catch(e){report.sourceAudit={failure:clean(e.message)};}}
   report.final=await page.evaluate(()=>window.roomCI91.status());
   if(version==='candidate'&&Number(candidateStage.replace('stage',''))>=5&&report.bakeCompleted){
    try{
@@ -170,14 +222,17 @@ for(const version of versions){
 
   report.errText=clean(await page.locator('#err').textContent());
   report.materialAuditPass=report.bakeCompleted&&report.materialAudit?.pixels>100&&report.materialAudit?.profileCount>0&&report.materialAudit?.albedo?.mean>.05&&report.materialAudit?.lit?.mean>.02&&report.materialAudit?.lit?.nearBlack<.05&&Number.isFinite(report.materialAudit?.indirect?.mean);
+  const lighting=report.sourceAudit?.modes;
+  report.sourceAuditPass=!!(report.sourceAudit?.pixels>1000&&lighting&&lighting.off.lamp<.001&&lighting.off.sun<.001&&lighting.lamp.lamp>1&&lighting.lamp.sun<.001&&lighting.lamp.lampShadow&&lighting.noon.sun>.01&&lighting.noon.lamp<.001&&lighting.noon.sunShadow&&lighting.noon.windowShadows>0&&lighting.lamp.sourceContribution?.positive>50&&lighting.noon.sourceContribution?.positive>50&&lighting.lamp.rack?.darkerPixels>20&&lighting.noon.rack?.darkerPixels>20&&lighting.lamp.indirect.mean>lighting.off.indirect.mean+.001&&lighting.noon.indirect.mean>lighting.off.indirect.mean+.001&&report.sourceAudit.angleDifference?.changed>50);
+  report.plainAuditPass=report.plainUpholsteryAudit?.pixels>100&&report.plainUpholsteryAudit?.albedo?.mean>.030&&report.plainUpholsteryAudit?.lit?.nearBlack<.13;
   report.rackShadowEvidence=report.rackShadowAudit?.darkerPixels>0&&report.rackShadowAudit?.peakShadow>0.008;
   report.ok=report.materialAuditPass&&report.rackShadowEvidence&&report.views.length===2&&!report.errText&&!pageErrors.length&&!(report.final.gpu?.shaderErrors>0)&&!report.final.gpu?.contextLost;
   if(version==='candidate'&&Number(candidateStage.replace('stage',''))>=5&&report.bakeCompleted)report.warmCachePass=!!report.warm?.status?.fastCache?.hit&&!report.warm?.status?.gpu?.contextLost&&report.warm?.status?.gpu?.shaderErrors===0;
  }catch(e){report.ok=false;report.failure=clean(e.message);try{report.errText=clean(await page.locator('#err').textContent({timeout:2000}));}catch{}}
  // Keep only non-sensitive diagnostics. Never upload screenshots or full scene.
- console.log(JSON.stringify({version,ok:report.ok,firstPaintMs:report.firstPaintMs,bakeCompleted:report.bakeCompleted,errors:errors.slice(0,12),shaderErrors:report.final?.gpu?.shaderErrors,roomMeshes:report.initial?.mesh,rackCasters:report.initial?.rackCasters,viewPerf:report.views.map(v=>[v.name,v.status.perf?.fps])}));
+ console.log(JSON.stringify({version,ok:report.ok,sourceAuditPass:report.sourceAuditPass,plainAuditPass:report.plainAuditPass,sourceFailure:report.sourceAudit?.failure,firstPaintMs:report.firstPaintMs,bakeCompleted:report.bakeCompleted,errors:errors.slice(0,12),shaderErrors:report.final?.gpu?.shaderErrors,roomMeshes:report.initial?.mesh,rackCasters:report.initial?.rackCasters,viewPerf:report.views.map(v=>[v.name,v.status.perf?.fps])}));
  results.push(report);await context.close();
 }
 await browser.close();await new Promise(r=>server.close(r));
 await fs.writeFile(path.join(root,'report.json'),JSON.stringify({candidateStage,baselineStage:Number(candidateStage.replace('stage',''))>=13?'stage12':'9.0',versions,scope:'Desktop Chromium software Vulkan/SwiftShader; reduced fixed QA settings, not physical Android FPS',results},null,2));
-if(results.some(r=>!r.ok||!r.bakeCompleted)||(Number(candidateStage.replace("stage",""))>=5&&results.find(r=>r.version==="candidate")?.warmCachePass!==true))process.exitCode=1;
+if(results.some(r=>!r.ok||!r.bakeCompleted||(r.version==="candidate"&&Number(candidateStage.replace("stage",""))>=14&&(!r.sourceAuditPass||!r.plainAuditPass)))||(Number(candidateStage.replace("stage",""))>=5&&results.find(r=>r.version==="candidate")?.warmCachePass!==true))process.exitCode=1;
