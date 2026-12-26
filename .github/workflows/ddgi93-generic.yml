@@ -1,0 +1,36 @@
+name: DDGI93 generic exact packed dependency oracle
+on:
+  push:
+    branches: [qa/radiance-ddgi-priority93]
+    paths: [engine91/ci/ddgi93-generic-run.txt]
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/qa/radiance-ddgi-priority93'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rehydrate and check exact source
+        run: |
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0 playwright@1.62.0
+          bash engine91/ci/prepare_qa.sh
+          echo '388ad62e10602f3a628639574e6a83d4d03f676815a0b27a56aa6e27d0437220  .room91qa/candidate/room.html' | sha256sum -c
+          node --check engine91/ci/ddgi93-generic.mjs
+          node engine91/ci/ddgi93/test_transport_dependencies93.mjs
+      - name: Install Chromium
+        run: .room91qa/node_modules/.bin/playwright install --with-deps chromium
+      - name: Actual closed and opened door fine-probe verification
+        run: node engine91/ci/ddgi93-generic.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ddgi93-generic-numeric
+          path: .room91qa/ddgi93-generic-dependencies.json
+          include-hidden-files: true
+          retention-days: 7
