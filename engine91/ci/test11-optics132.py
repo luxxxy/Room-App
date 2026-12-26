@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Stage59 optical surface correction; exact source hash, unique anchored rebase."""
+import hashlib,sys,pathlib,argparse
+p=argparse.ArgumentParser();p.add_argument('source');p.add_argument('output');p.add_argument('--rebase',action='store_true');a=p.parse_args()
+raw=pathlib.Path(a.source).read_bytes();sha=hashlib.sha256(raw).hexdigest()
+expected='66e1a4dfd93e1a8c844e21084df781a4dd85e8c9f69a0c8c679fb63b84b79958'
+if not a.rebase and sha!=expected:raise SystemExit('unexpected source '+sha)
+s=raw.decode()
+anchor='window.roomGraphicsAudit124=()=>'
+assert s.count(anchor)==1 and 'roomOptics132' not in s
+code=r'''
+// 9.1 TEST11: thin dielectric optics; one existing environment sampler, no new texture units.
+// Transparent alpha is loss of background radiance, not arbitrary grey paint.
+// The native GGX specular lobe is already Fresnel-weighted. Compensate its
+// alpha blend, remove diffuse from clear dielectric, and keep physical
+// transmission shader untouched when the existing crystal experiment is on.
+const roomOptics132=(()=>{
+ const records=new Map();
+ function env(m,base){roomMaterials278.set(m,base);m.envMapIntensity=base;}
+ function record(m,kind){records.set(m,kind);m.needsUpdate=true;}
+ function thin(m,kind,f0,absorb,rough,environment){
+  if(records.has(m))return;
+  m.metalness=0;m.color.setHex(0xfafafa);m.roughness=rough;
+  if(m.isMeshPhysicalMaterial){m.ior=kind==='cutCrystal'?1.55:1.50;m.specularIntensity=1;m.clearcoat=0;}
+  env(m,environment);m.depthWrite=false;
+  // Preserve previous onBeforeCompile hooks (window rain and light audit).
+  const prior=m.onBeforeCompile,key=m.customProgramCacheKey();
+  m.onBeforeCompile=function(shader,renderer){
+   prior.call(this,shader,renderer);
+   const marker='#include <opaque_fragment>';
+   if(!shader.fragmentShader.includes(marker))throw Error('Missing thin dielectric output');
+   shader.fragmentShader=shader.fragmentShader.replace(marker,`
+    #ifndef USE_TRANSMISSION
+     float ndv132=clamp(abs(dot(normalize(normal),normalize(vViewPosition))),0.0,1.0);
+     float fresnel132=${f0.toFixed(5)}+(1.0-${f0.toFixed(5)})*pow(1.0-ndv132,5.0);
+     float extinction132=1.0-(1.0-fresnel132)*exp(-${absorb.toFixed(5)}/max(ndv132,0.12));
+     diffuseColor.a=clamp(extinction132,0.035,0.98);
+     // No fake milky diffuse body in transparent solid glass. Native
+     // reflection is premultiplied physically; divide before standard alpha
+     // blending so a clear pane retains its real specular highlights.
+     outgoingLight=max(vec3(0.0),reflectedLight.directSpecular+reflectedLight.indirectSpecular)/diffuseColor.a;
+    #endif
+    #include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey=()=>key+'|thin-optics132|'+kind+'|'+f0+'|'+absorb;
+  record(m,kind);
+ }
+ // Double glazed slab has two air/glass interfaces per pane, hence normal
+ // Fresnel near .078 per slab rather than artificially increasing opacity.
+ thin(windowPane265,'doublePane',.078,.005,.052,.72);
+ const paneSet=new Set(),shelfSet=new Set();
+ scene.traverse(o=>{
+  if(!o.isMesh||!o.material)return;
+  for(const m of Array.isArray(o.material)?o.material:[o.material]){
+   if(!m?.isMeshStandardMaterial)continue;
+   if(o.name==='Display door glass'){paneSet.add(m);thin(m,'cabinetPane',.078,.005,.055,.82);}
+   else if(m.userData.displayCrystal){thin(m,'cutCrystal',.046,.012,.075,.94);}
+   else if(o.name==='Display glass shelf'||(o.parent===displayCab&&m.isMeshPhysicalMaterial&&m.transparent&&m.color.getHex()===0x9caeaa)){shelfSet.add(m);thin(m,'cabinetShelf',.078,.008,.075,.78);}
+  }
+ });
+ thin(vase261,'cutCrystal',.046,.016,.095,.95);
+ thin(crystal284,'fixtureCrystal',.040,.018,.13,.84);
+ // Keep optical profile roughness/intrinsic metallicity compared with
+ // diffuse reflectance. Do not introduce any relief maps or extra texture
+ // units. Metals use energy-conserving native BRDF and existing local probe.
+ const metals={brass:[.33,.94,.85],agedBrass:[.46,.86,.72],steel:[.37,.94,.82],chrome:[.22,.97,.94]};
+ for(const [m,kind] of roomMaterialSystem549.registry){
+  if(!metals[kind]||records.has(m))continue;const [rough,metal,environment]=metals[kind];
+  m.roughness=rough;m.metalness=metal;env(m,environment);record(m,kind);
+ }
+ function plastic(m,kind,rough,environment,metal=0){m.roughness=rough;m.metalness=metal;env(m,environment);record(m,kind);}
+ // Preserve optical differences between molded PVC, soft speaker grille,
+ // satin plastic control housing and brushed metal speaker trim.
+ plastic(pvc261,'pvc',.42,.34);plastic(seal261,'rubber',.88,.08);plastic(speakerBody109,'speakerBody',.55,.24);plastic(speakerGrille105,'speakerGrille',.88,.09);plastic(speakerEdge105,'speakerTrim',.48,.33);plastic(speakerFascia112,'speakerMetal',.46,.66,.72);
+ plastic(clockBody326,'clockBody',.48,.23);plastic(clockBezel326,'clockBezel',.31,.38);plastic(clockGlass326,'clockGlassBacking',.19,.30);
+ // TV keeps its real planar reflection and dynamic emitted light. The
+ // existing overlay was 16% at normal incidence; typical coated display
+ // glass is much nearer 4–6%, increasing toward grazing angles.
+ const tvShader=tvReflect292.material.fragmentShader;
+ if(!tvShader.includes('0.16+0.30*pow'))throw Error('Missing expected TV reflection profile');
+ tvReflect292.material.fragmentShader=tvShader.replace('0.16+0.30*pow','0.048+0.36*pow');tvReflect292.material.needsUpdate=true;
+ screenMat.roughness=.24;screenMat.metalness=0;record(screenMat,'TVDisplay');
+ // Clock digits stay exact unlit canvas + dynamic source. Add the actual
+ // thin optical cover immediately in front of that mesh so glare and
+ // reflections no longer disappear behind the otherwise opaque digits.
+ const clockFaces=[];dresser.traverse(o=>{if(o.isMesh&&o.material===cm)clockFaces.push(o);});
+ let clockCover=null;
+ if(clockFaces.length===1){
+  const face=clockFaces[0],coverMat=new T.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.08,roughness:.13,metalness:0,depthWrite:false,ior:1.50});
+  thin(coverMat,'clockCover',.048,.010,.13,.70);
+  clockCover=new T.Mesh(face.geometry,coverMat);clockCover.position.copy(face.position);clockCover.quaternion.copy(face.quaternion);clockCover.scale.copy(face.scale);
+  clockCover.position.add(new T.Vector3(0,0,.0016).applyQuaternion(face.quaternion));
+  clockCover.castShadow=false;clockCover.receiveShadow=false;clockCover.renderOrder=8;clockCover.name='Clock thin reflective display cover';clockCover.raycast=()=>{};face.parent.add(clockCover);
+ }
+ // All materials are tuned before transport startup; exact seed key follows
+ // changed opaque reflectance, and transparency is excluded as before.
+ return {audit:()=>({materials:[...records].map(([m,kind])=>({kind,roughness:m.roughness,metalness:m.metalness,environment:roomMaterials278.get(m),transparent:m.transparent,opacity:m.opacity,transmission:m.transmission??0,shader:m.customProgramCacheKey()})),cabinetPanes:paneSet.size,shelves:shelfSet.size,clockCover:!!clockCover,newSamplers:0})};
+})();
+window.roomOptics132=roomOptics132.audit;
+'''
+s=s.replace(anchor,code+'\n'+anchor)
+out=pathlib.Path(a.output);out.parent.mkdir(parents=True,exist_ok=True);out.write_bytes(s.encode());print('input',sha,'output',hashlib.sha256(s.encode()).hexdigest())
