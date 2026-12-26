@@ -71,9 +71,9 @@ async function persistentRayAudit93(packed91){
   const started=performance.now(),vec=(v,w)=>{const a=new T.Vector3(...v);if(w)return a.applyMatrix4(inv).toArray();const m=inv.elements;return [0,1,2].map(k=>m[k]*v[0]+m[k+4]*v[1]+m[k+8]*v[2]);};
   const own=validTris850.filter(t=>t.door93).map(t=>{const p=vec(t.p,1),e=vec(t.e,0),f=vec(t.f,0),q=p.map((v,k)=>v+e[k]),r=p.map((v,k)=>v+f[k]),n=new T.Vector3(...e).cross(new T.Vector3(...f)).normalize().toArray();return {...t,p,e,f,n,mn:p.map((v,k)=>Math.min(v,q[k],r[k])),mx:p.map((v,k)=>Math.max(v,q[k],r[k]))};});
   const local=await packTransport91(build320(own),yield323);
-  state=window.qa93Persistent={staticRay:makePackedRay91(packed91,reflect345,true),localRay:makePackedRay91(local,reflect345),staticBytes:bytes(packed91),localBytes:bytes(local),localTriangles:local.triangles,staticTriangles:packed91.triangles,initMs:performance.now()-started,results:[]};
+  const owned93=structuredClone(packed91);state=window.qa93Persistent={owned93,staticRay:makePackedRay91(owned93,reflect345,true),localRay:makePackedRay91(local,reflect345),staticBytes:bytes(packed91),localBytes:bytes(local),localTriangles:local.triangles,staticTriangles:packed91.triangles,initMs:performance.now()-started,results:[]};
  }
- const m=inv.elements,normal=new T.Matrix3().getNormalMatrix(dmat);
+ if(!state.owned93.geom.byteLength||!state.owned93.bounds.byteLength)throw Error('persistent packet detached');const m=inv.elements,normal=new T.Matrix3().getNormalMatrix(dmat);
  function transform(v,w){return [0,1,2].map(k=>m[k]*v[0]+m[k+4]*v[1]+m[k+8]*v[2]+m[k+12]*w);}
  function composite(p,d,max,shade){const a=state.staticRay(p,d,max,shade),l=state.localRay(transform(p,1),transform(d,0),shade&&a?a.t:max,shade);if(!shade)return !!(a||l);if(l){l.n=new T.Vector3(...l.n).applyMatrix3(normal).normalize().toArray();l.dynamic=true;return l;}return a;}
  let seed=84758;const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),rays=[];
