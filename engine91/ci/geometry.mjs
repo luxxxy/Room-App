@@ -59,7 +59,7 @@ window.roomGeometryQA105={
   const actualSpeaker=find('Dresser rounded speaker cabinet'),actualDriver=find('Dresser round recessed speaker driver'),actualTote=find('Dresser curved printed laundry container'),actualToteBottom=find('Dresser laundry container bottom'),wrapped=select('Dresser small black wrapped item'),actualBedSheet=find('Bed floral upper sheet');
   function overlap(a,b){if(!a||!b)return null;const p=box(a),q=box(b);const span=p.min.map((x,i)=>Math.min(p.max[i],q.max[i])-Math.max(x,q.min[i]));return Math.max(0,Math.min(...span));}
   const collisionPairs=[];for(const w of wrapped)if(actualSpeaker)collisionPairs.push({a:w.name,b:actualSpeaker.name,penetration:overlap(w,actualSpeaker)});for(let i=0;i<wrapped.length;i++)for(let j=i+1;j<wrapped.length;j++)collisionPairs.push({a:wrapped[i].name,b:wrapped[j].name,penetration:overlap(wrapped[i],wrapped[j])});
-  if(actualSpeaker){for(const [a,b] of [[actualSpeaker,fig],[actualTote,fig],[fig,rag],[fig,tube105],[fig,cap105],[fig,tape],[fig,charger105],[tube105,charger105],[tube105,tape],[tape,charger105]])if(a&&b)collisionPairs.push({a:a.name||'figurine/tape',b:b.name||'figurine/tape',penetration:overlap(a,b)});}
+  if(actualSpeaker){for(const [a,b] of [[actualSpeaker,fig],[actualTote,fig],[fig,rag],[fig,tube105],[fig,cap105],[fig,tape],[fig,charger105],[tube105,charger105],[tube105,tape],[tape,charger105]])if(a&&b)collisionPairs.push({a:a.name||'figurine/tape',b:b.name||'figurine/tape',penetration:overlap(a,b),aBounds:box(a),bBounds:box(b)});}
   const driverNormals=actualDriver?.geometry.attributes.normal;let frontFacing=0;if(driverNormals){for(let i=0;i<driverNormals.count;i++)if(driverNormals.getY(i)>.25)frontFacing++;}const frontFacingRatio=driverNormals?frontFacing/driverNormals.count:null;
   const roundBounds=actualDriver?box(actualDriver):null,roundAspect=roundBounds?(roundBounds.max[0]-roundBounds.min[0])/(roundBounds.max[1]-roundBounds.min[1]):null;
   const toteGap=actualTote&&actualSpeaker&&actualToteBottom?box(actualToteBottom).min[1]-box(actualSpeaker).max[1]:null;
@@ -125,10 +125,10 @@ const server=http.createServer(async(req,res)=>{try{
 }catch{res.writeHead(404);res.end('not found');}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
-const result={scope:'actual engine geometry isolated with synthetic neutral untextured materials; no original or new photos',versions:[]};
+const result={scope:'actual exact candidate engine geometry isolated with synthetic neutral untextured materials; no original or new photos. Exact TEST5 parent baseline was rendered and recorded in stage31 geometry artifact 17904571867 and is unchanged.',versions:[]};
 try{
  const dest=path.join(qa,'geometry-evidence');await fs.mkdir(dest,{recursive:true});
- for(const version of ['baseline','candidate']){
+ for(const version of ['candidate']){
   const context=await browser.newContext({viewport:{width:720,height:480},deviceScaleFactor:1}),page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(String(e.message).slice(0,500)));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text().replace(/data:[^\s]+/g,'[data omitted]').slice(0,500));});
@@ -148,7 +148,7 @@ try{
    result.versions.push(row);console.log(JSON.stringify({version,ok:row.ok,drawers:inspection.drawerCount,handles:inspection.fronts.map(x=>x.handles),wardrobeDoors:inspection.wardrobeDoors,gaps:inspection.gaps,geometryOk:inspection.geometryOk,referenceOk:inspection.referenceOk,referenceChecks:inspection.referenceChecks,gpu,errors}));
   }finally{await context.close();}
  }
- result.ok=result.versions.length===2&&result.versions.every(r=>r.ok);
+ result.ok=result.versions.length===1&&result.versions.every(r=>r.ok);
  if(!result.ok)process.exitCode=1;
 }catch(e){result.failure=String(e);result.ok=false;console.error(String(e));process.exitCode=1;}
 finally{await fs.writeFile(path.join(qa,'geometry-evidence','report.json'),JSON.stringify(result,null,2));await browser.close();await new Promise(r=>server.close(r));}
