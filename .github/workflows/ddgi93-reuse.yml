@@ -1,0 +1,52 @@
+name: DDGI93 actual selective exact transport reuse
+on:
+  push:
+    branches: [qa/radiance-ddgi-priority93]
+    paths: [engine91/ci/ddgi93-reuse-run.txt]
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/qa/radiance-ddgi-priority93'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rehydrate and check exact source (no seed)
+        run: |
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0 playwright@1.62.0
+          bash engine91/ci/prepare_qa.sh
+          echo '388ad62e10602f3a628639574e6a83d4d03f676815a0b27a56aa6e27d0437220  .room91qa/candidate/room.html' | sha256sum -c
+          python engine91/ci/ddgi93/patch_exact_reuse.py .room91qa/candidate/room.html .room91qa/candidate/exactreuse.html
+          echo 'f6617d951b95ac5b3cbf95b6374b2b608a089db259e015f53fb6b4c801b43e5d  .room91qa/candidate/exactreuse.html' | sha256sum -c
+          node --check engine91/ci/ddgi93-reuse.mjs
+      - name: Install Chromium
+        run: .room91qa/node_modules/.bin/playwright install --with-deps chromium
+      - name: Actual baseline fresh transport
+        run: QA_VARIANT=base node engine91/ci/ddgi93-reuse.mjs
+      - name: Actual candidate fresh transport
+        if: always()
+        run: QA_VARIANT=candidate node engine91/ci/ddgi93-reuse.mjs
+      - name: Exact field equality and timing
+        if: always()
+        run: |
+          node - <<'JS'
+          const fs=require('fs'),assert=require('assert/strict');
+          const a=JSON.parse(fs.readFileSync('.room91qa/ddgi93-reuse-base.json')),b=JSON.parse(fs.readFileSync('.room91qa/ddgi93-reuse-candidate.json'));
+          assert(a.ok&&b.ok);
+          assert.deepEqual(a.closed.sha,b.closed.sha);
+          assert.deepEqual(a.opened.sha,b.opened.sha);
+          assert.deepEqual(a.phases.opened.keys,b.phases.opened.keys);
+          console.log('EXACT_REUSE_EQUAL',JSON.stringify({closed:b.closed.sha,opened:b.opened.sha,base:{closed:a.closed.timing,opened:a.opened.timing},candidate:{closed:b.closed.timing,opened:b.opened.timing,meter:b.opened.meter}}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ddgi93-reuse-numeric
+          path: .room91qa/ddgi93-reuse-*.json
+          include-hidden-files: true
+          retention-days: 7
