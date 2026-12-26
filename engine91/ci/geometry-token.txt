@@ -1,2 +1,2 @@
-stage25 candidate d567b39804f2358be6b0e5220abab3a78793322e55d28b6b5b34771a246cff68; neutral isolated bed/dresser/wardrobe comparison versus exact stage24, no user reference photos or textures in artifacts, no APK release
-2026-12-26T08:18Z
+stage26 exact 7685c35562af877d907966968a1cf12f7e148fe788c9931043e2657a031b5225; remove obsolete drawer seams, corrected crown, wardrobe panel sweep clearance, broad pillow folds and duvet edge; isolated neutral geometry only
+2026-12-26T08:25Z
