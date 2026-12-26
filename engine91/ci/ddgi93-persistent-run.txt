@@ -1,1 +1,1 @@
-stage78 exact world vs static+local dynamic door, t/normal/texture/visibility; numeric only; no release
+retry exact scene with owned static packet; QA clone only
