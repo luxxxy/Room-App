@@ -1,2 +1,2 @@
-compare stage12 delivered vs stage14: dark upholstery corrected; daylight/lamp/all-off/time-angle source isolation tests
-2026-12-26T06:30Z
+candidate-only stage18 combined: physical three-pane aperture, measured daylight calibration, fine lamp shadows, corrected upholstery, mobile post filter; exact stage12 baseline already measured in stage13/14
+2026-12-26T06:42Z
