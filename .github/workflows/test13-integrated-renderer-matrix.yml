@@ -1,0 +1,84 @@
+name: TEST13 exact integrated renderer, shelter and live-source matrix
+on:
+  push:
+    branches: [qa/test13-integrated]
+    paths:
+      - '.github/workflows/test13-integrated-renderer-matrix.yml'
+      - 'engine91/ci/test13-combined/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  actual:
+    if: github.ref == 'refs/heads/qa/test13-integrated'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        qa: [broad, shelter, focused]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout exact integrated candidate separately
+        uses: actions/checkout@v4
+        with:
+          ref: 998c4a3b880ad810b2cd25cd020606cfc5faab90
+          path: final-source
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned actual renderer
+        working-directory: final-source
+        run: |
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts playwright@1.62.1 three@0.160.0
+          if test '${{ matrix.qa }}' = focused; then
+            pip install playwright==1.62.0 pillow
+            python -m playwright install --with-deps chromium
+          else
+            .room91qa/node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Reconstruct and verify SHA259e866 exact candidate
+        working-directory: final-source
+        run: |
+          bash engine91/ci/prepare_qa.sh
+          echo '259e866eccebf7bb3a13f80f77a565a3b6e97dccfc1c6e86710cb89f4c0ff5e7  .room91qa/candidate/room.html' | sha256sum -c
+      - name: Existing broad actual source, geometry and mobile HDR gate
+        if: matrix.qa == 'broad'
+        working-directory: final-source
+        run: |
+          python ../engine91/ci/test13-combined/prepare_harness.py broad
+          ROOM91_QA_CANDIDATE_ONLY=1 node engine91/ci/test13-qa.mjs
+      - name: Existing actual sheltered irradiance and portal/solar gate
+        if: matrix.qa == 'shelter'
+        working-directory: final-source
+        run: |
+          python ../engine91/ci/test13-combined/prepare_harness.py shelter
+          node engine91/ci/test13-shelter.mjs
+      - name: Retrieve previous stage74 seed solely as rejection challenge
+        if: matrix.qa == 'focused'
+        uses: actions/download-artifact@v4
+        with:
+          name: room91-seed-quarantine-d81e0c573a2882856022d17a330f0491fb61a91b
+          run-id: 52001506344
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: final-source/.room91qa/previous-seed
+      - name: One actual fresh context for fan shadows, probe, and live mixed sources
+        if: matrix.qa == 'focused'
+        working-directory: final-source
+        run: python -u ../engine91/ci/test13-combined/focused.py
+      - name: Retain numeric report only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test13-integrated-${{ matrix.qa }}-${{ github.sha }}
+          path: |
+            final-source/.room91qa/report.json
+            final-source/.room91qa/shelter-report.json
+            final-source/.room91qa/test13-combined-focused-report.json
+          include-hidden-files: true
+          retention-days: 7
