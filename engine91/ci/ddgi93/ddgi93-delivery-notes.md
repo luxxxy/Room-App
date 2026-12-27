@@ -30,3 +30,7 @@
 - Warm cache bootstrap reuses existing solar geometry setup, exact worker template capture, old restored field remains usable while full raw dependency graph fills. Seed generation may use ?ddgiRuntime93=0 to avoid duplicate bootstrap while producing same exact cache.
 - New bulb semantic marker protects old inconsistent off-state caches. Root should add final integrated build fingerprint/version and validate actual combined Local155/other renderer patches.
 - Native Android gate must prove WebView Blob Worker and crypto.subtle available, memory budget and runtime starts/current on warm. No device FPS claim from desktop CI. Current solar/local-receiver workers still duplicate some geometry; further acceleration can share exact indexed core after correctness.
+
+## Final embedded proof completed
+
+Run52037249740 PASS all10, exact candidate395bb9c7…; all8 fields exactly ON/OFF in closed/door/sash, same actual renderer 5184px/state bitwise exact; warm cache hit23ms, service ready, warm 5184px exact. Glow239 confirmed constant diffuse and actual emitted power fades, lamp/TV no geometry or legacy rebake. 27 moving preview flushes, 8457 total, no errors/fallback. Door17.384s OFF→12.222s ON (CI); sash22.191→28.409s because day wait8s exceeded and legacy retraced, art reused. No universal acceleration or FPS claim. Scheduling-only progress watchdog variant SHA7dd1a73e… exact-source test started commit05b4da72…; current functional candidate395bb9c7… already fully passes. Native/Local155 actual combined still separate.
