@@ -1,0 +1,1633 @@
+{
+  "previousProof": "engine91/ci/ddgi93/proof-summary.json SHA f49afb39e40c2ae76dc4718f528efd4ee3188273b49d3a11a6275e67de70da99",
+  "combinedReuse": {
+    "run": 52026172264,
+    "pass": true,
+    "source": "aee2cce2b08fd927b98bb5c9aafee2867e10349fb67e75d601021699201598c8",
+    "derived": "04ba63e4d8c054f5611fdeec69544d9f7417e8efd7a62ddf4a2c516d7056e6c8",
+    "variants": [
+      {
+        "variant": "base",
+        "checks": {
+          "complete": true,
+          "source": true,
+          "opticalChanged": true,
+          "opticalFull": true,
+          "reused": true,
+          "gpu": true
+        },
+        "total": [
+          37710,
+          17245,
+          22479
+        ],
+        "closed": {
+          "meter": null,
+          "timing": {
+            "start": 17339.199999999953,
+            "elapsed": 10005.800000000047
+          },
+          "sha": {
+            "day": "496c5ae2d0facf4dc1f489a470ddf10dccb101cb16de132a4168b7717b412963",
+            "dir": "05ff498e7a77c251b50d402475958bd151be327be70a20f42e67797559110376",
+            "lamp": "0faa530815baf53d9cf28f270fe6708354e84645146253786be9fea51e7e5331",
+            "tv": "9b0aa541d546fee6f5a82c7f9bc6dd43198e2a8f9cbc1d3698587dbfe2acb49d",
+            "visibility": "87b4528529962190b796ace97f944cfaf4cb89de2f71c7e97ad244df39a81fb5",
+            "contact": "481209c85593c632ad01721ac002d276f4a3bc6538e06ef7ff7199b05184899a",
+            "rawRGB": "1eb09c9c880e50749885c1e0cb31fa69ac5a61dbddad224d3f241a8471f74e82",
+            "rawMom": "e3ecd76d854b8ad74d383f97a225777c806db5ce60b193d11849bedc1cfea193",
+            "validDay": "c64e482597f9622dff552254a2d1194873db0ce65c72914d6630212a073038ab",
+            "validArt": "70383fd4b40c704ff7a10cf0f424a803576ff2b3573388b8df364310148f7f16"
+          },
+          "occupancy": {
+            "day": {
+              "dims": [
+                16,
+                10,
+                18
+              ],
+              "actualValid": 2703,
+              "solid": 177,
+              "reopened": 202,
+              "newSolid": 22
+            },
+            "artificial": {
+              "dims": [
+                8,
+                5,
+                9
+              ],
+              "actualValid": 353,
+              "solid": 7,
+              "reopened": 5,
+              "newSolid": 5
+            }
+          }
+        },
+        "opened": {
+          "meter": null,
+          "timing": {
+            "start": 59082.899999999965,
+            "elapsed": 10038.900000000023
+          },
+          "sha": {
+            "day": "549ce3d091ffa13443e8ac8f80d2f7f2d2eea3598843b731b7387ffdd7b68275",
+            "dir": "d87caff49f046d418d6527033902e89761976c3fea4c4e6703808f69d933a513",
+            "lamp": "e1a57d6b76eb633d4eba55edf6d05e231eecd000ba09d647f6b61e3af0d6237a",
+            "tv": "220386e38df40541f8f6e4e1bb4557378a24c30a390ebc0db1841d93236e7cd6",
+            "visibility": "87b4528529962190b796ace97f944cfaf4cb89de2f71c7e97ad244df39a81fb5",
+            "contact": "1ea348b6e948cb5ee8cdf5ea10bb04ea93d75c69c97d4a56d41b9be02ebd952b",
+            "rawRGB": "85d543e1198a17485fddf8d66b5e9c433f8c59fdc8c7b8cc889aa5ca34db5d44",
+            "rawMom": "59ed09cc6ca04f6faf035cdcae117008e62b9d5cc483d0d960c21c4a8a9b2191",
+            "validDay": "c64e482597f9622dff552254a2d1194873db0ce65c72914d6630212a073038ab",
+            "validArt": "70383fd4b40c704ff7a10cf0f424a803576ff2b3573388b8df364310148f7f16"
+          },
+          "occupancy": {
+            "day": {
+              "dims": [
+                16,
+                10,
+                18
+              ],
+              "actualValid": 2703,
+              "solid": 177,
+              "reopened": 202,
+              "newSolid": 22
+            },
+            "artificial": {
+              "dims": [
+                8,
+                5,
+                9
+              ],
+              "actualValid": 353,
+              "solid": 7,
+              "reopened": 5,
+              "newSolid": 5
+            }
+          }
+        },
+        "sash": {
+          "meter": null,
+          "timing": {
+            "start": 85072.5,
+            "elapsed": 10124.599999999977
+          },
+          "sha": {
+            "day": "1fd733e4278c92b4ca912c95d1ea905fcbc58480318fa6979859833cbad501de",
+            "dir": "eafa5ef4a63778d03b1ef3a1ca24ef3af3fb9810bff5811640ec1d5099d88401",
+            "lamp": "37b24ed2122e3ea5536ec7074194d8db2343f58fd5c9e76c55d6c4384b38b922",
+            "tv": "21c52193a22ad3b09af5967889ec7cb433b1d861079b42addbc23bb8edba99ca",
+            "visibility": "c608ca3ee29fe752846c42360eb9637492598ec5514d5e8e191236a7e95d7c06",
+            "contact": "392c9f08b89a80ef53a2a263aef3bbdfc3ca986fc374b51217e7fa6b5427632d",
+            "rawRGB": "d09fb554d2e7208a5aa8b0e1606be3dc10adaeee0787aa2b8513673531bedc84",
+            "rawMom": "91ac9e27f073a188ee44ae64d509fef163b27b123d76af3d4f6837fa638d36cf",
+            "validDay": "c64e482597f9622dff552254a2d1194873db0ce65c72914d6630212a073038ab",
+            "validArt": "70383fd4b40c704ff7a10cf0f424a803576ff2b3573388b8df364310148f7f16"
+          },
+          "occupancy": {
+            "day": {
+              "dims": [
+                16,
+                10,
+                18
+              ],
+              "actualValid": 2703,
+              "solid": 177,
+              "reopened": 202,
+              "newSolid": 22
+            },
+            "artificial": {
+              "dims": [
+                8,
+                5,
+                9
+              ],
+              "actualValid": 353,
+              "solid": 7,
+              "reopened": 5,
+              "newSolid": 5
+            }
+          }
+        }
+      },
+      {
+        "variant": "candidate",
+        "checks": {
+          "complete": true,
+          "source": true,
+          "opticalChanged": true,
+          "opticalFull": true,
+          "reused": true,
+          "gpu": true
+        },
+        "total": [
+          37656,
+          16858,
+          23110
+        ],
+        "closed": {
+          "meter": {
+            "enabled": true,
+            "valid": 2703,
+            "reused": 0,
+            "dirty": 2703,
+            "reason": "cold",
+            "chunks": null,
+            "cacheBytes": 2397648,
+            "sourceBytes": 99632224,
+            "snapshotAndDeltaMs": 219.90000000002328,
+            "completed": true,
+            "traceMs": 10084.5
+          },
+          "timing": {
+            "start": 16619,
+            "elapsed": 10304.699999999953
+          },
+          "sha": {
+            "day": "496c5ae2d0facf4dc1f489a470ddf10dccb101cb16de132a4168b7717b412963",
+            "dir": "05ff498e7a77c251b50d402475958bd151be327be70a20f42e67797559110376",
+            "lamp": "0faa530815baf53d9cf28f270fe6708354e84645146253786be9fea51e7e5331",
+            "tv": "9b0aa541d546fee6f5a82c7f9bc6dd43198e2a8f9cbc1d3698587dbfe2acb49d",
+            "visibility": "87b4528529962190b796ace97f944cfaf4cb89de2f71c7e97ad244df39a81fb5",
+            "contact": "481209c85593c632ad01721ac002d276f4a3bc6538e06ef7ff7199b05184899a",
+            "rawRGB": "1eb09c9c880e50749885c1e0cb31fa69ac5a61dbddad224d3f241a8471f74e82",
+            "rawMom": "e3ecd76d854b8ad74d383f97a225777c806db5ce60b193d11849bedc1cfea193",
+            "validDay": "c64e482597f9622dff552254a2d1194873db0ce65c72914d6630212a073038ab",
+            "validArt": "70383fd4b40c704ff7a10cf0f424a803576ff2b3573388b8df364310148f7f16"
+          },
+          "occupancy": {
+            "day": {
+              "dims": [
+                16,
+                10,
+                18
+              ],
+              "actualValid": 2703,
+              "solid": 177,
+              "reopened": 202,
+              "newSolid": 22
+            },
+            "artificial": {
+              "dims": [
+                8,
+                5,
+                9
+              ],
+              "actualValid": 353,
+              "solid": 7,
+              "reopened": 5,
+              "newSolid": 5
+            }
+          }
+        },
+        "opened": {
+          "meter": {
+            "enabled": true,
+            "valid": 2703,
+            "reused": 400,
+            "dirty": 2303,
+            "reason": "matched",
+            "chunks": 238,
+            "cacheBytes": 2397648,
+            "sourceBytes": 99632224,
+            "snapshotAndDeltaMs": 235.39999999996508,
+            "completed": true,
+            "traceMs": 9269.700000000012
+          },
+          "timing": {
+            "start": 58591.399999999965,
+            "elapsed": 9505.200000000012
+          },
+          "sha": {
+            "day": "549ce3d091ffa13443e8ac8f80d2f7f2d2eea3598843b731b7387ffdd7b68275",
+            "dir": "d87caff49f046d418d6527033902e89761976c3fea4c4e6703808f69d933a513",
+            "lamp": "e1a57d6b76eb633d4eba55edf6d05e231eecd000ba09d647f6b61e3af0d6237a",
+            "tv": "220386e38df40541f8f6e4e1bb4557378a24c30a390ebc0db1841d93236e7cd6",
+            "visibility": "87b4528529962190b796ace97f944cfaf4cb89de2f71c7e97ad244df39a81fb5",
+            "contact": "1ea348b6e948cb5ee8cdf5ea10bb04ea93d75c69c97d4a56d41b9be02ebd952b",
+            "rawRGB": "85d543e1198a17485fddf8d66b5e9c433f8c59fdc8c7b8cc889aa5ca34db5d44",
+            "rawMom": "59ed09cc6ca04f6faf035cdcae117008e62b9d5cc483d0d960c21c4a8a9b2191",
+            "validDay": "c64e482597f9622dff552254a2d1194873db0ce65c72914d6630212a073038ab",
+            "validArt": "70383fd4b40c704ff7a10cf0f424a803576ff2b3573388b8df364310148f7f16"
+          },
+          "occupancy": {
+            "day": {
+              "dims": [
+                16,
+                10,
+                18
+              ],
+              "actualValid": 2703,
+              "solid": 177,
+              "reopened": 202,
+              "newSolid": 22
+            },
+            "artificial": {
+              "dims": [
+                8,
+                5,
+                9
+              ],
+              "actualValid": 353,
+              "solid": 7,
+              "reopened": 5,
+              "newSolid": 5
+            }
+          }
+        },
+        "sash": {
+          "meter": {
+            "enabled": true,
+            "valid": 2703,
+            "reused": 0,
+            "dirty": 2703,
+            "reason": "signature",
+            "chunks": null,
+            "cacheBytes": 2397648,
+            "sourceBytes": 99632224,
+            "snapshotAndDeltaMs": 237.90000000002328,
+            "completed": true,
+            "traceMs": 10367.699999999953
+          },
+          "timing": {
+            "start": 84426,
+            "elapsed": 10605.79999999993
+          },
+          "sha": {
+            "day": "1fd733e4278c92b4ca912c95d1ea905fcbc58480318fa6979859833cbad501de",
+            "dir": "eafa5ef4a63778d03b1ef3a1ca24ef3af3fb9810bff5811640ec1d5099d88401",
+            "lamp": "37b24ed2122e3ea5536ec7074194d8db2343f58fd5c9e76c55d6c4384b38b922",
+            "tv": "21c52193a22ad3b09af5967889ec7cb433b1d861079b42addbc23bb8edba99ca",
+            "visibility": "c608ca3ee29fe752846c42360eb9637492598ec5514d5e8e191236a7e95d7c06",
+            "contact": "392c9f08b89a80ef53a2a263aef3bbdfc3ca986fc374b51217e7fa6b5427632d",
+            "rawRGB": "d09fb554d2e7208a5aa8b0e1606be3dc10adaeee0787aa2b8513673531bedc84",
+            "rawMom": "91ac9e27f073a188ee44ae64d509fef163b27b123d76af3d4f6837fa638d36cf",
+            "validDay": "c64e482597f9622dff552254a2d1194873db0ce65c72914d6630212a073038ab",
+            "validArt": "70383fd4b40c704ff7a10cf0f424a803576ff2b3573388b8df364310148f7f16"
+          },
+          "occupancy": {
+            "day": {
+              "dims": [
+                16,
+                10,
+                18
+              ],
+              "actualValid": 2703,
+              "solid": 177,
+              "reopened": 202,
+              "newSolid": 22
+            },
+            "artificial": {
+              "dims": [
+                8,
+                5,
+                9
+              ],
+              "actualValid": 353,
+              "solid": 7,
+              "reopened": 5,
+              "newSolid": 5
+            }
+          }
+        }
+      }
+    ]
+  },
+  "indexedRay": {
+    "run": 52026203980,
+    "pass": true,
+    "metrics": {
+      "geometryBytes": 17406252,
+      "activeBytes": 3228000,
+      "geometryCount": 707,
+      "objects": 1789,
+      "blasNodes": 113903,
+      "tlasNodes": 3577,
+      "buildMs": 179.30000000004657
+    },
+    "worldBytes": 112215088,
+    "triangles": 805778,
+    "results": [
+      {
+        "rays": 3200,
+        "hits": 2567,
+        "hitMismatch": 0,
+        "visMismatch": 0,
+        "normalMismatch": 0,
+        "materialMismatch": 0,
+        "maxT": 7.549516567451064e-15,
+        "maxMat": 8.748557434046234e-14,
+        "fullMs": 124.90000000002328,
+        "indexedMs": 61.800000000046566,
+        "updated": 0,
+        "updateMs": 0
+      },
+      {
+        "rays": 3200,
+        "hits": 2460,
+        "hitMismatch": 0,
+        "visMismatch": 0,
+        "normalMismatch": 0,
+        "materialMismatch": 0,
+        "maxT": 8.1601392309949e-15,
+        "maxMat": 8.748557434046234e-14,
+        "fullMs": 144.40000000002328,
+        "indexedMs": 63.800000000046566,
+        "updated": 32,
+        "updateMs": 0.8000000000465661
+      }
+    ],
+    "checks": {
+      "real": true,
+      "rays": true,
+      "gpu": true
+    }
+  },
+  "persistentWinding": {
+    "run": 52027871166,
+    "pass": true,
+    "checks": {
+      "coverage": true,
+      "exact": true,
+      "real": true,
+      "gpu": true
+    },
+    "results": [
+      {
+        "kind": "day",
+        "dims": [
+          16,
+          10,
+          18
+        ],
+        "valid": 2703,
+        "mismatch": 0,
+        "mode": "build",
+        "updated": 0,
+        "reason": null,
+        "boundsEqual": true,
+        "ms": 40.5,
+        "buildOrRefitMs": 176.79999999999563,
+        "metrics": {
+          "geometryBytes": 17406252,
+          "activeBytes": 3228000,
+          "geometryCount": 707,
+          "objects": 1789,
+          "blasNodes": 113903,
+          "tlasNodes": 3577,
+          "buildMs": 176.20000000000437
+        }
+      },
+      {
+        "kind": "artificial",
+        "dims": [
+          8,
+          5,
+          9
+        ],
+        "valid": 353,
+        "mismatch": 0,
+        "mode": "build",
+        "updated": 0,
+        "reason": null,
+        "boundsEqual": true,
+        "ms": 3.3000000000029104,
+        "buildOrRefitMs": 176.79999999999563,
+        "metrics": {
+          "geometryBytes": 17406252,
+          "activeBytes": 3228000,
+          "geometryCount": 707,
+          "objects": 1789,
+          "blasNodes": 113903,
+          "tlasNodes": 3577,
+          "buildMs": 176.20000000000437
+        }
+      },
+      {
+        "kind": "day",
+        "dims": [
+          16,
+          10,
+          18
+        ],
+        "valid": 2703,
+        "mismatch": 0,
+        "mode": "matrix",
+        "updated": 32,
+        "reason": null,
+        "boundsEqual": true,
+        "ms": 30.89999999999418,
+        "buildOrRefitMs": 4.2999999999883585,
+        "metrics": {
+          "geometryBytes": 17406252,
+          "activeBytes": 3228000,
+          "geometryCount": 707,
+          "objects": 1789,
+          "blasNodes": 113903,
+          "tlasNodes": 3577,
+          "buildMs": 176.20000000000437
+        }
+      },
+      {
+        "kind": "artificial",
+        "dims": [
+          8,
+          5,
+          9
+        ],
+        "valid": 353,
+        "mismatch": 0,
+        "mode": "matrix",
+        "updated": 32,
+        "reason": null,
+        "boundsEqual": true,
+        "ms": 3.1000000000058208,
+        "buildOrRefitMs": 4.2999999999883585,
+        "metrics": {
+          "geometryBytes": 17406252,
+          "activeBytes": 3228000,
+          "geometryCount": 707,
+          "objects": 1789,
+          "blasNodes": 113903,
+          "tlasNodes": 3577,
+          "buildMs": 176.20000000000437
+        }
+      },
+      {
+        "kind": "day",
+        "dims": [
+          16,
+          10,
+          18
+        ],
+        "valid": 2703,
+        "mismatch": 0,
+        "mode": "matrix",
+        "updated": 22,
+        "reason": null,
+        "boundsEqual": true,
+        "ms": 25,
+        "buildOrRefitMs": 4.5,
+        "metrics": {
+          "geometryBytes": 17406252,
+          "activeBytes": 3228000,
+          "geometryCount": 707,
+          "objects": 1789,
+          "blasNodes": 113903,
+          "tlasNodes": 3577,
+          "buildMs": 176.20000000000437
+        }
+      },
+      {
+        "kind": "artificial",
+        "dims": [
+          8,
+          5,
+          9
+        ],
+        "valid": 353,
+        "mismatch": 0,
+        "mode": "matrix",
+        "updated": 22,
+        "reason": null,
+        "boundsEqual": true,
+        "ms": 3.1000000000058208,
+        "buildOrRefitMs": 4.5,
+        "metrics": {
+          "geometryBytes": 17406252,
+          "activeBytes": 3228000,
+          "geometryCount": 707,
+          "objects": 1789,
+          "blasNodes": 113903,
+          "tlasNodes": 3577,
+          "buildMs": 176.20000000000437
+        }
+      },
+      {
+        "kind": "day",
+        "dims": [
+          16,
+          10,
+          18
+        ],
+        "valid": 2703,
+        "mismatch": 0,
+        "mode": "matrix",
+        "updated": 10,
+        "reason": null,
+        "boundsEqual": true,
+        "ms": 34.40000000000873,
+        "buildOrRefitMs": 19.10000000000582,
+        "metrics": {
+          "geometryBytes": 17406252,
+          "activeBytes": 3228000,
+          "geometryCount": 707,
+          "objects": 1789,
+          "blasNodes": 113903,
+          "tlasNodes": 3577,
+          "buildMs": 176.20000000000437
+        }
+      },
+      {
+        "kind": "artificial",
+        "dims": [
+          8,
+          5,
+          9
+        ],
+        "valid": 353,
+        "mismatch": 0,
+        "mode": "matrix",
+        "updated": 10,
+        "reason": null,
+        "boundsEqual": true,
+        "ms": 3.1999999999970896,
+        "buildOrRefitMs": 19.10000000000582,
+        "metrics": {
+          "geometryBytes": 17406252,
+          "activeBytes": 3228000,
+          "geometryCount": 707,
+          "objects": 1789,
+          "blasNodes": 113903,
+          "tlasNodes": 3577,
+          "buildMs": 176.20000000000437
+        }
+      }
+    ]
+  },
+  "indexedFullInitial": {
+    "run": 52026862566,
+    "strictPass": false,
+    "variants": [
+      {
+        "variant": "base",
+        "closed": {
+          "meter": null,
+          "timing": {
+            "start": 12610.099999999999,
+            "elapsed": 6667.800000000003,
+            "artStart": 19438.4,
+            "artElapsed": 743.8999999999942
+          },
+          "packet": {
+            "triangles": 805778,
+            "nodes": 262143,
+            "materials": 320,
+            "bytes": 112215088,
+            "packingMs": 440
+          },
+          "sha": {
+            "day": "9a78ef8eef889f0109bf861b92f30444d622e2a4fc4425314696ae2b751bdb44",
+            "dir": "635e4e4432ee2a31ca2b01ff7db6e4b017d915a45700b3e4f36467bd6a7991c6",
+            "lamp": "6a028026f9913c99934b72c2e85d8102dcb2f4aea4bfcf41ff647102df419ce2",
+            "tv": "1eca3421402036bbb2811e4cf12bc1d24e5a3e8cf044ff8c781b4a80a4c4a665",
+            "visibility": "87b4528529962190b796ace97f944cfaf4cb89de2f71c7e97ad244df39a81fb5",
+            "contact": "481209c85593c632ad01721ac002d276f4a3bc6538e06ef7ff7199b05184899a",
+            "rawRGB": "860f0d5fd1d68d0c26e481aaffe179a4095fe96de756821397bcbf4ba05efbc3",
+            "rawMom": "283c0a5ceac5aa867971d67e60847f110f23053a4472385cc4fc2a675e9cdc84",
+            "rawLamp": "4a13203c29bd3341985c74d5c6f8b35fdc6274bfb3edbe92c757d467b39bb000",
+            "rawTV": "4639800e643654e9bf4e903580beb0ed4aea01a973a389d887df13eb8cac8f2e",
+            "validDay": "d5af286bd8ccb0ec69555366ab1bb4fce76ce7d98ea88a7d1cbd68a99d34a451",
+            "validArt": "ae9c9382071a539234bf531b172a5e54e58e2b314f786aece7ba42b46c5e9c47"
+          }
+        },
+        "opened": {
+          "meter": null,
+          "timing": {
+            "start": 38678.200000000004,
+            "elapsed": 6484.099999999991,
+            "artStart": 45325.299999999996,
+            "artElapsed": 713.8000000000029
+          },
+          "packet": {
+            "triangles": 805778,
+            "nodes": 262143,
+            "materials": 320,
+            "bytes": 112215088,
+            "packingMs": 365
+          },
+          "sha": {
+            "day": "33fbbd7f369fb29c40904ad6696f2886661114c32f32a1a57e9c3fc95717a019",
+            "dir": "5dffd5abb9bd7082a4b6c593fc5af037e063938bf97083e6a546c8b7956c996f",
+            "lamp": "7670e49ad12a8190efdad488a63705313ec1231cf8ff9f99ef0a0627b5553e20",
+            "tv": "78e298bad7c15d3eeb916f4ac51306f0ae975ca3ff49ca4d561f753cbff73db3",
+            "visibility": "87b4528529962190b796ace97f944cfaf4cb89de2f71c7e97ad244df39a81fb5",
+            "contact": "1ea348b6e948cb5ee8cdf5ea10bb04ea93d75c69c97d4a56d41b9be02ebd952b",
+            "rawRGB": "967f00f348003452c60f2b910f1eacbe6647a246b68c8aba35825445f95b974c",
+            "rawMom": "bfa1e4b80320f1f35282f8ba2a4e9c83a21359fe999f111b838f0041d8694361",
+            "rawLamp": "cf10c449704550638f60b5bdc616ae4bf614bdb76bac352b4b1809020a652a93",
+            "rawTV": "bc0857f383c50cf5d422ad583da4289a8e6538bae4ac00fec99cdca3a01a8623",
+            "validDay": "d5af286bd8ccb0ec69555366ab1bb4fce76ce7d98ea88a7d1cbd68a99d34a451",
+            "validArt": "ae9c9382071a539234bf531b172a5e54e58e2b314f786aece7ba42b46c5e9c47"
+          }
+        },
+        "checks": {
+          "complete": true,
+          "source": true,
+          "indexed": true,
+          "gpu": true
+        },
+        "total": [
+          22282,
+          10786
+        ]
+      },
+      {
+        "variant": "candidate",
+        "closed": {
+          "meter": {
+            "enabled": true,
+            "inputBytes": 18861676,
+            "capBytes": 50331648,
+            "limits": {
+              "maxNodes": 300000,
+              "tempBytes": 16777216
+            },
+            "reason": null,
+            "dayBuilds": [
+              {
+                "geometryBytes": 17406252,
+                "activeBytes": 3228000,
+                "geometryCount": 707,
+                "objects": 1789,
+                "blasNodes": 113903,
+                "tlasNodes": 3577,
+                "buildMs": 119.70000000001164
+              },
+              {
+                "geometryBytes": 17406252,
+                "activeBytes": 3228000,
+                "geometryCount": 707,
+                "objects": 1789,
+                "blasNodes": 113903,
+                "tlasNodes": 3577,
+                "buildMs": 156.3000000000029
+              }
+            ],
+            "artBuilds": [
+              {
+                "geometryBytes": 17406252,
+                "activeBytes": 3228000,
+                "geometryCount": 707,
+                "objects": 1789,
+                "blasNodes": 113903,
+                "tlasNodes": 3577,
+                "buildMs": 122.10000000000582
+              }
+            ],
+            "dayFallback": false,
+            "artFallback": false,
+            "dayMode": "indexed",
+            "dayMs": 3475.5999999999913,
+            "artMode": "indexed",
+            "artMs": 454.1000000000058
+          },
+          "timing": {
+            "start": 12374.599999999991,
+            "elapsed": 3475.5999999999913,
+            "artStart": 16041.399999999994,
+            "artElapsed": 453.3999999999942
+          },
+          "packet": {
+            "triangles": 805778,
+            "nodes": 262143,
+            "materials": 320,
+            "bytes": 112215088,
+            "packingMs": 371
+          },
+          "sha": {
+            "day": "e830267224e69016ce554ed017d65df7106b700298d3e7b63f9e35546cc51cac",
+            "dir": "60b7ba66d266aff0fd012175576b810ec9135ac707289c067a8ce6ae1682c9b6",
+            "lamp": "760ad6564c49798a59e992ba9c6092a0b0e44fa674244667b1e8c7dfc30e45cb",
+            "tv": "fbf7b30ec4dbc45ba1fd575f4cfd6c195e8d6d9b1eb726765ff001d924cf597c",
+            "visibility": "87b4528529962190b796ace97f944cfaf4cb89de2f71c7e97ad244df39a81fb5",
+            "contact": "481209c85593c632ad01721ac002d276f4a3bc6538e06ef7ff7199b05184899a",
+            "rawRGB": "0493ba0da98941f2008093fbdb02d69e631045e4e271b0d23a381cfd64847f7f",
+            "rawMom": "bd4d0a3273aeb953b7e724daec8256ce7a9fcb0a292e536cf4cd42de296cb211",
+            "rawLamp": "5624734319bfb278cd0b867c6eccfbf629190e989029bd82d6ea69d32971dbec",
+            "rawTV": "54db49a22cd701a6a1769295f47438d83579bf952ef716606ce229164ca67ea6",
+            "validDay": "d5af286bd8ccb0ec69555366ab1bb4fce76ce7d98ea88a7d1cbd68a99d34a451",
+            "validArt": "ae9c9382071a539234bf531b172a5e54e58e2b314f786aece7ba42b46c5e9c47"
+          }
+        },
+        "opened": {
+          "meter": {
+            "enabled": true,
+            "inputBytes": 18861676,
+            "capBytes": 50331648,
+            "limits": {
+              "maxNodes": 300000,
+              "tempBytes": 16777216
+            },
+            "reason": null,
+            "dayBuilds": [
+              {
+                "geometryBytes": 17406252,
+                "activeBytes": 3228000,
+                "geometryCount": 707,
+                "objects": 1789,
+                "blasNodes": 113903,
+                "tlasNodes": 3577,
+                "buildMs": 122.20000000001164
+              },
+              {
+                "geometryBytes": 17406252,
+                "activeBytes": 3228000,
+                "geometryCount": 707,
+                "objects": 1789,
+                "blasNodes": 113903,
+                "tlasNodes": 3577,
+                "buildMs": 162
+              }
+            ],
+            "artBuilds": [
+              {
+                "geometryBytes": 17406252,
+                "activeBytes": 3228000,
+                "geometryCount": 707,
+                "objects": 1789,
+                "blasNodes": 113903,
+                "tlasNodes": 3577,
+                "buildMs": 111.5
+              }
+            ],
+            "dayFallback": false,
+            "artFallback": false,
+            "dayMode": "indexed",
+            "dayMs": 3533.2999999999884,
+            "artMode": "indexed",
+            "artMs": 431.6000000000058
+          },
+          "timing": {
+            "start": 35604.5,
+            "elapsed": 3533.399999999994,
+            "artStart": 39312,
+            "artElapsed": 431.5
+          },
+          "packet": {
+            "triangles": 805778,
+            "nodes": 262143,
+            "materials": 320,
+            "bytes": 112215088,
+            "packingMs": 376
+          },
+          "sha": {
+            "day": "171626ddde8aa0bf2806423564e3ac11ae91036ca3cef16feab6b0bb1d9a0b2c",
+            "dir": "a011929790a8f25b6bf6077d700875688dde7a437bc9d9ba18bb1d50428778f7",
+            "lamp": "a9b83fa764d2a65af4cc8acf48201eba98e42036144815194b5d0ea6d6ab2960",
+            "tv": "5e4c0b0ab41a51df38d0cbac33083d802e3f439ce202af01bc52b075c1c3d1c1",
+            "visibility": "87b4528529962190b796ace97f944cfaf4cb89de2f71c7e97ad244df39a81fb5",
+            "contact": "1ea348b6e948cb5ee8cdf5ea10bb04ea93d75c69c97d4a56d41b9be02ebd952b",
+            "rawRGB": "72a5fc72efc59c54c0255c862638bf9699b6590ed1cadd04cfb17045067c8825",
+            "rawMom": "c2175c77d95f0876a50df2f235d4b259ae19e779c13c4dc9574caae62542fb3c",
+            "rawLamp": "f6bb3a910a1014ff80034db1df3811f7485d5889c27497155f42d788a8d9c0f0",
+            "rawTV": "d6a6c531952d90d7f2dd1912b8d99a3294ff8301b62967e08fb6b0a31ec4fb5b",
+            "validDay": "d5af286bd8ccb0ec69555366ab1bb4fce76ce7d98ea88a7d1cbd68a99d34a451",
+            "validArt": "ae9c9382071a539234bf531b172a5e54e58e2b314f786aece7ba42b46c5e9c47"
+          }
+        },
+        "checks": {
+          "complete": true,
+          "source": true,
+          "indexed": true,
+          "gpu": true
+        },
+        "total": [
+          19308,
+          7645
+        ]
+      }
+    ],
+    "diffs": {
+      "closed": {
+        "day": {
+          "count": 10368,
+          "changed": 4551,
+          "max": 0.00128173828125,
+          "rmse": 0.0000536828654433609,
+          "maxRel": 0.12727272727272726,
+          "iMax": 5343
+        },
+        "dir": {
+          "count": 10368,
+          "changed": 4747,
+          "max": 0.000988006591796875,
+          "rmse": 0.000024755514767796615,
+          "maxRel": 1.88135593220339,
+          "iMax": 5341
+        },
+        "lamp": {
+          "count": 1440,
+          "changed": 413,
+          "max": 0.0007476806640625,
+          "rmse": 0.00008996969112120381,
+          "maxRel": 0.06722689075630252,
+          "iMax": 402
+        },
+        "tv": {
+          "count": 1440,
+          "changed": 444,
+          "max": 0.0006103515625,
+          "rmse": 0.00005553528414763498,
+          "maxRel": 0.061802973977695165,
+          "iMax": 758
+        },
+        "rawRGB": {
+          "count": 8640,
+          "changed": 5487,
+          "max": 0.0023207496851682663,
+          "rmse": 0.00010118393741157063,
+          "maxRel": 0.15217393777487787,
+          "iMax": 4439
+        },
+        "rawMom": {
+          "count": 8640,
+          "changed": 5487,
+          "max": 0.0016183089464902878,
+          "rmse": 0.0000501057295971161,
+          "maxRel": 1.9937353638719169,
+          "iMax": 4438
+        },
+        "rawLamp": {
+          "count": 1440,
+          "changed": 327,
+          "max": 0.0018121544271707535,
+          "rmse": 0.00015405030756244527,
+          "maxRel": 0.08630360992794053,
+          "iMax": 598
+        },
+        "rawTV": {
+          "count": 1440,
+          "changed": 330,
+          "max": 0.0009934930130839348,
+          "rmse": 0.00008822132387893052,
+          "maxRel": 0.11890150999049927,
+          "iMax": 758
+        }
+      },
+      "opened": {
+        "day": {
+          "count": 10368,
+          "changed": 4536,
+          "max": 0.00128936767578125,
+          "rmse": 0.00005374948944672505,
+          "maxRel": 0.12832194381169323,
+          "iMax": 5343
+        },
+        "dir": {
+          "count": 10368,
+          "changed": 4741,
+          "max": 0.0009918212890625,
+          "rmse": 0.00002476266397775099,
+          "maxRel": 1.88135593220339,
+          "iMax": 5341
+        },
+        "lamp": {
+          "count": 1440,
+          "changed": 424,
+          "max": 0.00075531005859375,
+          "rmse": 0.00008993651780650389,
+          "maxRel": 0.06722689075630252,
+          "iMax": 402
+        },
+        "tv": {
+          "count": 1440,
+          "changed": 445,
+          "max": 0.0006103515625,
+          "rmse": 0.00005536354042487994,
+          "maxRel": 0.061802973977695165,
+          "iMax": 758
+        },
+        "rawRGB": {
+          "count": 8640,
+          "changed": 5498,
+          "max": 0.0023207496851682663,
+          "rmse": 0.00010114256111815544,
+          "maxRel": 0.15217393777487787,
+          "iMax": 4439
+        },
+        "rawMom": {
+          "count": 8640,
+          "changed": 5499,
+          "max": 0.0016183089464902878,
+          "rmse": 0.00005008086542820814,
+          "maxRel": 1.9937353638719169,
+          "iMax": 4438
+        },
+        "rawLamp": {
+          "count": 1440,
+          "changed": 327,
+          "max": 0.0018121544271707535,
+          "rmse": 0.0001539219752875941,
+          "maxRel": 0.08630360992794053,
+          "iMax": 598
+        },
+        "rawTV": {
+          "count": 1440,
+          "changed": 330,
+          "max": 0.0009934930130839348,
+          "rmse": 0.00008818580300973958,
+          "maxRel": 0.11890150999049927,
+          "iMax": 758
+        }
+      }
+    }
+  },
+  "indexedWorldCorrection": {
+    "run": 52027541579,
+    "strictPass": false,
+    "diffs": {
+      "closed": {
+        "day": {
+          "count": 10368,
+          "changed": 7,
+          "max": 9.5367431640625e-7,
+          "rmse": 2.041265038307831e-8,
+          "maxRel": 0.0009372071227741331,
+          "iMax": 8233
+        },
+        "dir": {
+          "count": 10368,
+          "changed": 20,
+          "max": 4.76837158203125e-7,
+          "rmse": 1.0698080049057872e-8,
+          "maxRel": 0.004435994930291508,
+          "iMax": 8805
+        },
+        "lamp": {
+          "count": 1440,
+          "changed": 0,
+          "max": 0,
+          "rmse": 0,
+          "maxRel": 0,
+          "iMax": -1
+        },
+        "tv": {
+          "count": 1440,
+          "changed": 0,
+          "max": 0,
+          "rmse": 0,
+          "maxRel": 0,
+          "iMax": -1
+        },
+        "rawRGB": {
+          "count": 8640,
+          "changed": 12,
+          "max": 0.000004932982847094536,
+          "rmse": 5.573302260459689e-8,
+          "maxRel": 0.003451649577170076,
+          "iMax": 7326
+        },
+        "rawMom": {
+          "count": 8640,
+          "changed": 12,
+          "max": 0.000001771644747350365,
+          "rmse": 2.3348293082674928e-8,
+          "maxRel": 0.04249931481698464,
+          "iMax": 7328
+        },
+        "rawLamp": {
+          "count": 1440,
+          "changed": 3,
+          "max": 4.7693322891957864e-31,
+          "rmse": 2.0237188910318996e-32,
+          "maxRel": 4.769332289195786e-25,
+          "iMax": 28
+        },
+        "rawTV": {
+          "count": 1440,
+          "changed": 0,
+          "max": 0,
+          "rmse": 0,
+          "maxRel": 0,
+          "iMax": -1
+        }
+      },
+      "opened": {
+        "day": {
+          "count": 10368,
+          "changed": 9,
+          "max": 9.5367431640625e-7,
+          "rmse": 2.4333494333259047e-8,
+          "maxRel": 0.000877963125548727,
+          "iMax": 8229
+        },
+        "dir": {
+          "count": 10368,
+          "changed": 19,
+          "max": 4.76837158203125e-7,
+          "rmse": 1.1455973405886067e-8,
+          "maxRel": 0.008849557522123894,
+          "iMax": 4280
+        },
+        "lamp": {
+          "count": 1440,
+          "changed": 0,
+          "max": 0,
+          "rmse": 0,
+          "maxRel": 0,
+          "iMax": -1
+        },
+        "tv": {
+          "count": 1440,
+          "changed": 0,
+          "max": 0,
+          "rmse": 0,
+          "maxRel": 0,
+          "iMax": -1
+        },
+        "rawRGB": {
+          "count": 8640,
+          "changed": 12,
+          "max": 0.000004932982847094536,
+          "rmse": 5.573300729397237e-8,
+          "maxRel": 0.003451649577170076,
+          "iMax": 7326
+        },
+        "rawMom": {
+          "count": 8640,
+          "changed": 12,
+          "max": 0.000001771644747350365,
+          "rmse": 2.3348296687223996e-8,
+          "maxRel": 0.0222428650876184,
+          "iMax": 7328
+        },
+        "rawLamp": {
+          "count": 1440,
+          "changed": 3,
+          "max": 4.7693322891957864e-31,
+          "rmse": 2.0237188910318996e-32,
+          "maxRel": 4.769332289195786e-25,
+          "iMax": 28
+        },
+        "rawTV": {
+          "count": 1440,
+          "changed": 0,
+          "max": 0,
+          "rmse": 0,
+          "maxRel": 0,
+          "iMax": -1
+        }
+      }
+    }
+  },
+  "indexedTieCorrection": {
+    "run": 52028201750,
+    "strictPass": false,
+    "productionVisibleFieldsExact": true,
+    "rawDayAndRawTVExact": true,
+    "onlyRawLamp3ValuesBelowHalfFloatSubnormal": true,
+    "result": {
+      "variant": "candidate",
+      "closed": {
+        "meter": {
+          "enabled": true,
+          "inputBytes": 36007687,
+          "capBytes": 67108864,
+          "limits": {
+            "maxNodes": 300000,
+            "tempBytes": 16777216
+          },
+          "reason": null,
+          "dayBuilds": [
+            {
+              "geometryBytes": 17406252,
+              "activeBytes": 6456000,
+              "geometryCount": 707,
+              "objects": 1789,
+              "blasNodes": 113903,
+              "tlasNodes": 3577,
+              "buildMs": 217.6999999999971
+            },
+            {
+              "geometryBytes": 17406252,
+              "activeBytes": 6456000,
+              "geometryCount": 707,
+              "objects": 1789,
+              "blasNodes": 113903,
+              "tlasNodes": 3577,
+              "buildMs": 295.8999999999942
+            }
+          ],
+          "artBuilds": [
+            {
+              "geometryBytes": 17406252,
+              "activeBytes": 6456000,
+              "geometryCount": 707,
+              "objects": 1789,
+              "blasNodes": 113903,
+              "tlasNodes": 3577,
+              "buildMs": 193.10000000000582
+            }
+          ],
+          "dayRayStats": [
+            {
+              "zStart": 12,
+              "zEnd": 15,
+              "worldCandidates": 76970,
+              "worldHits": 68703,
+              "ties": 33,
+              "tieMaterial": 28,
+              "exactTies": 12,
+              "tieReplaced": 6,
+              "nearBoundary": 0
+            },
+            {
+              "zStart": 9,
+              "zEnd": 12,
+              "worldCandidates": 150475,
+              "worldHits": 134680,
+              "ties": 56,
+              "tieMaterial": 47,
+              "exactTies": 18,
+              "tieReplaced": 6,
+              "nearBoundary": 0
+            },
+            {
+              "zStart": 15,
+              "zEnd": 18,
+              "worldCandidates": 81149,
+              "worldHits": 72515,
+              "ties": 49,
+              "tieMaterial": 35,
+              "exactTies": 21,
+              "tieReplaced": 3,
+              "nearBoundary": 0
+            },
+            {
+              "zStart": 3,
+              "zEnd": 6,
+              "worldCandidates": 151211,
+              "worldHits": 139236,
+              "ties": 75,
+              "tieMaterial": 57,
+              "exactTies": 34,
+              "tieReplaced": 7,
+              "nearBoundary": 0
+            },
+            {
+              "zStart": 6,
+              "zEnd": 9,
+              "worldCandidates": 223687,
+              "worldHits": 202690,
+              "ties": 78,
+              "tieMaterial": 66,
+              "exactTies": 28,
+              "tieReplaced": 10,
+              "nearBoundary": 0
+            },
+            {
+              "zStart": 0,
+              "zEnd": 3,
+              "worldCandidates": 243554,
+              "worldHits": 227498,
+              "ties": 141,
+              "tieMaterial": 120,
+              "exactTies": 63,
+              "tieReplaced": 11,
+              "nearBoundary": 0
+            }
+          ],
+          "artRayStats": {
+            "worldCandidates": 46446,
+            "worldHits": 43615,
+            "ties": 12,
+            "tieMaterial": 9,
+            "exactTies": 6,
+            "tieReplaced": 2,
+            "nearBoundary": 0
+          },
+          "dayFallback": false,
+          "artFallback": false,
+          "tieBytes": 13893579,
+          "dayMode": "indexed",
+          "dayMs": 5369.300000000003,
+          "artMode": "indexed",
+          "artMs": 724.6999999999971
+        },
+        "timing": {
+          "start": 19254.399999999994,
+          "elapsed": 5369.300000000003,
+          "artStart": 24910,
+          "artElapsed": 724.2999999999884
+        },
+        "packet": {
+          "triangles": 805778,
+          "nodes": 262143,
+          "materials": 320,
+          "bytes": 112215088,
+          "packingMs": 414
+        },
+        "sha": {
+          "day": "9a78ef8eef889f0109bf861b92f30444d622e2a4fc4425314696ae2b751bdb44",
+          "dir": "635e4e4432ee2a31ca2b01ff7db6e4b017d915a45700b3e4f36467bd6a7991c6",
+          "lamp": "6a028026f9913c99934b72c2e85d8102dcb2f4aea4bfcf41ff647102df419ce2",
+          "tv": "1eca3421402036bbb2811e4cf12bc1d24e5a3e8cf044ff8c781b4a80a4c4a665",
+          "visibility": "87b4528529962190b796ace97f944cfaf4cb89de2f71c7e97ad244df39a81fb5",
+          "contact": "481209c85593c632ad01721ac002d276f4a3bc6538e06ef7ff7199b05184899a",
+          "rawRGB": "860f0d5fd1d68d0c26e481aaffe179a4095fe96de756821397bcbf4ba05efbc3",
+          "rawMom": "283c0a5ceac5aa867971d67e60847f110f23053a4472385cc4fc2a675e9cdc84",
+          "rawLamp": "3fbff64d14a15aad07c877ef04ae62253eabe9f3230e23f7c01b2a472e33f56d",
+          "rawTV": "4639800e643654e9bf4e903580beb0ed4aea01a973a389d887df13eb8cac8f2e",
+          "validDay": "d5af286bd8ccb0ec69555366ab1bb4fce76ce7d98ea88a7d1cbd68a99d34a451",
+          "validArt": "ae9c9382071a539234bf531b172a5e54e58e2b314f786aece7ba42b46c5e9c47"
+        }
+      },
+      "opened": {
+        "meter": {
+          "enabled": true,
+          "inputBytes": 36007687,
+          "capBytes": 67108864,
+          "limits": {
+            "maxNodes": 300000,
+            "tempBytes": 16777216
+          },
+          "reason": null,
+          "dayBuilds": [
+            {
+              "geometryBytes": 17406252,
+              "activeBytes": 6456000,
+              "geometryCount": 707,
+              "objects": 1789,
+              "blasNodes": 113903,
+              "tlasNodes": 3577,
+              "buildMs": 196.5
+            },
+            {
+              "geometryBytes": 17406252,
+              "activeBytes": 6456000,
+              "geometryCount": 707,
+              "objects": 1789,
+              "blasNodes": 113903,
+              "tlasNodes": 3577,
+              "buildMs": 314.6000000000058
+            }
+          ],
+          "artBuilds": [
+            {
+              "geometryBytes": 17406252,
+              "activeBytes": 6456000,
+              "geometryCount": 707,
+              "objects": 1789,
+              "blasNodes": 113903,
+              "tlasNodes": 3577,
+              "buildMs": 187.59999999997672
+            }
+          ],
+          "dayRayStats": [
+            {
+              "zStart": 15,
+              "zEnd": 18,
+              "worldCandidates": 81524,
+              "worldHits": 72946,
+              "ties": 48,
+              "tieMaterial": 35,
+              "exactTies": 21,
+              "tieReplaced": 3,
+              "nearBoundary": 0
+            },
+            {
+              "zStart": 9,
+              "zEnd": 12,
+              "worldCandidates": 155191,
+              "worldHits": 139100,
+              "ties": 71,
+              "tieMaterial": 54,
+              "exactTies": 27,
+              "tieReplaced": 3,
+              "nearBoundary": 0
+            },
+            {
+              "zStart": 12,
+              "zEnd": 15,
+              "worldCandidates": 77209,
+              "worldHits": 68973,
+              "ties": 33,
+              "tieMaterial": 28,
+              "exactTies": 12,
+              "tieReplaced": 6,
+              "nearBoundary": 0
+            },
+            {
+              "zStart": 6,
+              "zEnd": 9,
+              "worldCandidates": 228572,
+              "worldHits": 207279,
+              "ties": 92,
+              "tieMaterial": 72,
+              "exactTies": 37,
+              "tieReplaced": 7,
+              "nearBoundary": 0
+            },
+            {
+              "zStart": 3,
+              "zEnd": 6,
+              "worldCandidates": 147349,
+              "worldHits": 135777,
+              "ties": 59,
+              "tieMaterial": 50,
+              "exactTies": 25,
+              "tieReplaced": 10,
+              "nearBoundary": 0
+            },
+            {
+              "zStart": 0,
+              "zEnd": 3,
+              "worldCandidates": 320999,
+              "worldHits": 295622,
+              "ties": 158,
+              "tieMaterial": 135,
+              "exactTies": 66,
+              "tieReplaced": 11,
+              "nearBoundary": 0
+            }
+          ],
+          "artRayStats": {
+            "worldCandidates": 46468,
+            "worldHits": 43670,
+            "ties": 13,
+            "tieMaterial": 9,
+            "exactTies": 6,
+            "tieReplaced": 2,
+            "nearBoundary": 0
+          },
+          "dayFallback": false,
+          "artFallback": false,
+          "tieBytes": 13893579,
+          "dayMode": "indexed",
+          "dayMs": 5038.899999999994,
+          "artMode": "indexed",
+          "artMs": 777.5
+        },
+        "timing": {
+          "start": 55989.5,
+          "elapsed": 5038.899999999994,
+          "artStart": 61311.600000000006,
+          "artElapsed": 777.0999999999767
+        },
+        "packet": {
+          "triangles": 805778,
+          "nodes": 262143,
+          "materials": 320,
+          "bytes": 112215088,
+          "packingMs": 834
+        },
+        "sha": {
+          "day": "33fbbd7f369fb29c40904ad6696f2886661114c32f32a1a57e9c3fc95717a019",
+          "dir": "5dffd5abb9bd7082a4b6c593fc5af037e063938bf97083e6a546c8b7956c996f",
+          "lamp": "7670e49ad12a8190efdad488a63705313ec1231cf8ff9f99ef0a0627b5553e20",
+          "tv": "78e298bad7c15d3eeb916f4ac51306f0ae975ca3ff49ca4d561f753cbff73db3",
+          "visibility": "87b4528529962190b796ace97f944cfaf4cb89de2f71c7e97ad244df39a81fb5",
+          "contact": "1ea348b6e948cb5ee8cdf5ea10bb04ea93d75c69c97d4a56d41b9be02ebd952b",
+          "rawRGB": "967f00f348003452c60f2b910f1eacbe6647a246b68c8aba35825445f95b974c",
+          "rawMom": "bfa1e4b80320f1f35282f8ba2a4e9c83a21359fe999f111b838f0041d8694361",
+          "rawLamp": "ea96feac98da8b2ab37a9591221834af547e661398e93ae10daf7c6658fd5954",
+          "rawTV": "bc0857f383c50cf5d422ad583da4289a8e6538bae4ac00fec99cdca3a01a8623",
+          "validDay": "d5af286bd8ccb0ec69555366ab1bb4fce76ce7d98ea88a7d1cbd68a99d34a451",
+          "validArt": "ae9c9382071a539234bf531b172a5e54e58e2b314f786aece7ba42b46c5e9c47"
+        }
+      },
+      "checks": {
+        "complete": true,
+        "source": true,
+        "indexed": true,
+        "gpu": true
+      },
+      "total": [
+        31316,
+        12129
+      ]
+    },
+    "diffs": {
+      "closed": {
+        "day": {
+          "count": 10368,
+          "changed": 0,
+          "max": 0,
+          "rmse": 0,
+          "maxRel": 0,
+          "iMax": -1
+        },
+        "dir": {
+          "count": 10368,
+          "changed": 0,
+          "max": 0,
+          "rmse": 0,
+          "maxRel": 0,
+          "iMax": -1
+        },
+        "lamp": {
+          "count": 1440,
+          "changed": 0,
+          "max": 0,
+          "rmse": 0,
+          "maxRel": 0,
+          "iMax": -1
+        },
+        "tv": {
+          "count": 1440,
+          "changed": 0,
+          "max": 0,
+          "rmse": 0,
+          "maxRel": 0,
+          "iMax": -1
+        },
+        "rawRGB": {
+          "count": 8640,
+          "changed": 0,
+          "max": 0,
+          "rmse": 0,
+          "maxRel": 0,
+          "iMax": -1
+        },
+        "rawMom": {
+          "count": 8640,
+          "changed": 0,
+          "max": 0,
+          "rmse": 0,
+          "maxRel": 0,
+          "iMax": -1
+        },
+        "rawLamp": {
+          "count": 1440,
+          "changed": 3,
+          "max": 4.7693322891957864e-31,
+          "rmse": 2.0237188910318996e-32,
+          "maxRel": 4.769332289195786e-25,
+          "iMax": 28
+        },
+        "rawTV": {
+          "count": 1440,
+          "changed": 0,
+          "max": 0,
+          "rmse": 0,
+          "maxRel": 0,
+          "iMax": -1
+        }
+      },
+      "opened": {
+        "day": {
+          "count": 10368,
+          "changed": 0,
+          "max": 0,
+          "rmse": 0,
+          "maxRel": 0,
+          "iMax": -1
+        },
+        "dir": {
+          "count": 10368,
+          "changed": 0,
+          "max": 0,
+          "rmse": 0,
+          "maxRel": 0,
+          "iMax": -1
+        },
+        "lamp": {
+          "count": 1440,
+          "changed": 0,
+          "max": 0,
+          "rmse": 0,
+          "maxRel": 0,
+          "iMax": -1
+        },
+        "tv": {
+          "count": 1440,
+          "changed": 0,
+          "max": 0,
+          "rmse": 0,
+          "maxRel": 0,
+          "iMax": -1
+        },
+        "rawRGB": {
+          "count": 8640,
+          "changed": 0,
+          "max": 0,
+          "rmse": 0,
+          "maxRel": 0,
+          "iMax": -1
+        },
+        "rawMom": {
+          "count": 8640,
+          "changed": 0,
+          "max": 0,
+          "rmse": 0,
+          "maxRel": 0,
+          "iMax": -1
+        },
+        "rawLamp": {
+          "count": 1440,
+          "changed": 3,
+          "max": 4.7693322891957864e-31,
+          "rmse": 2.0237188910318996e-32,
+          "maxRel": 4.769332289195786e-25,
+          "iMax": 28
+        },
+        "rawTV": {
+          "count": 1440,
+          "changed": 0,
+          "max": 0,
+          "rmse": 0,
+          "maxRel": 0,
+          "iMax": -1
+        }
+      }
+    }
+  },
+  "artifacts": {
+    "52026172264": [
+      {
+        "id": 17941754917,
+        "name": "ddgi93-combined-reuse-numeric",
+        "digest": "sha256:1796d6984a1f52b696cb707300688924eab823a582223aa0fd04c983c12e12db",
+        "size": 11525
+      }
+    ],
+    "52026203980": [
+      {
+        "id": 17942671319,
+        "name": "ddgi93-indexed-numeric",
+        "digest": "sha256:326646f162ca7e029bc82ac92187447df8dd2f486bcd9cc89da09df85ad6c32e",
+        "size": 3174
+      }
+    ],
+    "52027871166": [
+      {
+        "id": 17943625028,
+        "name": "ddgi93-winding-numeric",
+        "digest": "sha256:e07f6474ff0a56b0149f2832088dbdd7c86df85ce26c2bf7bb29ef8d21bd62fe",
+        "size": 3891
+      }
+    ],
+    "52026862566": [
+      {
+        "id": 17942507779,
+        "name": "ddgi93-indexedfull-numeric",
+        "digest": "sha256:2a5ce9ddccbdd3b946a63eb0b09f987adc4b71786cc005680bee3a3d0f148be7",
+        "size": 926117
+      }
+    ],
+    "52027541579": [
+      {
+        "id": 17942224974,
+        "name": "ddgi93-indexedfull-numeric",
+        "digest": "sha256:a50028e3d411ca33512766b14abb6080f0e6a3e1cf5aecf6cc99406d351e0a6a",
+        "size": 463852
+      }
+    ],
+    "52028201750": [
+      {
+        "id": 17943228149,
+        "name": "ddgi93-indexedfull-numeric",
+        "digest": "sha256:459c5e40881ecf55f9973d4bf0a22160c1cbe4860f31980cf827e494b5846638",
+        "size": 464072
+      }
+    ]
+  },
+  "limits": [
+    "Exact source and real geometry; QA raster/probe profile, not device FPS.",
+    "Selective cache is full-bake optimization after settle, not continuous DDGI.",
+    "Indexed transport persistent geometry and winding verified; full worker strict equality remains diagnostic fail for three ~4.77e-31 raw lamp values despite bit-identical production fields.",
+    "No production integration in these QA branches."
+  ]
+}
