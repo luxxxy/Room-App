@@ -1,0 +1,625 @@
+{
+  "run": 52031263690,
+  "commit": "052badf4d2f9ebfef67ce1c88e14308c0c597061",
+  "artifact": {
+    "id": 17944227823,
+    "sha256": "6f04c6a9818bdd144143c84ec757ac6e8232c17a22dc15d454224af3ee8febf0"
+  },
+  "proof": {
+    "closed": {
+      "label": "closed",
+      "revision": 0,
+      "fields": {
+        "day": [
+          {
+            "count": 0,
+            "max": 0,
+            "rmse": 0,
+            "a": "1eb09c9c880e50749885c1e0cb31fa69ac5a61dbddad224d3f241a8471f74e82",
+            "b": "1eb09c9c880e50749885c1e0cb31fa69ac5a61dbddad224d3f241a8471f74e82",
+            "length": 8640
+          },
+          {
+            "count": 0,
+            "max": 0,
+            "rmse": 0,
+            "a": "e3ecd76d854b8ad74d383f97a225777c806db5ce60b193d11849bedc1cfea193",
+            "b": "e3ecd76d854b8ad74d383f97a225777c806db5ce60b193d11849bedc1cfea193",
+            "length": 8640
+          },
+          {
+            "count": 0,
+            "max": 0,
+            "rmse": 0,
+            "a": "c64e482597f9622dff552254a2d1194873db0ce65c72914d6630212a073038ab",
+            "b": "c64e482597f9622dff552254a2d1194873db0ce65c72914d6630212a073038ab",
+            "length": 2880
+          }
+        ],
+        "art": [
+          {
+            "count": 0,
+            "max": 0,
+            "rmse": 0,
+            "a": "b6af1ba2545ac28f0297b07ecc638fbd982fdbc9e93d93a54622b162f5148cc0",
+            "b": "b6af1ba2545ac28f0297b07ecc638fbd982fdbc9e93d93a54622b162f5148cc0",
+            "length": 1440
+          },
+          {
+            "count": 0,
+            "max": 0,
+            "rmse": 0,
+            "a": "f4ddf4124b16dd04d7128d6e65d44e82e3d8b61805580c7e1a64342114b2a0db",
+            "b": "f4ddf4124b16dd04d7128d6e65d44e82e3d8b61805580c7e1a64342114b2a0db",
+            "length": 1440
+          },
+          {
+            "count": 0,
+            "max": 0,
+            "rmse": 0,
+            "a": "70383fd4b40c704ff7a10cf0f424a803576ff2b3573388b8df364310148f7f16",
+            "b": "70383fd4b40c704ff7a10cf0f424a803576ff2b3573388b8df364310148f7f16",
+            "length": 360
+          }
+        ]
+      },
+      "ms": {
+        "day": {
+          "workerMs": 4625.700000000026,
+          "working": 23,
+          "total": 2880
+        },
+        "art": {
+          "workerMs": 305.40000000000873,
+          "working": 6,
+          "total": 360
+        }
+      },
+      "before": {
+        "revision": 0,
+        "inflight": null,
+        "grids": {
+          "day": {
+            "dirty": 2880,
+            "total": 2880,
+            "ready": 0,
+            "known": 0
+          },
+          "art": {
+            "dirty": 360,
+            "total": 360,
+            "ready": 0,
+            "known": 0
+          }
+        }
+      },
+      "atlas": {
+        "rgb": {
+          "count": 0,
+          "max": 0,
+          "rmse": 0,
+          "a": "84c310c59075fb8a29cbded81cfd203a4baa2445b216eb4e81bb921c43b7815b",
+          "b": "84c310c59075fb8a29cbded81cfd203a4baa2445b216eb4e81bb921c43b7815b",
+          "length": 7776
+        },
+        "dir": {
+          "count": 0,
+          "max": 0,
+          "rmse": 0,
+          "a": "05ff498e7a77c251b50d402475958bd151be327be70a20f42e67797559110376",
+          "b": "05ff498e7a77c251b50d402475958bd151be327be70a20f42e67797559110376",
+          "length": 10368
+        },
+        "reconstructed": 2592,
+        "lamp": {
+          "count": 0,
+          "max": 0,
+          "rmse": 0,
+          "a": "0faa530815baf53d9cf28f270fe6708354e84645146253786be9fea51e7e5331",
+          "b": "0faa530815baf53d9cf28f270fe6708354e84645146253786be9fea51e7e5331",
+          "length": 1440
+        },
+        "tv": {
+          "count": 0,
+          "max": 0,
+          "rmse": 0,
+          "a": "9b0aa541d546fee6f5a82c7f9bc6dd43198e2a8f9cbc1d3698587dbfe2acb49d",
+          "b": "9b0aa541d546fee6f5a82c7f9bc6dd43198e2a8f9cbc1d3698587dbfe2acb49d",
+          "length": 1440
+        }
+      },
+      "after": {
+        "revision": 0,
+        "inflight": null,
+        "grids": {
+          "day": {
+            "dirty": 0,
+            "total": 2880,
+            "ready": 2880,
+            "known": 2880
+          },
+          "art": {
+            "dirty": 0,
+            "total": 360,
+            "ready": 360,
+            "known": 360
+          }
+        }
+      }
+    },
+    "opened": {
+      "label": "opened",
+      "revision": 24,
+      "fields": {
+        "day": [
+          {
+            "count": 0,
+            "max": 0,
+            "rmse": 0,
+            "a": "85d543e1198a17485fddf8d66b5e9c433f8c59fdc8c7b8cc889aa5ca34db5d44",
+            "b": "85d543e1198a17485fddf8d66b5e9c433f8c59fdc8c7b8cc889aa5ca34db5d44",
+            "length": 8640
+          },
+          {
+            "count": 0,
+            "max": 0,
+            "rmse": 0,
+            "a": "59ed09cc6ca04f6faf035cdcae117008e62b9d5cc483d0d960c21c4a8a9b2191",
+            "b": "59ed09cc6ca04f6faf035cdcae117008e62b9d5cc483d0d960c21c4a8a9b2191",
+            "length": 8640
+          },
+          {
+            "count": 0,
+            "max": 0,
+            "rmse": 0,
+            "a": "c64e482597f9622dff552254a2d1194873db0ce65c72914d6630212a073038ab",
+            "b": "c64e482597f9622dff552254a2d1194873db0ce65c72914d6630212a073038ab",
+            "length": 2880
+          }
+        ],
+        "art": [
+          {
+            "count": 0,
+            "max": 0,
+            "rmse": 0,
+            "a": "439c3e448e9d5685824a4b97d28ee6976ae81ff3479bb7c6342f5a1e4c22ac43",
+            "b": "439c3e448e9d5685824a4b97d28ee6976ae81ff3479bb7c6342f5a1e4c22ac43",
+            "length": 1440
+          },
+          {
+            "count": 0,
+            "max": 0,
+            "rmse": 0,
+            "a": "9ec59c892e2417166f752447acf12a65fa1b6679243a60a64737c7f122e93e1c",
+            "b": "9ec59c892e2417166f752447acf12a65fa1b6679243a60a64737c7f122e93e1c",
+            "length": 1440
+          },
+          {
+            "count": 0,
+            "max": 0,
+            "rmse": 0,
+            "a": "70383fd4b40c704ff7a10cf0f424a803576ff2b3573388b8df364310148f7f16",
+            "b": "70383fd4b40c704ff7a10cf0f424a803576ff2b3573388b8df364310148f7f16",
+            "length": 360
+          }
+        ]
+      },
+      "ms": {
+        "day": {
+          "workerMs": 0,
+          "working": 0,
+          "total": 2880
+        },
+        "art": {
+          "workerMs": 0,
+          "working": 0,
+          "total": 360
+        }
+      },
+      "before": {
+        "revision": 24,
+        "inflight": null,
+        "grids": {
+          "day": {
+            "dirty": 0,
+            "total": 2880,
+            "ready": 2880,
+            "known": 2880
+          },
+          "art": {
+            "dirty": 0,
+            "total": 360,
+            "ready": 360,
+            "known": 360
+          }
+        }
+      },
+      "atlas": {
+        "rgb": {
+          "count": 0,
+          "max": 0,
+          "rmse": 0,
+          "a": "b32a57440e96bc59ea9911714b7668e8aeb9ee4a22e8ec507fb10210ea56e718",
+          "b": "b32a57440e96bc59ea9911714b7668e8aeb9ee4a22e8ec507fb10210ea56e718",
+          "length": 7776
+        },
+        "dir": {
+          "count": 0,
+          "max": 0,
+          "rmse": 0,
+          "a": "d87caff49f046d418d6527033902e89761976c3fea4c4e6703808f69d933a513",
+          "b": "d87caff49f046d418d6527033902e89761976c3fea4c4e6703808f69d933a513",
+          "length": 10368
+        },
+        "reconstructed": 0,
+        "lamp": {
+          "count": 0,
+          "max": 0,
+          "rmse": 0,
+          "a": "e1a57d6b76eb633d4eba55edf6d05e231eecd000ba09d647f6b61e3af0d6237a",
+          "b": "e1a57d6b76eb633d4eba55edf6d05e231eecd000ba09d647f6b61e3af0d6237a",
+          "length": 1440
+        },
+        "tv": {
+          "count": 0,
+          "max": 0,
+          "rmse": 0,
+          "a": "220386e38df40541f8f6e4e1bb4557378a24c30a390ebc0db1841d93236e7cd6",
+          "b": "220386e38df40541f8f6e4e1bb4557378a24c30a390ebc0db1841d93236e7cd6",
+          "length": 1440
+        }
+      },
+      "after": {
+        "revision": 24,
+        "inflight": null,
+        "grids": {
+          "day": {
+            "dirty": 0,
+            "total": 2880,
+            "ready": 2880,
+            "known": 2880
+          },
+          "art": {
+            "dirty": 0,
+            "total": 360,
+            "ready": 360,
+            "known": 360
+          }
+        }
+      }
+    },
+    "wardrobe": {
+      "label": "wardrobe",
+      "revision": 47,
+      "fields": {
+        "day": [
+          {
+            "count": 0,
+            "max": 0,
+            "rmse": 0,
+            "a": "0668f7c1bda38d31ab0cde71dbecb4519f9008b1a0d90a140a1185ad3c6b00a8",
+            "b": "0668f7c1bda38d31ab0cde71dbecb4519f9008b1a0d90a140a1185ad3c6b00a8",
+            "length": 8640
+          },
+          {
+            "count": 0,
+            "max": 0,
+            "rmse": 0,
+            "a": "f3175b16cc8f7121c2a3225a308e3b237ca997fb7e2a7f5d0092b322182c5317",
+            "b": "f3175b16cc8f7121c2a3225a308e3b237ca997fb7e2a7f5d0092b322182c5317",
+            "length": 8640
+          },
+          {
+            "count": 0,
+            "max": 0,
+            "rmse": 0,
+            "a": "c64e482597f9622dff552254a2d1194873db0ce65c72914d6630212a073038ab",
+            "b": "c64e482597f9622dff552254a2d1194873db0ce65c72914d6630212a073038ab",
+            "length": 2880
+          }
+        ],
+        "art": [
+          {
+            "count": 0,
+            "max": 0,
+            "rmse": 0,
+            "a": "1c0c93561becb49b4b20c6e16b3c11ea3a3d7288899319882700404518723150",
+            "b": "1c0c93561becb49b4b20c6e16b3c11ea3a3d7288899319882700404518723150",
+            "length": 1440
+          },
+          {
+            "count": 0,
+            "max": 0,
+            "rmse": 0,
+            "a": "18b48ac817feb682067bb775497ee56ce4fd3a588220e1b377dfac888ba29b28",
+            "b": "18b48ac817feb682067bb775497ee56ce4fd3a588220e1b377dfac888ba29b28",
+            "length": 1440
+          },
+          {
+            "count": 0,
+            "max": 0,
+            "rmse": 0,
+            "a": "70383fd4b40c704ff7a10cf0f424a803576ff2b3573388b8df364310148f7f16",
+            "b": "70383fd4b40c704ff7a10cf0f424a803576ff2b3573388b8df364310148f7f16",
+            "length": 360
+          }
+        ]
+      },
+      "ms": {
+        "day": {
+          "workerMs": 0,
+          "working": 0,
+          "total": 2880
+        },
+        "art": {
+          "workerMs": 0,
+          "working": 0,
+          "total": 360
+        }
+      },
+      "before": {
+        "revision": 47,
+        "inflight": null,
+        "grids": {
+          "day": {
+            "dirty": 0,
+            "total": 2880,
+            "ready": 2880,
+            "known": 2880
+          },
+          "art": {
+            "dirty": 0,
+            "total": 360,
+            "ready": 360,
+            "known": 360
+          }
+        }
+      },
+      "atlas": {
+        "rgb": {
+          "count": 0,
+          "max": 0,
+          "rmse": 0,
+          "a": "a7c3e8fb9d3b7daf64d198db2bdcfa4972f952a863b91fadade3e12a114f8b20",
+          "b": "a7c3e8fb9d3b7daf64d198db2bdcfa4972f952a863b91fadade3e12a114f8b20",
+          "length": 7776
+        },
+        "dir": {
+          "count": 0,
+          "max": 0,
+          "rmse": 0,
+          "a": "67ef84d0f8b046352354b6e14f9b16322bc8897b64543665ace8af253046f973",
+          "b": "67ef84d0f8b046352354b6e14f9b16322bc8897b64543665ace8af253046f973",
+          "length": 10368
+        },
+        "reconstructed": 0,
+        "lamp": {
+          "count": 0,
+          "max": 0,
+          "rmse": 0,
+          "a": "b6328b32ae9bc4513a9b797ebc015bb23958c3fc4555407623c3ea122f5f7339",
+          "b": "b6328b32ae9bc4513a9b797ebc015bb23958c3fc4555407623c3ea122f5f7339",
+          "length": 1440
+        },
+        "tv": {
+          "count": 0,
+          "max": 0,
+          "rmse": 0,
+          "a": "dad826e1ee0446a24ef814087441b657198066ab1a0b38d5f9d57c3cb8ce0d19",
+          "b": "dad826e1ee0446a24ef814087441b657198066ab1a0b38d5f9d57c3cb8ce0d19",
+          "length": 1440
+        }
+      },
+      "after": {
+        "revision": 47,
+        "inflight": null,
+        "grids": {
+          "day": {
+            "dirty": 0,
+            "total": 2880,
+            "ready": 2880,
+            "known": 2880
+          },
+          "art": {
+            "dirty": 0,
+            "total": 360,
+            "ready": 360,
+            "known": 360
+          }
+        }
+      }
+    },
+    "rack": {
+      "label": "rack",
+      "revision": 65,
+      "fields": {
+        "day": [
+          {
+            "count": 0,
+            "max": 0,
+            "rmse": 0,
+            "a": "7ffae994781feec3addb43669a04b6f3b4119e3235e2cc80148ed1181ece418c",
+            "b": "7ffae994781feec3addb43669a04b6f3b4119e3235e2cc80148ed1181ece418c",
+            "length": 8640
+          },
+          {
+            "count": 0,
+            "max": 0,
+            "rmse": 0,
+            "a": "1c65b21a665012e6203194c3b19a93142e262231a5caa62b52c305a69b9f7f0a",
+            "b": "1c65b21a665012e6203194c3b19a93142e262231a5caa62b52c305a69b9f7f0a",
+            "length": 8640
+          },
+          {
+            "count": 0,
+            "max": 0,
+            "rmse": 0,
+            "a": "c64e482597f9622dff552254a2d1194873db0ce65c72914d6630212a073038ab",
+            "b": "c64e482597f9622dff552254a2d1194873db0ce65c72914d6630212a073038ab",
+            "length": 2880
+          }
+        ],
+        "art": [
+          {
+            "count": 0,
+            "max": 0,
+            "rmse": 0,
+            "a": "4983846e54e77e26a9d0699936e101811da7a7202e26352df8cc8735d2d3c06b",
+            "b": "4983846e54e77e26a9d0699936e101811da7a7202e26352df8cc8735d2d3c06b",
+            "length": 1440
+          },
+          {
+            "count": 0,
+            "max": 0,
+            "rmse": 0,
+            "a": "a84136def9a7bf07b3eed324d1fa4ea8faf1bf4c350e6ab05bf6066fe15d3941",
+            "b": "a84136def9a7bf07b3eed324d1fa4ea8faf1bf4c350e6ab05bf6066fe15d3941",
+            "length": 1440
+          },
+          {
+            "count": 0,
+            "max": 0,
+            "rmse": 0,
+            "a": "70383fd4b40c704ff7a10cf0f424a803576ff2b3573388b8df364310148f7f16",
+            "b": "70383fd4b40c704ff7a10cf0f424a803576ff2b3573388b8df364310148f7f16",
+            "length": 360
+          }
+        ]
+      },
+      "ms": {
+        "day": {
+          "workerMs": 127.89999999999418,
+          "working": 1,
+          "total": 2880
+        },
+        "art": {
+          "workerMs": 0,
+          "working": 0,
+          "total": 360
+        }
+      },
+      "before": {
+        "revision": 65,
+        "inflight": null,
+        "grids": {
+          "day": {
+            "dirty": 71,
+            "total": 2880,
+            "ready": 2809,
+            "known": 2880
+          },
+          "art": {
+            "dirty": 0,
+            "total": 360,
+            "ready": 360,
+            "known": 360
+          }
+        }
+      },
+      "atlas": {
+        "rgb": {
+          "count": 0,
+          "max": 0,
+          "rmse": 0,
+          "a": "1c4eea58707f9ade7202dd23bb0d7a195a744bfe0581a94626b20489b5b53cd7",
+          "b": "1c4eea58707f9ade7202dd23bb0d7a195a744bfe0581a94626b20489b5b53cd7",
+          "length": 7776
+        },
+        "dir": {
+          "count": 0,
+          "max": 0,
+          "rmse": 0,
+          "a": "092b253eefcd7a2f403128f94d6fba3e193aa42c2447c482761a18852d554e21",
+          "b": "092b253eefcd7a2f403128f94d6fba3e193aa42c2447c482761a18852d554e21",
+          "length": 10368
+        },
+        "reconstructed": 1105,
+        "lamp": {
+          "count": 0,
+          "max": 0,
+          "rmse": 0,
+          "a": "5395202faf98710bb06974042b97c4ba6aff87530169daae9b8c32ea4be0b6a5",
+          "b": "5395202faf98710bb06974042b97c4ba6aff87530169daae9b8c32ea4be0b6a5",
+          "length": 1440
+        },
+        "tv": {
+          "count": 0,
+          "max": 0,
+          "rmse": 0,
+          "a": "916d4fdf7cf2275bcd1a0127ddea6a04e2754c2ef3309588f681029113ca383c",
+          "b": "916d4fdf7cf2275bcd1a0127ddea6a04e2754c2ef3309588f681029113ca383c",
+          "length": 1440
+        }
+      },
+      "after": {
+        "revision": 65,
+        "inflight": null,
+        "grids": {
+          "day": {
+            "dirty": 0,
+            "total": 2880,
+            "ready": 2880,
+            "known": 2880
+          },
+          "art": {
+            "dirty": 0,
+            "total": 360,
+            "ready": 360,
+            "known": 360
+          }
+        }
+      }
+    },
+    "worker": {
+      "updates": 65,
+      "commands": 1087,
+      "failures": [],
+      "accepted": 10419,
+      "rejected": 128,
+      "staleAccepted": 4,
+      "partial": 5679,
+      "partialChanged": 3985,
+      "retained": 8210,
+      "occupancyMs": 2281.100000000006,
+      "partialMs": 1407.9999999998545,
+      "ready": {
+        "type": "ready",
+        "id": 1,
+        "revision": 0,
+        "metrics": {
+          "geometryBytes": 17406252,
+          "activeBytes": 6456000,
+          "geometryCount": 707,
+          "objects": 1789,
+          "blasNodes": 113903,
+          "tlasNodes": 3577,
+          "buildMs": 247.5
+        },
+        "tie": {
+          "extraBytes": 6373491,
+          "dynamicLeaves": 46338,
+          "ratio": 1.0000000000000067,
+          "changedLeaves": 0,
+          "changedNodes": 0,
+          "ms": 0
+        },
+        "occupancyMs": 41.69999999999709
+      },
+      "updateMs": 2518.4000000000524,
+      "sampleCount": 992,
+      "meanMs": 17.942943548387134,
+      "maxMs": 48.29999999998836
+    },
+    "checks": {
+      "coverage": true,
+      "exact": true,
+      "real": true,
+      "serviceCoverage": true,
+      "serviceExactPhysical": true,
+      "actualAtlas": true,
+      "liveService": true,
+      "gpu": true
+    }
+  },
+  "limits": "Actual v2 independent retained day atlas buffer, no production GPU upload. Partial counts include active geometry movement and asynchronous convergence before legacy reference ready. Art raw queue continuous, art final reconstruction settled only; v3 extends art partial."
+}
