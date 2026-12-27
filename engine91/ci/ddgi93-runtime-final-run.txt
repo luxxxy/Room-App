@@ -1,0 +1,1 @@
+QA-only same renderer/frame GPU oracle. Exact ON/OFF CPU field hashes retained, cross-context GPU hashes diagnosed separately, warm reload same-render exact, actual source switches and moving texture publication. Source candidate unchanged 395bb9c7….
