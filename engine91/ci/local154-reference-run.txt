@@ -1,0 +1,1 @@
+Same exact prototype 9a154ea2; 128-path selected receiver field vs 768-path reference using actual same BVH, same source and exact kernel. Numeric only.
