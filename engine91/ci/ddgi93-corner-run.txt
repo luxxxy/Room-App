@@ -1,0 +1,1 @@
+stage78 exact candidate7c93820a; QA-only compare ray queries for sole raw lamp difference cell7; no release
