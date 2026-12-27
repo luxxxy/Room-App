@@ -119,7 +119,17 @@ function liveWarmSources93(){
  liveCapture93.art={bvh320:null,gfx610:{giBounces:gfx610.giBounces,giAdaptiveSampling:gfx610.giAdaptiveSampling},surfaces317,probeMask129:null,lx611,ly611,lz611,lampSamples611,giTexSize611,focus115:camera.position.z};
 }
 """
-edit('if(typeof Worker===\'undefined\'||(navigator.deviceMemory||4)<=2||(solar118.worker&&solar118.key===solarKey118))return;', 'if(typeof Worker===\'undefined\'||(navigator.deviceMemory||4)<=2||(solar118.worker&&solar118.key===solarKey118&&(!liveEnabled93||liveRuntime93||liveStarting93)))return;')
-edit('if(solarRestore118){window.roomLightingProgress800=solarRestore118;return;}',
- warm_sources+'\nif(solarRestore118){if(idxInput93.enabled){liveWarmSources93();await stageLiveCandidate93();}window.roomLightingProgress800=solarRestore118;return;}')
+plain_guard="if(typeof Worker==='undefined'||(navigator.deviceMemory||4)<=2||(solar118.worker&&solar118.key===solarKey118))return;"
+plain_new="if(typeof Worker==='undefined'||(navigator.deviceMemory||4)<=2||(solar118.worker&&solar118.key===solarKey118&&(!liveEnabled93||liveRuntime93||liveStarting93)))return;"
+local_guard="if((localMatches154()||typeof Worker==='undefined'||(navigator.deviceMemory||4)<3)&&(typeof Worker==='undefined'||(navigator.deviceMemory||4)<=2||(solar118.worker&&solar118.key===solarKey118)))return;"
+local_new="if((localMatches154()||typeof Worker==='undefined'||(navigator.deviceMemory||4)<3)&&(typeof Worker==='undefined'||(navigator.deviceMemory||4)<=2||(solar118.worker&&solar118.key===solarKey118&&(!liveEnabled93||liveRuntime93||liveStarting93))))return;"
+if s.count(plain_guard)==1:
+ edit(plain_guard,plain_new)
+ edit('if(solarRestore118){window.roomLightingProgress800=solarRestore118;return;}',
+  warm_sources+'\nif(solarRestore118){if(idxInput93.enabled){liveWarmSources93();await stageLiveCandidate93();}window.roomLightingProgress800=solarRestore118;return;}')
+elif s.count(local_guard)==1:
+ edit(local_guard,local_new)
+ edit('if(solarRestore118){await bakeLocal154();window.roomLightingProgress800=solarRestore118;return;}',
+  warm_sources+'\nif(solarRestore118){await bakeLocal154();if(idxInput93.enabled){liveWarmSources93();await stageLiveCandidate93();}window.roomLightingProgress800=solarRestore118;return;}')
+else:raise AssertionError('unsupported exact warm-cache guard')
 Path(a.output).write_text(s);print(hashlib.sha256(Path(a.output).read_bytes()).hexdigest())

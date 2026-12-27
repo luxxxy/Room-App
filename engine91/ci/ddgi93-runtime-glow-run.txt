@@ -1,0 +1,1 @@
+Actual physical bulb diffuse/emissive separation with new transport fingerprint; exact warm renderer ON/OFF and real sash/source controls, numeric only.
