@@ -1,0 +1,1 @@
+Actual runtime adapter whole-scene test, real door/wardrobe/rack/sash and tulle optical changes, independent lamp/TV weights, same-render atlas parity; numeric only.

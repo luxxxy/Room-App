@@ -1,0 +1,37 @@
+name: DDGI93 runtime adapter actual geometry optics and source controls
+on:
+  push:
+    branches: [qa/post78-exact-reuse-ab]
+    paths: [engine91/ci/ddgi93-runtime-adapter-run.txt]
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/qa/post78-exact-reuse-ab'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rehydrate and check exact source (no seed)
+        run: |
+          mkdir -p .room91qa
+          npm install --prefix .room91qa --no-package-lock --save-exact --ignore-scripts three@0.160.0 playwright@1.62.0
+          bash engine91/ci/prepare_qa.sh
+          echo '388ad62e10602f3a628639574e6a83d4d03f676815a0b27a56aa6e27d0437220  .room91qa/candidate/room.html' | sha256sum -c
+          python engine91/ci/compose_occupancy_energy141.py .room91qa/candidate/room.html .room91qa/candidate/combined-qa.html --occupancy engine91/ci/patch_occupancy151.py --energy engine91/ci/patch_energy140.py --emitter engine91/ci/patch_emitter141.py
+          echo 'aee2cce2b08fd927b98bb5c9aafee2867e10349fb67e75d601021699201598c8  .room91qa/candidate/combined-qa.html' | sha256sum -c
+          node --check engine91/ci/ddgi93-runtime-adapter.mjs
+      - name: Install Chromium
+        run: .room91qa/node_modules/.bin/playwright install --with-deps chromium
+      - name: Actual runtime adapter and same-render field parity with sash/tulle and lamp TV switches
+        run: node engine91/ci/ddgi93-runtime-adapter.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ddgi93-runtime-adapter-numeric
+          path: .room91qa/ddgi93-runtime-adapter.json
+          include-hidden-files: true
+          retention-days: 7
