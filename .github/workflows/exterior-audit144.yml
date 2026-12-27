@@ -10,6 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
+          npm install --prefix .room91qa three@0.160.0
           bash engine91/ci/prepare_qa.sh
           python engine91/ci/compose_occupancy_energy141.py .room91qa/candidate/room.html .room91qa/candidate/combined-qa.html --occupancy engine91/ci/patch_occupancy151.py --energy engine91/ci/patch_energy140.py --emitter engine91/ci/patch_emitter141.py
           pip install playwright pillow
@@ -20,3 +21,4 @@ jobs:
         with:
           name: exterior-audit144-numeric
           path: .room91qa/exterior-audit144-report.json
+          include-hidden-files: true
