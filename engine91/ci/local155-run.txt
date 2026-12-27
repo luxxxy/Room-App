@@ -1,0 +1,1 @@
+Exact local154 passed base and narrow lateral connectivity + clock delta, actual initial/moved BVH edge parity, direct/open/local HDR, geometry/source validity, numeric only.
