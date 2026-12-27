@@ -1,0 +1,1 @@
+Actual scheduling-only progress watchdog variant; same resolved field hashes as existing exact OFF reference run52037249740; require day+art reuse for door and sash without duplicate legacy transport.

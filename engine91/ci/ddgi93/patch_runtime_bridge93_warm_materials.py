@@ -4,7 +4,7 @@ contact/visibility/solar passes. Never stamps release/cache metadata.
 """
 import argparse,hashlib,re
 from pathlib import Path
-p=argparse.ArgumentParser();p.add_argument('input');p.add_argument('output');p.add_argument('--expected-sha');a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('input');p.add_argument('output');p.add_argument('--expected-sha');p.add_argument('--enable-runtime',action='store_true');a=p.parse_args()
 raw=Path(a.input).read_bytes();sha=hashlib.sha256(raw).hexdigest()
 allowed={'aee2cce2b08fd927b98bb5c9aafee2867e10349fb67e75d601021699201598c8','64f3cb62890e6d02a20dd2047807544623e0b385a3950c46354bfedad8f1f409'}
 assert sha in allowed or a.expected_sha==sha,'exact source required'
@@ -132,4 +132,5 @@ elif s.count(local_guard)==1:
  edit('if(solarRestore118){await bakeLocal154();window.roomLightingProgress800=solarRestore118;return;}',
   warm_sources+'\nif(solarRestore118){await bakeLocal154();if(idxInput93.enabled){liveWarmSources93();await stageLiveCandidate93();}window.roomLightingProgress800=solarRestore118;return;}')
 else:raise AssertionError('unsupported exact warm-cache guard')
+if a.enable_runtime:edit("new URLSearchParams(location.search).get('ddgiRuntime93')==='1'","new URLSearchParams(location.search).get('ddgiRuntime93')!=='0'")
 Path(a.output).write_text(s);print(hashlib.sha256(Path(a.output).read_bytes()).hexdigest())
