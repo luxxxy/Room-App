@@ -1,0 +1,331 @@
+{
+  "run": 52029042620,
+  "commit": "5d3c940b5d12860a21e6e870bb595ee67e79cbae",
+  "artifact": {
+    "id": 17943408953,
+    "sha256": "fc4cd6c53ec2929b71604720fb87ebcc5e5941af0d5067608854a85408f5f68d"
+  },
+  "proof": {
+    "results": [
+      {
+        "kind": "day",
+        "dims": [
+          16,
+          10,
+          18
+        ],
+        "valid": 2703,
+        "mismatch": 0,
+        "first": [],
+        "mode": "build",
+        "updated": 0,
+        "reason": null,
+        "boundsEqual": true,
+        "tieEqual": true,
+        "ms": 43.10000000000582,
+        "buildOrRefitMs": 249.5,
+        "metrics": {
+          "geometryBytes": 17406252,
+          "activeBytes": 6456000,
+          "geometryCount": 707,
+          "objects": 1789,
+          "blasNodes": 113903,
+          "tlasNodes": 3577,
+          "buildMs": 246.60000000000582
+        }
+      },
+      {
+        "kind": "artificial",
+        "dims": [
+          8,
+          5,
+          9
+        ],
+        "valid": 353,
+        "mismatch": 0,
+        "first": [],
+        "mode": "build",
+        "updated": 0,
+        "reason": null,
+        "boundsEqual": true,
+        "tieEqual": true,
+        "ms": 3.8000000000174623,
+        "buildOrRefitMs": 249.5,
+        "metrics": {
+          "geometryBytes": 17406252,
+          "activeBytes": 6456000,
+          "geometryCount": 707,
+          "objects": 1789,
+          "blasNodes": 113903,
+          "tlasNodes": 3577,
+          "buildMs": 246.60000000000582
+        }
+      },
+      {
+        "kind": "day",
+        "dims": [
+          16,
+          10,
+          18
+        ],
+        "valid": 2703,
+        "mismatch": 0,
+        "first": [],
+        "mode": "matrix",
+        "updated": 0,
+        "reason": null,
+        "boundsEqual": true,
+        "tieEqual": true,
+        "ms": 38.19999999998254,
+        "buildOrRefitMs": 36.10000000000582,
+        "metrics": {
+          "geometryBytes": 17406252,
+          "activeBytes": 6456000,
+          "geometryCount": 707,
+          "objects": 1789,
+          "blasNodes": 113903,
+          "tlasNodes": 3577,
+          "buildMs": 246.60000000000582
+        }
+      },
+      {
+        "kind": "artificial",
+        "dims": [
+          8,
+          5,
+          9
+        ],
+        "valid": 353,
+        "mismatch": 0,
+        "first": [],
+        "mode": "matrix",
+        "updated": 0,
+        "reason": null,
+        "boundsEqual": true,
+        "tieEqual": true,
+        "ms": 3.6999999999825377,
+        "buildOrRefitMs": 36.10000000000582,
+        "metrics": {
+          "geometryBytes": 17406252,
+          "activeBytes": 6456000,
+          "geometryCount": 707,
+          "objects": 1789,
+          "blasNodes": 113903,
+          "tlasNodes": 3577,
+          "buildMs": 246.60000000000582
+        }
+      },
+      {
+        "kind": "day",
+        "dims": [
+          16,
+          10,
+          18
+        ],
+        "valid": 2703,
+        "mismatch": 0,
+        "first": [],
+        "mode": "matrix",
+        "updated": 0,
+        "reason": null,
+        "boundsEqual": true,
+        "tieEqual": true,
+        "ms": 37,
+        "buildOrRefitMs": 34.19999999998254,
+        "metrics": {
+          "geometryBytes": 17406252,
+          "activeBytes": 6456000,
+          "geometryCount": 707,
+          "objects": 1789,
+          "blasNodes": 113903,
+          "tlasNodes": 3577,
+          "buildMs": 246.60000000000582
+        }
+      },
+      {
+        "kind": "artificial",
+        "dims": [
+          8,
+          5,
+          9
+        ],
+        "valid": 353,
+        "mismatch": 0,
+        "first": [],
+        "mode": "matrix",
+        "updated": 0,
+        "reason": null,
+        "boundsEqual": true,
+        "tieEqual": true,
+        "ms": 3.7000000000116415,
+        "buildOrRefitMs": 34.19999999998254,
+        "metrics": {
+          "geometryBytes": 17406252,
+          "activeBytes": 6456000,
+          "geometryCount": 707,
+          "objects": 1789,
+          "blasNodes": 113903,
+          "tlasNodes": 3577,
+          "buildMs": 246.60000000000582
+        }
+      },
+      {
+        "kind": "day",
+        "dims": [
+          16,
+          10,
+          18
+        ],
+        "valid": 2703,
+        "mismatch": 0,
+        "first": [],
+        "mode": "matrix",
+        "updated": 0,
+        "reason": null,
+        "boundsEqual": true,
+        "tieEqual": true,
+        "ms": 41.10000000000582,
+        "buildOrRefitMs": 37.5,
+        "metrics": {
+          "geometryBytes": 17406252,
+          "activeBytes": 6456000,
+          "geometryCount": 707,
+          "objects": 1789,
+          "blasNodes": 113903,
+          "tlasNodes": 3577,
+          "buildMs": 246.60000000000582
+        }
+      },
+      {
+        "kind": "artificial",
+        "dims": [
+          8,
+          5,
+          9
+        ],
+        "valid": 353,
+        "mismatch": 0,
+        "first": [],
+        "mode": "matrix",
+        "updated": 0,
+        "reason": null,
+        "boundsEqual": true,
+        "tieEqual": true,
+        "ms": 3.8999999999941792,
+        "buildOrRefitMs": 37.5,
+        "metrics": {
+          "geometryBytes": 17406252,
+          "activeBytes": 6456000,
+          "geometryCount": 707,
+          "objects": 1789,
+          "blasNodes": 113903,
+          "tlasNodes": 3577,
+          "buildMs": 246.60000000000582
+        }
+      }
+    ],
+    "tieHistory": [
+      {
+        "mode": "build",
+        "updated": 0,
+        "reason": null,
+        "tieEqual": true,
+        "referenceMode": "build",
+        "triangles": 805778,
+        "nodes": 262143,
+        "refit": {
+          "extraBytes": 6373491,
+          "dynamicLeaves": 46338,
+          "ratio": 1.0155328385574596,
+          "changedLeaves": 0,
+          "changedNodes": 0,
+          "ms": 1.599999999976717
+        }
+      },
+      {
+        "mode": "matrix",
+        "updated": 0,
+        "reason": null,
+        "tieEqual": true,
+        "referenceMode": "refit",
+        "triangles": 805778,
+        "nodes": 262143,
+        "refit": {
+          "extraBytes": 6373491,
+          "dynamicLeaves": 46338,
+          "ratio": 1.0155328385574596,
+          "changedLeaves": 0,
+          "changedNodes": 0,
+          "ms": 1.599999999976717
+        }
+      },
+      {
+        "mode": "matrix",
+        "updated": 0,
+        "reason": null,
+        "tieEqual": true,
+        "referenceMode": "refit",
+        "triangles": 805778,
+        "nodes": 262143,
+        "refit": {
+          "extraBytes": 6373491,
+          "dynamicLeaves": 46338,
+          "ratio": 1.0155328385574596,
+          "changedLeaves": 0,
+          "changedNodes": 0,
+          "ms": 1.599999999976717
+        }
+      },
+      {
+        "mode": "matrix",
+        "updated": 0,
+        "reason": null,
+        "tieEqual": true,
+        "referenceMode": "refit",
+        "triangles": 805778,
+        "nodes": 262143,
+        "refit": {
+          "extraBytes": 6373491,
+          "dynamicLeaves": 46338,
+          "ratio": 1.0155328385574596,
+          "changedLeaves": 0,
+          "changedNodes": 0,
+          "ms": 1.599999999976717
+        }
+      }
+    ],
+    "motion": {
+      "updates": 93,
+      "matrices": 2108,
+      "ms": 262.4000000001688,
+      "maxMs": 10.200000000011642,
+      "failures": [],
+      "frames": 93
+    },
+    "checks": {
+      "coverage": true,
+      "exact": true,
+      "real": true,
+      "gpu": true
+    }
+  },
+  "rawCorner": {
+    "run": 52029220597,
+    "queries": 124,
+    "differences": 1,
+    "farOrigin": [
+      696353374.4029458,
+      2.637999976158142,
+      -945159033.2225182
+    ],
+    "maxRay": 1173981950.3843908,
+    "packed": true,
+    "indexed": null,
+    "values": [
+      0,
+      0,
+      0
+    ],
+    "physicalLimit": "Only unphysical outward escape fallback; production half-float unchanged; strict raw diagnostic previously failed."
+  }
+}
