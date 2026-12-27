@@ -1,0 +1,713 @@
+{
+  "run": 52033194977,
+  "commit": "7c55825f014bba8cee8e8a57006e4ec697eb7379",
+  "artifact": {
+    "id": 17945437593,
+    "digest": "sha256:2799480284509618b3bf9206c6df86cb799449400b10cf415b2622d92236b0c6"
+  },
+  "proof": {
+    "closed": {
+      "label": "closed",
+      "status": {
+        "revision": 0,
+        "latest": 1,
+        "applied": 1,
+        "busy": false,
+        "closed": false,
+        "raw": {
+          "day": {
+            "dirty": 0,
+            "total": 2880,
+            "ready": 2880,
+            "known": 2880
+          },
+          "art": {
+            "dirty": 0,
+            "total": 360,
+            "ready": 360,
+            "known": 360
+          }
+        },
+        "output": {
+          "day": {
+            "dirty": 0,
+            "total": 2592
+          },
+          "art": {
+            "dirty": 0,
+            "total": 360
+          }
+        },
+        "current": true,
+        "stats": {
+          "updates": 0,
+          "rawAccepted": 3240,
+          "rawRejected": 0,
+          "staleCertified": 0,
+          "dayPublished": 2592,
+          "artPublished": 360,
+          "preview": 0,
+          "previewDiscarded": 0,
+          "workerMs": 6248.700000000041,
+          "occupancyMs": 0,
+          "failures": 0
+        }
+      },
+      "waitMs": 6722.5,
+      "atlas": {
+        "rgb": {
+          "count": 0,
+          "max": 0,
+          "length": 7776,
+          "a": "84c310c59075fb8a29cbded81cfd203a4baa2445b216eb4e81bb921c43b7815b",
+          "b": "84c310c59075fb8a29cbded81cfd203a4baa2445b216eb4e81bb921c43b7815b"
+        },
+        "dir": {
+          "count": 0,
+          "max": 0,
+          "length": 10368,
+          "a": "05ff498e7a77c251b50d402475958bd151be327be70a20f42e67797559110376",
+          "b": "05ff498e7a77c251b50d402475958bd151be327be70a20f42e67797559110376"
+        },
+        "lamp": {
+          "count": 0,
+          "max": 0,
+          "length": 1440,
+          "a": "0faa530815baf53d9cf28f270fe6708354e84645146253786be9fea51e7e5331",
+          "b": "0faa530815baf53d9cf28f270fe6708354e84645146253786be9fea51e7e5331"
+        },
+        "tv": {
+          "count": 0,
+          "max": 0,
+          "length": 1440,
+          "a": "9b0aa541d546fee6f5a82c7f9bc6dd43198e2a8f9cbc1d3698587dbfe2acb49d",
+          "b": "9b0aa541d546fee6f5a82c7f9bc6dd43198e2a8f9cbc1d3698587dbfe2acb49d"
+        }
+      },
+      "gpuPublication": {
+        "pixels": 5184,
+        "count": 0,
+        "max": 0,
+        "energy": 2078.654379150037,
+        "unchanged": true,
+        "programs": 92,
+        "linkFailures": 0,
+        "samplerMax": 11,
+        "deviceMax": 32,
+        "actualContextLost": false
+      }
+    },
+    "opened": {
+      "label": "opened",
+      "status": {
+        "revision": 18,
+        "latest": 36,
+        "applied": 36,
+        "busy": false,
+        "closed": false,
+        "raw": {
+          "day": {
+            "dirty": 0,
+            "total": 2880,
+            "ready": 2880,
+            "known": 2880
+          },
+          "art": {
+            "dirty": 0,
+            "total": 360,
+            "ready": 360,
+            "known": 360
+          }
+        },
+        "output": {
+          "day": {
+            "dirty": 0,
+            "total": 2592
+          },
+          "art": {
+            "dirty": 0,
+            "total": 360
+          }
+        },
+        "current": true,
+        "stats": {
+          "updates": 18,
+          "rawAccepted": 5554,
+          "rawRejected": 183,
+          "staleCertified": 29,
+          "dayPublished": 4800,
+          "artPublished": 706,
+          "preview": 8,
+          "previewDiscarded": 1,
+          "workerMs": 13689.500000000058,
+          "occupancyMs": 3.69999999992433,
+          "failures": 0
+        }
+      },
+      "waitMs": 0.39999999999417923,
+      "atlas": {
+        "rgb": {
+          "count": 0,
+          "max": 0,
+          "length": 7776,
+          "a": "b32a57440e96bc59ea9911714b7668e8aeb9ee4a22e8ec507fb10210ea56e718",
+          "b": "b32a57440e96bc59ea9911714b7668e8aeb9ee4a22e8ec507fb10210ea56e718"
+        },
+        "dir": {
+          "count": 0,
+          "max": 0,
+          "length": 10368,
+          "a": "d87caff49f046d418d6527033902e89761976c3fea4c4e6703808f69d933a513",
+          "b": "d87caff49f046d418d6527033902e89761976c3fea4c4e6703808f69d933a513"
+        },
+        "lamp": {
+          "count": 0,
+          "max": 0,
+          "length": 1440,
+          "a": "e1a57d6b76eb633d4eba55edf6d05e231eecd000ba09d647f6b61e3af0d6237a",
+          "b": "e1a57d6b76eb633d4eba55edf6d05e231eecd000ba09d647f6b61e3af0d6237a"
+        },
+        "tv": {
+          "count": 0,
+          "max": 0,
+          "length": 1440,
+          "a": "220386e38df40541f8f6e4e1bb4557378a24c30a390ebc0db1841d93236e7cd6",
+          "b": "220386e38df40541f8f6e4e1bb4557378a24c30a390ebc0db1841d93236e7cd6"
+        }
+      },
+      "gpuPublication": {
+        "pixels": 5184,
+        "count": 0,
+        "max": 0,
+        "energy": 2075.079224849964,
+        "unchanged": true,
+        "programs": 103,
+        "linkFailures": 0,
+        "samplerMax": 11,
+        "deviceMax": 32,
+        "actualContextLost": false
+      }
+    },
+    "wardrobe": {
+      "label": "wardrobe",
+      "status": {
+        "revision": 40,
+        "latest": 70,
+        "applied": 70,
+        "busy": false,
+        "closed": false,
+        "raw": {
+          "day": {
+            "dirty": 0,
+            "total": 2880,
+            "ready": 2880,
+            "known": 2880
+          },
+          "art": {
+            "dirty": 0,
+            "total": 360,
+            "ready": 360,
+            "known": 360
+          }
+        },
+        "output": {
+          "day": {
+            "dirty": 0,
+            "total": 2592
+          },
+          "art": {
+            "dirty": 0,
+            "total": 360
+          }
+        },
+        "current": true,
+        "stats": {
+          "updates": 40,
+          "rawAccepted": 7736,
+          "rawRejected": 414,
+          "staleCertified": 30,
+          "dayPublished": 7105,
+          "artPublished": 1028,
+          "preview": 23,
+          "previewDiscarded": 1,
+          "workerMs": 20419.099999999977,
+          "occupancyMs": 25.699999999895226,
+          "failures": 0
+        }
+      },
+      "waitMs": 0.39999999999417923,
+      "atlas": {
+        "rgb": {
+          "count": 0,
+          "max": 0,
+          "length": 7776,
+          "a": "a7c3e8fb9d3b7daf64d198db2bdcfa4972f952a863b91fadade3e12a114f8b20",
+          "b": "a7c3e8fb9d3b7daf64d198db2bdcfa4972f952a863b91fadade3e12a114f8b20"
+        },
+        "dir": {
+          "count": 0,
+          "max": 0,
+          "length": 10368,
+          "a": "67ef84d0f8b046352354b6e14f9b16322bc8897b64543665ace8af253046f973",
+          "b": "67ef84d0f8b046352354b6e14f9b16322bc8897b64543665ace8af253046f973"
+        },
+        "lamp": {
+          "count": 0,
+          "max": 0,
+          "length": 1440,
+          "a": "b6328b32ae9bc4513a9b797ebc015bb23958c3fc4555407623c3ea122f5f7339",
+          "b": "b6328b32ae9bc4513a9b797ebc015bb23958c3fc4555407623c3ea122f5f7339"
+        },
+        "tv": {
+          "count": 0,
+          "max": 0,
+          "length": 1440,
+          "a": "dad826e1ee0446a24ef814087441b657198066ab1a0b38d5f9d57c3cb8ce0d19",
+          "b": "dad826e1ee0446a24ef814087441b657198066ab1a0b38d5f9d57c3cb8ce0d19"
+        }
+      },
+      "gpuPublication": {
+        "pixels": 5184,
+        "count": 0,
+        "max": 0,
+        "energy": 316.15539723837355,
+        "unchanged": true,
+        "programs": 109,
+        "linkFailures": 0,
+        "samplerMax": 11,
+        "deviceMax": 32,
+        "actualContextLost": false
+      }
+    },
+    "rack": {
+      "label": "rack",
+      "status": {
+        "revision": 41,
+        "latest": 71,
+        "applied": 71,
+        "busy": false,
+        "closed": false,
+        "raw": {
+          "day": {
+            "dirty": 0,
+            "total": 2880,
+            "ready": 2880,
+            "known": 2880
+          },
+          "art": {
+            "dirty": 0,
+            "total": 360,
+            "ready": 360,
+            "known": 360
+          }
+        },
+        "output": {
+          "day": {
+            "dirty": 0,
+            "total": 2592
+          },
+          "art": {
+            "dirty": 0,
+            "total": 360
+          }
+        },
+        "current": true,
+        "stats": {
+          "updates": 41,
+          "rawAccepted": 10485,
+          "rawRejected": 414,
+          "staleCertified": 30,
+          "dayPublished": 9453,
+          "artPublished": 1376,
+          "preview": 23,
+          "previewDiscarded": 1,
+          "workerMs": 28544.99999999971,
+          "occupancyMs": 25.699999999895226,
+          "failures": 0
+        }
+      },
+      "waitMs": 0.39999999999417923,
+      "atlas": {
+        "rgb": {
+          "count": 0,
+          "max": 0,
+          "length": 7776,
+          "a": "1c4eea58707f9ade7202dd23bb0d7a195a744bfe0581a94626b20489b5b53cd7",
+          "b": "1c4eea58707f9ade7202dd23bb0d7a195a744bfe0581a94626b20489b5b53cd7"
+        },
+        "dir": {
+          "count": 0,
+          "max": 0,
+          "length": 10368,
+          "a": "092b253eefcd7a2f403128f94d6fba3e193aa42c2447c482761a18852d554e21",
+          "b": "092b253eefcd7a2f403128f94d6fba3e193aa42c2447c482761a18852d554e21"
+        },
+        "lamp": {
+          "count": 0,
+          "max": 0,
+          "length": 1440,
+          "a": "5395202faf98710bb06974042b97c4ba6aff87530169daae9b8c32ea4be0b6a5",
+          "b": "5395202faf98710bb06974042b97c4ba6aff87530169daae9b8c32ea4be0b6a5"
+        },
+        "tv": {
+          "count": 0,
+          "max": 0,
+          "length": 1440,
+          "a": "916d4fdf7cf2275bcd1a0127ddea6a04e2754c2ef3309588f681029113ca383c",
+          "b": "916d4fdf7cf2275bcd1a0127ddea6a04e2754c2ef3309588f681029113ca383c"
+        }
+      },
+      "gpuPublication": {
+        "pixels": 5184,
+        "count": 0,
+        "max": 0,
+        "energy": 316.95300911213053,
+        "unchanged": true,
+        "programs": 109,
+        "linkFailures": 0,
+        "samplerMax": 11,
+        "deviceMax": 32,
+        "actualContextLost": false
+      }
+    },
+    "sash": {
+      "label": "sash",
+      "status": {
+        "revision": 85,
+        "latest": 182,
+        "applied": 182,
+        "busy": false,
+        "closed": false,
+        "raw": {
+          "day": {
+            "dirty": 0,
+            "total": 2880,
+            "ready": 2880,
+            "known": 2880
+          },
+          "art": {
+            "dirty": 0,
+            "total": 360,
+            "ready": 360,
+            "known": 360
+          }
+        },
+        "output": {
+          "day": {
+            "dirty": 0,
+            "total": 2592
+          },
+          "art": {
+            "dirty": 0,
+            "total": 360
+          }
+        },
+        "current": true,
+        "stats": {
+          "updates": 85,
+          "rawAccepted": 13725,
+          "rawRejected": 886,
+          "staleCertified": 30,
+          "dayPublished": 12045,
+          "artPublished": 1736,
+          "preview": 33,
+          "previewDiscarded": 1,
+          "workerMs": 37494.099999999424,
+          "occupancyMs": 1933.1999999998952,
+          "failures": 0
+        }
+      },
+      "waitMs": 0.6999999999825377,
+      "atlas": {
+        "rgb": {
+          "count": 0,
+          "max": 0,
+          "length": 7776,
+          "a": "1c56938da9a7a4569ce9734f71d3319d6a7182ea767db7e53cf26e336cebf2e1",
+          "b": "1c56938da9a7a4569ce9734f71d3319d6a7182ea767db7e53cf26e336cebf2e1"
+        },
+        "dir": {
+          "count": 0,
+          "max": 0,
+          "length": 10368,
+          "a": "e0b4f6620049e7905ab03941ce63c0f5c02426ea9651abc37a90f74a7d1f492f",
+          "b": "e0b4f6620049e7905ab03941ce63c0f5c02426ea9651abc37a90f74a7d1f492f"
+        },
+        "lamp": {
+          "count": 0,
+          "max": 0,
+          "length": 1440,
+          "a": "6cc1d1f924b01c8fea188a727c60849a019fba69b0364745a12d8d9c691aece0",
+          "b": "6cc1d1f924b01c8fea188a727c60849a019fba69b0364745a12d8d9c691aece0"
+        },
+        "tv": {
+          "count": 0,
+          "max": 0,
+          "length": 1440,
+          "a": "1c54968f988cd68c408daaaa9e48e3ac68b03d93c531c8fdb716c3ea266fd84f",
+          "b": "1c54968f988cd68c408daaaa9e48e3ac68b03d93c531c8fdb716c3ea266fd84f"
+        }
+      },
+      "gpuPublication": {
+        "pixels": 5184,
+        "count": 0,
+        "max": 0,
+        "energy": 396.20829897028307,
+        "unchanged": true,
+        "programs": 109,
+        "linkFailures": 0,
+        "samplerMax": 11,
+        "deviceMax": 32,
+        "actualContextLost": false
+      }
+    },
+    "sourceSwitch": {
+      "beforeSwitch": {
+        "runtime": {
+          "revision": 41,
+          "latest": 71,
+          "applied": 71,
+          "busy": false,
+          "closed": false,
+          "raw": {
+            "day": {
+              "dirty": 0,
+              "total": 2880,
+              "ready": 2880,
+              "known": 2880
+            },
+            "art": {
+              "dirty": 0,
+              "total": 360,
+              "ready": 360,
+              "known": 360
+            }
+          },
+          "output": {
+            "day": {
+              "dirty": 0,
+              "total": 2592
+            },
+            "art": {
+              "dirty": 0,
+              "total": 360
+            }
+          },
+          "current": true,
+          "stats": {
+            "updates": 41,
+            "rawAccepted": 10485,
+            "rawRejected": 414,
+            "staleCertified": 30,
+            "dayPublished": 9453,
+            "artPublished": 1376,
+            "preview": 23,
+            "previewDiscarded": 1,
+            "workerMs": 28544.99999999971,
+            "occupancyMs": 25.699999999895226,
+            "failures": 0
+          }
+        },
+        "old": 4
+      },
+      "switched": {
+        "runtime": {
+          "revision": 41,
+          "latest": 71,
+          "applied": 71,
+          "busy": false,
+          "closed": false,
+          "raw": {
+            "day": {
+              "dirty": 0,
+              "total": 2880,
+              "ready": 2880,
+              "known": 2880
+            },
+            "art": {
+              "dirty": 0,
+              "total": 360,
+              "ready": 360,
+              "known": 360
+            }
+          },
+          "output": {
+            "day": {
+              "dirty": 0,
+              "total": 2592
+            },
+            "art": {
+              "dirty": 0,
+              "total": 360
+            }
+          },
+          "current": true,
+          "stats": {
+            "updates": 41,
+            "rawAccepted": 10485,
+            "rawRejected": 414,
+            "staleCertified": 30,
+            "dayPublished": 9453,
+            "artPublished": 1376,
+            "preview": 23,
+            "previewDiscarded": 1,
+            "workerMs": 28544.99999999971,
+            "occupancyMs": 25.699999999895226,
+            "failures": 0
+          }
+        },
+        "old": 4,
+        "weights": {
+          "on": false,
+          "lamp": 0.000912520506393475,
+          "light": 0.00912520506393475,
+          "lampGI": 0.0009125205063934751,
+          "day": 0.7736486486486488,
+          "tv": 0.993258683185032,
+          "tvGI": 0.993258683185032,
+          "tvOn": true,
+          "hour": 12
+        }
+      },
+      "after": {
+        "runtime": {
+          "revision": 41,
+          "latest": 71,
+          "applied": 71,
+          "busy": false,
+          "closed": false,
+          "raw": {
+            "day": {
+              "dirty": 0,
+              "total": 2880,
+              "ready": 2880,
+              "known": 2880
+            },
+            "art": {
+              "dirty": 0,
+              "total": 360,
+              "ready": 360,
+              "known": 360
+            }
+          },
+          "output": {
+            "day": {
+              "dirty": 0,
+              "total": 2592
+            },
+            "art": {
+              "dirty": 0,
+              "total": 360
+            }
+          },
+          "current": true,
+          "stats": {
+            "updates": 41,
+            "rawAccepted": 10485,
+            "rawRejected": 414,
+            "staleCertified": 30,
+            "dayPublished": 9453,
+            "artPublished": 1376,
+            "preview": 23,
+            "previewDiscarded": 1,
+            "workerMs": 28544.99999999971,
+            "occupancyMs": 25.699999999895226,
+            "failures": 0
+          }
+        },
+        "old": 4,
+        "weights": {
+          "on": true,
+          "lamp": 0.9698244427662213,
+          "light": 9.698244427662212,
+          "lampGI": 0.9698244427662214,
+          "day": 0.7736486486486488,
+          "tv": 0.0816165105909761,
+          "tvGI": 0.08161651059097612,
+          "tvOn": false,
+          "hour": 12
+        }
+      }
+    },
+    "worker": {
+      "current": {
+        "day": 12045,
+        "art": 1736
+      },
+      "preview": {
+        "day": 12,
+        "art": 21
+      },
+      "currentActive": {
+        "day": 0,
+        "art": 0
+      },
+      "previewActive": {
+        "day": 12,
+        "art": 21
+      },
+      "staleCurrent": 0,
+      "previewMaxLag": 173.60000000000582,
+      "failures": [],
+      "ticks": 4004,
+      "tickMs": 284.3999999998923,
+      "maxTickMs": 8.200000000011642,
+      "runtime": {
+        "revision": 85,
+        "latest": 182,
+        "applied": 182,
+        "busy": false,
+        "closed": false,
+        "raw": {
+          "day": {
+            "dirty": 0,
+            "total": 2880,
+            "ready": 2880,
+            "known": 2880
+          },
+          "art": {
+            "dirty": 0,
+            "total": 360,
+            "ready": 360,
+            "known": 360
+          }
+        },
+        "output": {
+          "day": {
+            "dirty": 0,
+            "total": 2592
+          },
+          "art": {
+            "dirty": 0,
+            "total": 360
+          }
+        },
+        "current": true,
+        "stats": {
+          "updates": 85,
+          "rawAccepted": 13725,
+          "rawRejected": 886,
+          "staleCertified": 30,
+          "dayPublished": 12045,
+          "artPublished": 1736,
+          "preview": 33,
+          "previewDiscarded": 1,
+          "workerMs": 37494.099999999424,
+          "occupancyMs": 1933.1999999998952,
+          "failures": 0
+        }
+      }
+    },
+    "checks": {
+      "coverage": true,
+      "exact": true,
+      "actualAtlas": true,
+      "actualGPU": true,
+      "noStaleCurrent": true,
+      "sourceNoRebake": true,
+      "actualOptics": true,
+      "gpu": true
+    }
+  },
+  "limits": "Actual adapter with real renderer fields in separate retained buffer and numeric GPU compare. No permanent renderer publication in this test. Source switch and real sash optics exact, no stale certified callbacks; coherent preview explicitly lagged."
+}
