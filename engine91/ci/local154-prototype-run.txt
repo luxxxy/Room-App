@@ -1,0 +1,1 @@
+Exact accepted combined base; bounded five-source physical boundary-local receiver prototype; actual HDR, source toggles, motion and cache restore, numeric only.
