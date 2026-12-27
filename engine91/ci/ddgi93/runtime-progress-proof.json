@@ -1,0 +1,435 @@
+{
+  "run": 52038531945,
+  "commit": "05b4da729baacd5f9c33fa91dc6e7f73e1d318ce",
+  "candidate": "7dd1a73e72a231a5134d791ddd58f1cff21161e867cdb4511de356ab570da056",
+  "artifact": {
+    "id": 17948075075,
+    "digest": "sha256:b1bbcb51997e90aad11053ab8d49b653e179f611a641754e9bfb7177c9efb69a"
+  },
+  "checks": {
+    "enabled": true,
+    "fields": true,
+    "gpu": true,
+    "movingPublication": true,
+    "reuse": true,
+    "sourceNoRebake": true,
+    "warm": true,
+    "stablePhysicalBulb": true,
+    "noErrors": true
+  },
+  "states": {
+    "closed": {
+      "fields": {
+        "rgb": "84c310c59075fb8a29cbded81cfd203a4baa2445b216eb4e81bb921c43b7815b",
+        "dir": "05ff498e7a77c251b50d402475958bd151be327be70a20f42e67797559110376",
+        "lamp": "0faa530815baf53d9cf28f270fe6708354e84645146253786be9fea51e7e5331",
+        "tv": "9b0aa541d546fee6f5a82c7f9bc6dd43198e2a8f9cbc1d3698587dbfe2acb49d",
+        "contact": "481209c85593c632ad01721ac002d276f4a3bc6538e06ef7ff7199b05184899a",
+        "visibility": "87b4528529962190b796ace97f944cfaf4cb89de2f71c7e97ad244df39a81fb5",
+        "alpha": "03a28699d61629b151e6fa2830110ad00fdb402fcf50c23c21590b8151ad0424",
+        "solar": "3fbfdc9eae8bd1b4520117104b1e5f175c30409a0c59a5d426c5728c17ddd76a"
+      },
+      "pairedGPU": {
+        "pixels": 5184,
+        "count": 0,
+        "max": 0,
+        "energy": 2078.2268528582936
+      },
+      "elapsedMs": 29447,
+      "fast": {
+        "hit": false,
+        "reason": "no exact entry",
+        "fingerprint": 2865610022
+      },
+      "live": {
+        "enabled": true,
+        "dayReuse": 0,
+        "artReuse": 0,
+        "starts": 1,
+        "fallbacks": 0,
+        "error": null,
+        "uploads": 32,
+        "movingUploads": 0,
+        "movingPreviewUploads": 0,
+        "tickMs": 170.4999999999127,
+        "ticks": 238,
+        "inputBytes": 36007687,
+        "runtime": {
+          "revision": 0,
+          "latest": 1,
+          "applied": 1,
+          "busy": false,
+          "closed": false,
+          "raw": {
+            "day": {
+              "dirty": 0,
+              "total": 2880,
+              "ready": 2880,
+              "known": 2880
+            },
+            "art": {
+              "dirty": 0,
+              "total": 360,
+              "ready": 360,
+              "known": 360
+            }
+          },
+          "output": {
+            "day": {
+              "dirty": 0,
+              "total": 2592
+            },
+            "art": {
+              "dirty": 0,
+              "total": 360
+            }
+          },
+          "current": true,
+          "stats": {
+            "updates": 0,
+            "rawAccepted": 3240,
+            "rawRejected": 0,
+            "staleCertified": 0,
+            "dayPublished": 2592,
+            "artPublished": 360,
+            "preview": 0,
+            "previewDiscarded": 0,
+            "workerMs": 6030.299999999872,
+            "occupancyMs": 0,
+            "failures": 0
+          }
+        },
+        "bridge": {
+          "accepted": 2952,
+          "preview": 0,
+          "expired": 0,
+          "rejected": 0,
+          "flushed": 2952,
+          "flushedPreview": 0,
+          "flushedCurrent": 2952,
+          "pending": 0,
+          "closed": false
+        },
+        "starting": false,
+        "retained": false
+      }
+    },
+    "warm": {
+      "fields": {
+        "rgb": "84c310c59075fb8a29cbded81cfd203a4baa2445b216eb4e81bb921c43b7815b",
+        "dir": "05ff498e7a77c251b50d402475958bd151be327be70a20f42e67797559110376",
+        "lamp": "0faa530815baf53d9cf28f270fe6708354e84645146253786be9fea51e7e5331",
+        "tv": "9b0aa541d546fee6f5a82c7f9bc6dd43198e2a8f9cbc1d3698587dbfe2acb49d",
+        "contact": "481209c85593c632ad01721ac002d276f4a3bc6538e06ef7ff7199b05184899a",
+        "visibility": "87b4528529962190b796ace97f944cfaf4cb89de2f71c7e97ad244df39a81fb5",
+        "alpha": "03a28699d61629b151e6fa2830110ad00fdb402fcf50c23c21590b8151ad0424",
+        "solar": "3fbfdc9eae8bd1b4520117104b1e5f175c30409a0c59a5d426c5728c17ddd76a"
+      },
+      "pairedGPU": {
+        "pixels": 5184,
+        "count": 0,
+        "max": 0,
+        "energy": 2078.644102561135
+      },
+      "elapsedMs": 1588,
+      "fast": {
+        "hit": true,
+        "geometrySkipped": true,
+        "elapsedMs": 19,
+        "fingerprint": 2865610022,
+        "solarGeometrySetup": true
+      },
+      "live": {
+        "enabled": true,
+        "dayReuse": 0,
+        "artReuse": 0,
+        "starts": 1,
+        "fallbacks": 0,
+        "error": null,
+        "uploads": 32,
+        "movingUploads": 0,
+        "movingPreviewUploads": 0,
+        "tickMs": 167.4000000002561,
+        "ticks": 236,
+        "inputBytes": 36007687,
+        "runtime": {
+          "revision": 0,
+          "latest": 1,
+          "applied": 1,
+          "busy": false,
+          "closed": false,
+          "raw": {
+            "day": {
+              "dirty": 0,
+              "total": 2880,
+              "ready": 2880,
+              "known": 2880
+            },
+            "art": {
+              "dirty": 0,
+              "total": 360,
+              "ready": 360,
+              "known": 360
+            }
+          },
+          "output": {
+            "day": {
+              "dirty": 0,
+              "total": 2592
+            },
+            "art": {
+              "dirty": 0,
+              "total": 360
+            }
+          },
+          "current": true,
+          "stats": {
+            "updates": 0,
+            "rawAccepted": 3240,
+            "rawRejected": 0,
+            "staleCertified": 0,
+            "dayPublished": 2592,
+            "artPublished": 360,
+            "preview": 0,
+            "previewDiscarded": 0,
+            "workerMs": 5961.79999999993,
+            "occupancyMs": 0,
+            "failures": 0
+          }
+        },
+        "bridge": {
+          "accepted": 2952,
+          "preview": 0,
+          "expired": 0,
+          "rejected": 0,
+          "flushed": 2952,
+          "flushedPreview": 0,
+          "flushedCurrent": 2952,
+          "pending": 0,
+          "closed": false
+        },
+        "starting": false,
+        "retained": false
+      }
+    },
+    "opened": {
+      "fields": {
+        "rgb": "b32a57440e96bc59ea9911714b7668e8aeb9ee4a22e8ec507fb10210ea56e718",
+        "dir": "d87caff49f046d418d6527033902e89761976c3fea4c4e6703808f69d933a513",
+        "lamp": "e1a57d6b76eb633d4eba55edf6d05e231eecd000ba09d647f6b61e3af0d6237a",
+        "tv": "220386e38df40541f8f6e4e1bb4557378a24c30a390ebc0db1841d93236e7cd6",
+        "contact": "1ea348b6e948cb5ee8cdf5ea10bb04ea93d75c69c97d4a56d41b9be02ebd952b",
+        "visibility": "87b4528529962190b796ace97f944cfaf4cb89de2f71c7e97ad244df39a81fb5",
+        "alpha": "1df146fbdc2f0465f725958be7e635ffd73082833066f6ce527d7d9260fee43f",
+        "solar": "3fbfdc9eae8bd1b4520117104b1e5f175c30409a0c59a5d426c5728c17ddd76a"
+      },
+      "pairedGPU": {
+        "pixels": 5184,
+        "count": 0,
+        "max": 0,
+        "energy": 2075.3646047929433
+      },
+      "elapsedMs": 8551,
+      "fast": {
+        "hit": false,
+        "reason": "no exact entry",
+        "fingerprint": 2608788486
+      },
+      "live": {
+        "enabled": true,
+        "dayReuse": 1,
+        "artReuse": 1,
+        "starts": 1,
+        "fallbacks": 0,
+        "error": null,
+        "uploads": 44,
+        "movingUploads": 18,
+        "movingPreviewUploads": 18,
+        "tickMs": 466.0000000001164,
+        "ticks": 523,
+        "inputBytes": 36007687,
+        "runtime": {
+          "revision": 20,
+          "latest": 33,
+          "applied": 33,
+          "busy": false,
+          "closed": false,
+          "raw": {
+            "day": {
+              "dirty": 0,
+              "total": 2880,
+              "ready": 2880,
+              "known": 2880
+            },
+            "art": {
+              "dirty": 0,
+              "total": 360,
+              "ready": 360,
+              "known": 360
+            }
+          },
+          "output": {
+            "day": {
+              "dirty": 0,
+              "total": 2592
+            },
+            "art": {
+              "dirty": 0,
+              "total": 360
+            }
+          },
+          "current": true,
+          "stats": {
+            "updates": 20,
+            "rawAccepted": 5577,
+            "rawRejected": 20,
+            "staleCertified": 4,
+            "dayPublished": 4795,
+            "artPublished": 683,
+            "preview": 20,
+            "previewDiscarded": 1,
+            "workerMs": 11225.199999999953,
+            "occupancyMs": 2,
+            "failures": 0
+          }
+        },
+        "bridge": {
+          "accepted": 5478,
+          "preview": 20,
+          "expired": 2,
+          "rejected": 0,
+          "flushed": 5496,
+          "flushedPreview": 18,
+          "flushedCurrent": 5478,
+          "pending": 0,
+          "closed": false
+        },
+        "starting": false,
+        "retained": false
+      }
+    },
+    "sash": {
+      "fields": {
+        "rgb": "f5c040fc291ebb49990d706edb9b922ce55fef86597996a730316ab598a4134a",
+        "dir": "eafa5ef4a63778d03b1ef3a1ca24ef3af3fb9810bff5811640ec1d5099d88401",
+        "lamp": "37b24ed2122e3ea5536ec7074194d8db2343f58fd5c9e76c55d6c4384b38b922",
+        "tv": "21c52193a22ad3b09af5967889ec7cb433b1d861079b42addbc23bb8edba99ca",
+        "contact": "392c9f08b89a80ef53a2a263aef3bbdfc3ca986fc374b51217e7fa6b5427632d",
+        "visibility": "c608ca3ee29fe752846c42360eb9637492598ec5514d5e8e191236a7e95d7c06",
+        "alpha": "7ec6fdb4ea5c59c531ac9dd89db7721ce978b78ba5723ebe54ab3c8fc4822407",
+        "solar": "1bd35268ba471ba7f473fa86d2bfaffd5f3e7e7d3fadd71c14712b39c978eedc"
+      },
+      "pairedGPU": {
+        "pixels": 5184,
+        "count": 0,
+        "max": 0,
+        "energy": 1927.3434803992277
+      },
+      "elapsedMs": 15145,
+      "fast": {
+        "hit": false,
+        "reason": "no exact entry",
+        "fingerprint": 732209261
+      },
+      "live": {
+        "enabled": true,
+        "dayReuse": 2,
+        "artReuse": 2,
+        "starts": 1,
+        "fallbacks": 0,
+        "error": null,
+        "uploads": 56,
+        "movingUploads": 46,
+        "movingPreviewUploads": 46,
+        "tickMs": 959.1999999993131,
+        "ticks": 985,
+        "inputBytes": 36007687,
+        "runtime": {
+          "revision": 79,
+          "latest": 148,
+          "applied": 148,
+          "busy": false,
+          "closed": false,
+          "raw": {
+            "day": {
+              "dirty": 0,
+              "total": 2880,
+              "ready": 2880,
+              "known": 2880
+            },
+            "art": {
+              "dirty": 0,
+              "total": 360,
+              "ready": 360,
+              "known": 360
+            }
+          },
+          "output": {
+            "day": {
+              "dirty": 0,
+              "total": 2592
+            },
+            "art": {
+              "dirty": 0,
+              "total": 360
+            }
+          },
+          "current": true,
+          "stats": {
+            "updates": 79,
+            "rawAccepted": 8817,
+            "rawRejected": 92,
+            "staleCertified": 4,
+            "dayPublished": 7387,
+            "artPublished": 1043,
+            "preview": 48,
+            "previewDiscarded": 2,
+            "workerMs": 17330.099999999686,
+            "occupancyMs": 2148.2000000003027,
+            "failures": 0
+          }
+        },
+        "bridge": {
+          "accepted": 8430,
+          "preview": 48,
+          "expired": 2,
+          "rejected": 0,
+          "flushed": 8476,
+          "flushedPreview": 46,
+          "flushedCurrent": 8430,
+          "pending": 0,
+          "closed": false
+        },
+        "starting": false,
+        "retained": false
+      }
+    }
+  },
+  "sourceSwitch": {
+    "before": 20,
+    "switched": 20,
+    "after": 20,
+    "weights": {
+      "on": false,
+      "lamp": 0.0009125205063936618,
+      "light": 0.009125205063936617,
+      "lampGI": 0.0009125205063936618,
+      "day": 0.773648648648649,
+      "tv": 0.993258683185031,
+      "tvGI": 0.993258683185031,
+      "tvOn": true,
+      "hour": 12
+    },
+    "glow": {
+      "id": 239,
+      "color": [
+        1,
+        0.94,
+        0.82
+      ],
+      "emissiveIntensity": 0.0007756424304346125,
+      "standard": true
+    }
+  },
+  "limits": "Progress-only follow-up exact field hashes against prior actual OFF run52037249740; same-render exact GPU; both raw channels reused twice. CI timings from separate run, not device FPS or strict speed ratio."
+}
