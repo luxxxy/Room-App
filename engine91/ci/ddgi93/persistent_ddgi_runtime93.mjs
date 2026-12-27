@@ -79,5 +79,6 @@ export async function createPersistentDDGI93(config){
   const ready=await request({type:'init',input,day,art,blockers,expected,withOccupancy:true,limits,halfDecode:Float32Array.from({length:65536},(_,i)=>half.fromHalf(i))});if(ready.type!=='ready'||ready.revision!==0)throw Error('runtime worker failed init');
   queue=liveProbeQueue93v3({day:spec('day',ready.valid.day),art:spec('art',ready.valid.art)},{words:dep.words,budgets,clock:now});notify();
  }catch(e){fail(e);throw e;}
- return {tick,status,dispose};
+ function rawSnapshot(){if(closed||!queue||latest.seq!==applied.seq||queue.grid('day').dirtyCount||queue.grid('art').dirtyCount)return null;const fields={};for(const kind of ['day','art']){const g=queue.grid(kind);fields[kind]={a:g.a.slice(),b:g.b.slice(),valid:g.valid.slice()};}return {identity,revision,sceneSeq:applied.seq,opticsKey:applied.opticsKey,fields};}
+ return {tick,status,rawSnapshot,dispose};
 }

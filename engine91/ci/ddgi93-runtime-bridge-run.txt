@@ -1,0 +1,1 @@
+Actual feature-flagged renderer integration ON/OFF, exact data+GPU, moving preview texture uploads and raw reuse, numeric-only.

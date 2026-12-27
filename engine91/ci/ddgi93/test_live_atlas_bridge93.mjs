@@ -1,0 +1,9 @@
+import assert from 'node:assert/strict';import {liveAtlasBridge93} from './live_atlas_bridge93.mjs';
+let time=0,uploads=[];const atlas=Uint16Array.of(777,1,2,3,888,4,5,6),dir=new Uint16Array(8),lamp=new Uint16Array(8),tv=new Uint16Array(8);
+const bridge=liveAtlasBridge93({atlas,dir,lamp,tv,upload:x=>uploads.push(x),now:()=>time,minimumInterval:80});
+const day=(sceneSeq,stale,value,expiresAt=500)=>({kind:'day',sceneSeq,revision:sceneSeq,stale,expiresAt,outputs:[{index:0,rgb:new Uint16Array(3).fill(value),direction:new Uint16Array(4).fill(value)}]});
+const art=(sceneSeq,value)=>({kind:'art',sceneSeq,revision:sceneSeq,stale:false,outputs:[{index:1,lamp:new Uint16Array(4).fill(value),tv:new Uint16Array(4).fill(value+1)}]});
+bridge.enqueue(day(1,true,9));bridge.enqueue(day(1,false,10));bridge.enqueue(day(1,true,11));assert.equal(bridge.flush(),1);assert.deepEqual([...atlas],[777,10,10,10,888,4,5,6]);
+time=20;bridge.enqueue(day(2,true,20,25));bridge.enqueue(art(2,30));assert.equal(bridge.flush(),0);time=90;assert.equal(bridge.flush(),1);assert.deepEqual([...atlas],[777,10,10,10,888,4,5,6]);assert.deepEqual([...lamp.slice(4)],[30,30,30,30]);
+bridge.enqueue(day(3,true,40,500));bridge.enqueue(day(4,false,50));bridge.enqueue(day(3,true,41));time=200;assert.equal(bridge.flush(false),0);assert.equal(bridge.flush(true),1);assert.deepEqual([...atlas],[777,50,50,50,888,4,5,6]);
+bridge.enqueue(day(5,true,60));time=290;assert.equal(bridge.flush(),1);assert.deepEqual([...atlas],[777,60,60,60,888,4,5,6]);assert.equal(bridge.status().flushedPreview,1);bridge.enqueue(day(6,false,70));bridge.clear();time=400;assert.equal(bridge.flush(true,true),0);assert.deepEqual([...atlas],[777,60,60,60,888,4,5,6]);assert.deepEqual(uploads,[{day:true,art:false},{day:false,art:true},{day:true,art:false},{day:true,art:false}]);console.log('LIVE_ATLAS_BRIDGE93_PASS',JSON.stringify(bridge.status()));
