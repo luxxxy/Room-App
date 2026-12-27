@@ -1,0 +1,1 @@
+exact semantic aee2cce2 actual moving door/wardrobe/rack; tie bounds vs full original refit, exact occupancy; numeric only
